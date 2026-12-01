@@ -50,6 +50,20 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             model.phi_ternary(3, 2)
 
+    def test_reference_has_si_units_and_explicit_inward_direction(self):
+        _, report = _run()
+        reference = report["physical_reference"]["newtonian_point_mass"]
+        self.assertEqual(reference["coordinate_convention"], "outward_positive")
+        self.assertAlmostEqual(reference["radial_acceleration_m_s2"], -0.66743)
+        self.assertEqual(reference["mass_kg"], 1.0e24)
+        self.assertEqual(reference["radius_m"], 1.0e7)
+        self.assertIn("not an observational result", report["physical_reference"]["legacy_antimatter_metric"])
+
+    def test_negative_mass_is_rejected(self):
+        model, _ = _run()
+        with self.assertRaises(ValueError):
+            model.antimatter_repulsive_gravity(-1, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -67,6 +67,10 @@
 
 実行: `python valcuria_engine_v1_100.py --t-min 10 --t-max 30 --output out.json`
 
+### 宇宙論の物理参照と限界
+
+`tetsushi_cosmology_v3_00.py` は仮説の旧出力を保持しつつ、SI 単位・外向きを正としたニュートン重力の参照を報告します。旧「反物質斥力」項は符号の向きが未定義で、観測結果ではありません。CERN の ALPHA-g は地球重力中で反水素が下向きに落ちることを観測しています。[参照・適用範囲](docs/cosmology_physical_references.md)
+
 ### Juno-Val Audit Core v1.200
 
 `juno_val_audit_core_v1_200.c` は Linux 向けの文字列検査・JSONL 監査ツールです。PHP ではなく C であり、方程式や天文データを計算・実証しません。GREEN は既定の文字列指標が見つからなかったことだけを示します。実行方法、天文データ・物理法則・監査標準との照合、運用上の限界は [解説](docs/juno_val_audit_core_v1_200.md) を参照してください。

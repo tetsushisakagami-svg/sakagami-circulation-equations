@@ -148,9 +148,9 @@ class TetsushiCosmologyV300:
 
     @staticmethod
     def antimatter_repulsive_gravity(mass: float, radius: float) -> float:
-        """v2.1 継承: 斥力符号を付した反物質重力モデル（実測を代替しない）"""
-        if radius <= 0.0 or not math.isfinite(radius) or not math.isfinite(mass):
-            raise ValueError("mass must be finite and radius must be positive and finite")
+        """旧モデルの符号未定義の数値を保持する。斥力や反物質の実測値ではない。"""
+        if radius <= 0.0 or not math.isfinite(radius) or not math.isfinite(mass) or mass < 0:
+            raise ValueError("mass must be nonnegative and finite and radius must be positive and finite")
         return float(-GRAVITATIONAL_CONSTANT_CODATA * mass / (radius ** 2))
 
     def white_hole_energy_v21(self, t: np.ndarray) -> np.ndarray:
@@ -342,6 +342,24 @@ class TetsushiCosmologyV300:
                 "wormhole_correction_mean": float(np.mean(wh_corr)),
                 "antimatter_repulsive_gravity_model": anti_grav,
             },
+            "physical_reference": {
+                "newtonian_point_mass": {
+                    "mass_kg": float(mass),
+                    "radius_m": float(radius),
+                    "radial_acceleration_m_s2": anti_grav,
+                    "coordinate_convention": "outward_positive",
+                    "assumptions": "SI units; outside a Newtonian spherical source; no rotation",
+                },
+                "legacy_antimatter_metric": (
+                    "Legacy name and value retained; its original sign convention is undefined. "
+                    "It is not an observational result or evidence for repulsive antimatter gravity."
+                ),
+                "antihydrogen_observation": {
+                    "result": "ALPHA-g observed antihydrogen falling toward Earth",
+                    "source": "https://www.nature.com/articles/s41586-023-06527-1",
+                    "scope": "Earth antihydrogen experiment; not a fit to these inputs",
+                },
+            },
             "hypothesis_1_dual_wave": {
                 "w_adv": self.w_adv,
                 "w_ret": self.w_ret,
@@ -423,8 +441,8 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser.add_argument("--gravity", type=str, default="0.0,1.0,0.0")
     parser.add_argument("--current", type=str, default=None)
     parser.add_argument("--magnetic", type=str, default=None)
-    parser.add_argument("--mass", type=float, default=1.0e24)
-    parser.add_argument("--radius", type=float, default=1.0e7)
+    parser.add_argument("--mass", type=float, default=1.0e24, help="Source mass in kg (SI reference)")
+    parser.add_argument("--radius", type=float, default=1.0e7, help="Distance from source center in m (SI reference)")
     parser.add_argument("--gamma", type=float, default=0.05)
     parser.add_argument("--num-points", type=int, default=1000)
     parser.add_argument("--ternary-phase", type=int, default=0, choices=[-1, 0, 1])
