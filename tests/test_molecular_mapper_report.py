@@ -1,0 +1,59 @@
+import hashlib
+import json
+
+import pytest
+
+import molecular_mapper_report as reader
+
+
+def signed_report():
+    data = {
+        "version": "2.000",
+        "status": "PASS_WITH_WARNINGS",
+        "molecule_count": 1,
+        "profiles": [{"name": "example"}],
+        "derived_axes": [{"molecule": "example", "conjugation_score": None,
+                          "reactivity_score": 4.0, "steric_score": 32.5,
+                          "polarity_score": 3.5, "confidence": 0.25}],
+        "correlation_matrix": [[None] * 4 for _ in range(4)],
+        "findings": [{"severity": "WARNING"}],
+        "nearest_pairs": [],
+        "outlier_scores": [],
+        "failure_memory": [],
+        "epistemic_status": {"chemical_truth": "UNVERIFIED"},
+    }
+    return sign(data)
+
+
+def sign(data):
+    body = {key: value for key, value in data.items() if key != "sha256"}
+    canonical = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return {**body, "sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest()}
+
+
+def test_reads_valid_report_and_detects_changes(tmp_path):
+    path = tmp_path / "report.json"
+    report = signed_report()
+    path.write_text(json.dumps(report), encoding="utf-8")
+    assert reader.load_report(path)["status"] == "PASS_WITH_WARNINGS"
+    report["molecule_count"] = 2
+    path.write_text(json.dumps(report), encoding="utf-8")
+    with pytest.raises(ValueError, match="checksum"):
+        reader.load_report(path)
+
+
+def test_rejects_status_that_contradicts_findings(tmp_path):
+    report = signed_report()
+    report["status"] = "PASS"
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(sign(report)), encoding="utf-8")
+    with pytest.raises(ValueError, match="contradicts"):
+        reader.load_report(path)
+
+
+@pytest.mark.parametrize("text", ['{"x": NaN}', '{"x":1,"x":2}'])
+def test_rejects_nonstandard_or_ambiguous_json(tmp_path, text):
+    path = tmp_path / "report.json"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError):
+        reader.load_report(path)

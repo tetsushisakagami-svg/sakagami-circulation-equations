@@ -75,6 +75,10 @@
 
 `juno_val_audit_core_v1_200.c` は Linux 向けの文字列検査・JSONL 監査ツールです。PHP ではなく C であり、方程式や天文データを計算・実証しません。GREEN は既定の文字列指標が見つからなかったことだけを示します。実行方法、天文データ・物理法則・監査標準との照合、運用上の限界は [解説](docs/juno_val_audit_core_v1_200.md) を参照してください。
 
+### 分子マッパー v2 レポートの受け取り
+
+`python molecular_mapper_report.py REPORT.json` は、別途生成された v2 JSON の構造と SHA-256 を確認します。非公開コードへの依存・ネットワーク通信はありません。チェックサムは認証ではなく、化学的妥当性も検証しません。[形式と制限](docs/molecular_mapper_report.md)
+
 ### 現在の検証状況
 
 **✅ 確認済み**:
