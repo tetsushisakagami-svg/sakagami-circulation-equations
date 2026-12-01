@@ -31,6 +31,7 @@ jobs:
         run: |
           python sakagami_equations.py
           python sakagami_equations_extension.py
+          python sakagami_equations_v3_01.py --json
           python valcuria_engine_v1_100.py --t-max 40 --n-points 100 --dps 20 --monte-carlo-runs 5 --output /tmp/ve.json
           python verified_compute.py
           python sakagami_core_validation_suite.py
