@@ -30,6 +30,7 @@ jobs:
       - name: Run main scripts
         run: |
           python sakagami_equations.py
+          python sakagami_equations_extension.py
           python verified_compute.py
           python sakagami_core_validation_suite.py
 
