@@ -61,6 +61,12 @@
 
 実行: `python sakagami_equations_extension.py`
 
+### Valcuria Engine v1.100
+
+`valcuria_engine_v1_100.py` は Hardy Z(t) による零点の数値探索、Lambert W による漸近高さ推定、T=L×G / F=I×B の幾何、JSON+SHA-256 監査を行います（依存: numpy, mpmath）。**リーマン予想などミレニアム問題の証明ではありません。** 符号変化は数値的な根候補で、探索範囲外は未検証です。AIvalcuria（非公開）が独立実装で既知の零点と照合します。
+
+実行: `python valcuria_engine_v1_100.py --t-min 10 --t-max 30 --output out.json`
+
 ### 現在の検証状況
 
 **✅ 確認済み**:
