@@ -73,6 +73,10 @@
 
 実行: `python valcuria_engine_v1_100.py --t-min 10 --t-max 30 --output out.json`
 
+### Gemini ブリッジ（実験用）
+
+`python sakagami_gemini_bridge.py --output /path/to/report.json` は送信なしのドライランです。`--live-api` を明示した場合のみ、`GEMINI_API_KEY` を使いプロンプトと `--artifact` の先頭1500文字を Google に送信します。公開してよい内容だけを入力してください。詳細・鍵の管理・限界は [説明](docs/gemini_bridge.md) を参照してください。
+
 ### 宇宙論の物理参照と限界
 
 `tetsushi_cosmology_v3_00.py` は仮説の旧出力を保持しつつ、SI 単位・外向きを正としたニュートン重力の参照を報告します。旧「反物質斥力」項は符号の向きが未定義で、観測結果ではありません。CERN の ALPHA-g は地球重力中で反水素が下向きに落ちることを観測しています。[参照・適用範囲](docs/cosmology_physical_references.md)
