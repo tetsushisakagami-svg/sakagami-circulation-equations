@@ -75,7 +75,7 @@ def verify_circulation_rate(
     num_points: int = 10000,
     tolerance: float = DEFAULT_TOLERANCE,
 ) -> VerifiedResult:
-    """第8式（循環率）を計算し、解析解と収束で検証する。"""
+    """第8式を解析値と、より細かい格子での誤差に照らして確認する。"""
     num_points = _validate_points(num_points)
     tolerance = _validate_tolerance(tolerance)
 
@@ -83,11 +83,16 @@ def verify_circulation_rate(
     reference = analytic_circulation_rate()
     abs_error = abs(value - reference)
 
-    # 点数を2倍にしても誤差が悪化しないことを確認する
+    # より細かい格子が確保できない場合、収束を確認したとは言えない
     fine_points = min(num_points * 2, MAX_POINTS)
-    fine_value = SakagamiEquationsBridge(fine_points).eq8_holonomic_recirculation_integral()
-    fine_error = abs(fine_value - reference)
-    converged = fine_error <= max(abs_error, tolerance)
+    if fine_points == num_points:
+        converged = False
+        notes = "finer grid unavailable at MAX_POINTS; refinement not verified"
+    else:
+        fine_value = SakagamiEquationsBridge(fine_points).eq8_holonomic_recirculation_integral()
+        fine_error = abs(fine_value - reference)
+        converged = bool(np.isfinite(fine_value) and fine_error <= max(abs_error, tolerance))
+        notes = f"fine_points={fine_points}, fine_error={fine_error:.3e}"
 
     ok = bool(abs_error <= tolerance and converged and np.isfinite(value))
     return VerifiedResult(
@@ -99,7 +104,7 @@ def verify_circulation_rate(
         converged=converged,
         status="VERIFIED" if ok else "FAILED",
         num_points=num_points,
-        notes=f"fine_points={fine_points}, fine_error={fine_error:.3e}",
+        notes=notes,
     )
 
 
