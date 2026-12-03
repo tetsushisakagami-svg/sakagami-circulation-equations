@@ -110,6 +110,28 @@ def check_trig_orthogonality(model: SakagamiEquationsBridge) -> Dict[str, Any]:
     }
 
 
+def check_eq3_analytic_field(model: SakagamiEquationsBridge) -> Dict[str, Any]:
+    """第3式の各モードを、定数と三角関数の式で直接照合する。"""
+    phi = (1.0 + np.sqrt(5.0)) / 2.0
+    bias = 1.0 / (6.0 * np.sqrt(3.0))
+    worst = 0.0
+    for k in range(1, 7):
+        actual = np.asarray(model.eq3_field_E_k(k))
+        expected = bias + np.sin(k * model.theta) / phi**k
+        if actual.shape != expected.shape or not np.all(np.isfinite(actual)):
+            return {
+                "reference": "E_k(theta) = 1/(6*sqrt(3)) + sin(k*theta)/phi^k",
+                "detail": f"k={k}: shape mismatch or non-finite value",
+                "passed": False,
+            }
+        worst = max(worst, float(np.max(np.abs(actual - expected))))
+    return {
+        "reference": "E_k(theta) = 1/(6*sqrt(3)) + sin(k*theta)/phi^k",
+        "detail": f"k=1..6, max|field - reference| = {worst:.2e}",
+        "passed": bool(worst < TOL),
+    }
+
+
 def check_derivative_of_cos(model: SakagamiEquationsBridge) -> Dict[str, Any]:
     """第5式: d/dθ cos θ = -sin θ、およびその周期平均が 0。"""
     theta = model.theta
@@ -157,6 +179,7 @@ CHECKS: List[Callable[[SakagamiEquationsBridge], Dict[str, Any]]] = [
     check_pythagorean_tensor,
     check_odd_function,
     check_trig_orthogonality,
+    check_eq3_analytic_field,
     check_derivative_of_cos,
     check_eq8_by_construction,
     check_c_bias_origin,
