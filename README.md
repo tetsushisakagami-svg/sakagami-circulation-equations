@@ -108,6 +108,8 @@
 ### 1. 必要なもの
 
 - Python 3.10以上
+
+Linux / Python 3.12 で確認した依存関係は `requirements-py312-linux.txt` に記録しています。`pip install -r requirements-py312-linux.txt` でインストールでき、CIのPython 3.12ジョブもこの一覧を使用します。Python 3.10やその他の環境では引き続き `requirements.txt` を使用します。
 - `requirements.txt` に記載した Python パッケージ
 
 ### 2. リポジトリをダウンロード
