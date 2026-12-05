@@ -24,7 +24,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - run: pip install -r requirements.txt
+          cache-dependency-path: |
+            requirements.txt
+            requirements-py312-linux.txt
+      - name: Install tested Python 3.12 dependencies
+        if: matrix.python-version == '3.12'
+        run: pip install -r requirements-py312-linux.txt
+      - name: Install Python 3.10 dependencies
+        if: matrix.python-version == '3.10'
+        run: pip install -r requirements.txt
       - name: Unit tests
         run: pytest -q
       - name: Run main scripts
