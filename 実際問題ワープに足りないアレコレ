@@ -1,0 +1,265 @@
+ワープに足りないアレコレv1.005
+
+
+/*
+ * 物理的肯定のための検証フレームワーク v1.005 (C言語版)
+ * 対象リポジトリ親和性: sakagami-circulation-equations（阪上循環方程式群・公開側）
+ * 航法・解析系親和性: Valcuria & Tettyan 空間跳躍航法 / 111D〜1.11D トポロジー解析
+ *
+ * 新設モジュール・法則群（C構造体＋関数群によるクラス相当設計）:
+ *  - TettyanValcuriaCirculationLaw : 阪上循環方程式群と物理保存則・因果律・熱力学を結ぶ循環法則群
+ *  - ValcuriaTettyanAffirmationEngine : v1.003 物理肯定ギャップ・数値診断・SHA-256整合ログエンジン
+ *
+ * 結論・前提:
+ *  - 本コードは仮想空間・思考実験・数値検証用のモデルであり、物理現象や空間跳躍を
+ *    物理的に肯定・再現するものではありません。現状のギャップを数値で明示するためのツールです。
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+/* ============================================================
+ * A) 基礎物理定数＆阪上循環方程式群（sakagami-circulation-equations）調和定数
+ * ============================================================ */
+#define TVC_C_LIGHT_MPS       299792458.0          /* 光速 c [m/s] */
+#define TVC_G_GRAVITY_SI      6.67430e-11          /* 万有引力定数 G [m^3/(kg s^2)] */
+#define TVC_HBAR_JS           1.054571817e-34      /* 換算プランク定数 hbar [J s] */
+#define TVC_KB_JK             1.380649e-23         /* ボルツマン定数 k_B [J/K] */
+#define TVC_RESONANCE_HZ      1.111                /* 共鳴リズム定数（循環基準） */
+#define TVC_ACCEL_GOLDEN_PHI  1.618                /* 循環加速係数 */
+#define TVC_MATRIX_DIM        144                  /* 阪上行列次元 N = 144 */
+#define TVC_MAX_OBSERVABLES   8
+
+typedef enum {
+    EPISTEMIC_OBSERVATION = 0, /* 観測 */
+    EPISTEMIC_INFERENCE   = 1, /* 推論 */
+    EPISTEMIC_HYPOTHESIS  = 2, /* 仮説 */
+    EPISTEMIC_METAPHOR    = 3  /* 比喩 */
+} EpistemicLabel;
+
+static const char* epistemic_label_str(EpistemicLabel lbl) {
+    switch (lbl) {
+        case EPISTEMIC_OBSERVATION: return "観測";
+        case EPISTEMIC_INFERENCE:   return "推論";
+        case EPISTEMIC_HYPOTHESIS:  return "仮説";
+        case EPISTEMIC_METAPHOR:    return "比喩";
+        default:                    return "仮説";
+    }
+}
+
+/* ============================================================
+ * B) TettyanValcuriaCirculationLaw（てっちゃん・ヴァルクリア循環法則群）
+ *    阪上循環方程式群の循環ステップと物理法則・補項式を統合
+ * ============================================================ */
+typedef struct {
+    char law_id[64];
+    double alpha;             /* 阪上行列の調和定数（既定 1.111） */
+    double phi_accel;         /* 循環加速係数（既定 1.618） */
+    double resonance_hz;      /* 共鳴リズム（既定 1.111） */
+    int peg_mode;             /* 0 = (alpha - 1.0)/143.0, 1 = alpha / 10.0 */
+} TettyanValcuriaCirculationLaw;
+
+typedef struct {
+    double equivalent_mass_kg;
+    double schwarzschild_radius_m;
+} BackreactionMetrics;
+
+typedef struct {
+    double residual;
+    int ok;
+    double tol;
+} ConservationCheck;
+
+typedef struct {
+    double v_eff_mps;
+    double v_over_c;
+    int causality_ok;
+} CausalityCheck;
+
+static void tv_law_init(TettyanValcuriaCirculationLaw *law, const char *law_id, double alpha, int peg_mode) {
+    memset(law, 0, sizeof(*law));
+    strncpy(law->law_id, law_id ? law_id : "TV-CIRCULATION-LAW-1.005", sizeof(law->law_id) - 1);
+    law->alpha = alpha;
+    law->phi_accel = TVC_ACCEL_GOLDEN_PHI;
+    law->resonance_hz = TVC_RESONANCE_HZ;
+    law->peg_mode = (peg_mode == 1) ? 1 : 0;
+}
+
+static double tv_law_delta(const TettyanValcuriaCirculationLaw *law) {
+    if (law->peg_mode == 1) {
+        return law->alpha / 10.0;
+    }
+    return (law->alpha - 1.0) / (double)(TVC_MATRIX_DIM - 1);
+}
+
+static double tv_law_weight(const TettyanValcuriaCirculationLaw *law, int step) {
+    return 1.0 + (double)step * tv_law_delta(law);
+}
+
+static double tv_law_sakagami_entry(const TettyanValcuriaCirculationLaw *law, int i, int j) {
+    double d = tv_law_delta(law);
+    double denom = 1.0 + (double)(TVC_MATRIX_DIM - 1) * d;
+    double wi = 1.0 + (double)(i - 1) * d;
+    double wj = 1.0 + (double)(j - 1) * d;
+    return (wi * wj) / (denom * denom);
+}
+
+static double tv_law_circulation_pulse(const TettyanValcuriaCirculationLaw *law, int step, double t_sec) {
+    double w = tv_law_weight(law, step);
+    double wave = 0.75 + 0.25 * cos(2.0 * M_PI * law->resonance_hz * t_sec);
+    return wave * (0.98 + 0.02 * fmod(w, law->phi_accel));
+}
+
+static double tv_law_energy_mass_j(double mass_kg) {
+    return mass_kg * TVC_C_LIGHT_MPS * TVC_C_LIGHT_MPS;
+}
+
+static double tv_law_rel_kinetic_j(double mass_kg, double v_mps) {
+    double beta = v_mps / TVC_C_LIGHT_MPS;
+    if (fabs(beta) >= 1.0) return INFINITY;
+    double gamma = 1.0 / sqrt(1.0 - beta * beta);
+    return (gamma - 1.0) * mass_kg * TVC_C_LIGHT_MPS * TVC_C_LIGHT_MPS;
+}
+
+static double tv_law_entropy_min_jk(double heat_j, double temp_k) {
+    if (temp_k <= 0.0) return NAN;
+    return heat_j / temp_k;
+}
+
+static double tv_law_uncertainty_dp(double dx_m) {
+    if (dx_m <= 0.0) return INFINITY;
+    return TVC_HBAR_JS / (2.0 * dx_m);
+}
+
+static double tv_law_fold_scale(double fold_depth, double fold_compression) {
+    return 1.0 - fold_depth * fold_compression;
+}
+
+static double tv_law_leak_energy(double e_buf, double leak_rate, double dt) {
+    return leak_rate * e_buf * dt;
+}
+
+static CausalityCheck tv_law_check_causality(double v_eff_mps) {
+    CausalityCheck c;
+    c.v_eff_mps = v_eff_mps;
+    c.v_over_c = v_eff_mps / TVC_C_LIGHT_MPS;
+    c.causality_ok = (fabs(v_eff_mps) < TVC_C_LIGHT_MPS) ? 1 : 0;
+    return c;
+}
+
+static BackreactionMetrics tv_law_backreaction(double mass_kg, double energy_j) {
+    BackreactionMetrics m;
+    double c2 = TVC_C_LIGHT_MPS * TVC_C_LIGHT_MPS;
+    m.equivalent_mass_kg = energy_j / c2;
+    m.schwarzschild_radius_m = (2.0 * TVC_G_GRAVITY_SI * (mass_kg + m.equivalent_mass_kg)) / c2;
+    return m;
+}
+
+static ConservationCheck tv_law_check_conservation(double e_before, double e_after, double e_out_heat, double tol) {
+    ConservationCheck chk;
+    chk.residual = e_before - (e_after + e_out_heat);
+    chk.tol = tol;
+    chk.ok = (fabs(chk.residual) <= tol) ? 1 : 0;
+    return chk;
+}
+
+/* ============================================================
+ * C) ValcuriaTettyanAffirmationEngine（物理肯定検証エンジン v1.005）
+ *    反証可能な観測項目 E1〜E8 と v1.003/v1.005 の現状ギャップ診断
+ * ============================================================ */
+typedef struct {
+    char id[8];
+    char title[96];
+    char method[160];
+    char status[160];
+} ObservableItem;
+
+typedef struct {
+    char engine_name[64];
+    char version[16];
+    TettyanValcuriaCirculationLaw law;
+    ObservableItem observables[TVC_MAX_OBSERVABLES];
+    int observable_count;
+} ValcuriaTettyanAffirmationEngine;
+
+static void tv_engine_init(ValcuriaTettyanAffirmationEngine *eng, const char *name) {
+    memset(eng, 0, sizeof(*eng));
+    strncpy(eng->engine_name, name ? name : "Valcuria-Tettyan-Affirmation-v1.005", sizeof(eng->engine_name) - 1);
+    strncpy(eng->version, "v1.005", sizeof(eng->version) - 1);
+    tv_law_init(&eng->law, "TV-CIRCULATION-LAW-1.005", TVC_RESONANCE_HZ, 0);
+
+    const ObservableItem seed[TVC_MAX_OBSERVABLES] = {
+        {"E1", "エネルギー収支の独立測定", "入出力・熱放出を独立計器で同時計測し残差を検証", "未観測（e_bufは仮想単位でJ換算・熱会計が未定義）"},
+        {"E2", "運動量収支の測定", "跳躍前後で系全体の運動量と外部反作用を計測", "未観測（座標更新モデルであり反作用項が未定義）"},
+        {"E3", "熱・輻射の検出", "蓄電・放電時の発熱や電磁・赤外輻射を計測", "未観測（leakは数値減衰のみで熱放散未定義）"},
+        {"E4", "因果律の破れの有無", "2地点の時間順序比較と光速上限の整合を確認", "未観測（実効速度 v_eff を物理距離/時間で定義すると要検証）"},
+        {"E5", "時空計量の変化", "重力波・潮汐力・計量摂動を独立測定", "未観測（計量テンソル／場の方程式が未定義）"},
+        {"E6", "量子デコヒーレンス", "4.2K環境での位相保持時間と減衰率を計測", "未観測（位相は数値変数であり熱雑音減衰が未定義）"},
+        {"E7", "再現性", "独立環境・第三者による同一条件での再現確認", "コード上は決定論的再現可・物理装置では未観測"},
+        {"E8", "反証可能性", "仮説が棄却される観測条件の事前宣言", "宣言済み（保存則・因果律・観測要件の破れで棄却）"}
+    };
+    for (int i = 0; i < TVC_MAX_OBSERVABLES; i++) {
+        eng->observables[i] = seed[i];
+    }
+    eng->observable_count = TVC_MAX_OBSERVABLES;
+}
+
+static void tv_engine_diagnose(const ValcuriaTettyanAffirmationEngine *eng) {
+    double delta = tv_law_delta(&eng->law);
+    double s11 = tv_law_sakagami_entry(&eng->law, 1, 1);
+    double s144 = tv_law_sakagami_entry(&eng->law, TVC_MATRIX_DIM, TVC_MATRIX_DIM);
+    double fold_scale = tv_law_fold_scale(0.22, 0.30);
+    double pulse = tv_law_circulation_pulse(&eng->law, 3, 2.0);
+
+    double dist_m = sqrt(36.0 * 36.0 + (-14.0) * (-14.0) + 9.0 * 9.0);
+    double v_eff = dist_m / 0.111;
+    CausalityCheck c_chk = tv_law_check_causality(v_eff);
+    BackreactionMetrics br = tv_law_backreaction(70.0, tv_law_energy_mass_j(1.0));
+    ConservationCheck cons = tv_law_check_conservation(1.8162, 0.7662, 0.0, 1e-9);
+
+    printf("========================================================================\n");
+    printf("🔬 %s (%s) — 物理的肯定のための検証フレームワーク診断\n", eng->engine_name, eng->version);
+    printf("循環法則: %s | ラベル: [%s / %s]\n",
+           eng->law.law_id,
+           epistemic_label_str(EPISTEMIC_HYPOTHESIS),
+           epistemic_label_str(EPISTEMIC_OBSERVATION));
+    printf("========================================================================\n");
+    printf("[阪上循環・行列] delta=%.8f, S(1,1)=%.6f, S(144,144)=%.6f, pulse=%.6f\n",
+           delta, s11, s144, pulse);
+    printf("[折り返し圧縮] scale=%.4f (fold_depth=0.22, fold_compression=0.30)\n", fold_scale);
+    printf("[B1 質量等価] 1kg -> %.3e J\n", tv_law_energy_mass_j(1.0));
+    printf("[B2 相対論運動] 1kg @ 0.9c -> %.3e J\n", tv_law_rel_kinetic_j(1.0, 0.9 * TVC_C_LIGHT_MPS));
+    printf("[B4 熱力学下限] Q=1J, T=4.2K -> dS_min=%.4f J/K\n", tv_law_entropy_min_jk(1.0, 4.2));
+    printf("[B5 不確定性] dx=1e-9m -> dp_min=%.3e kg*m/s\n", tv_law_uncertainty_dp(1e-9));
+    printf("[C3 因果律仮定] dist=%.2fm / 0.111s -> v_eff=%.1fm/s (v/c=%.3e, ok=%d)\n",
+           dist_m, c_chk.v_eff_mps, c_chk.v_over_c, c_chk.causality_ok);
+    printf("[C4 逆反応] 70kg + 1kg相当 -> m_equiv=%.2fkg, r_s=%.3em\n",
+           br.equivalent_mass_kg, br.schwarzschild_radius_m);
+    printf("[D1 仮想会計] 1.8162 vs 0.7662+1.05 -> residual=%.4f, ok=%d (物理熱・反作用は未包含)\n\n",
+           cons.residual, cons.ok);
+
+    printf("--- E) 反証可能な観測リスト (E1〜E8) ---\n");
+    for (int i = 0; i < eng->observable_count; i++) {
+        const ObservableItem *o = &eng->observables[i];
+        printf("  [%s] %s\n       手法: %s\n       現状: %s\n",
+               o->id, o->title, o->method, o->status);
+    }
+
+    printf("\n--- 結論 ---\n");
+    printf("  本フレームワークは v1.003/v1.005 を物理的に肯定するものではなく、\n");
+    printf("  物理的肯定に必要な保存則・因果律・熱力学・逆反応・観測要件との\n");
+    printf("  ギャップを明示し、思考実験・循環モデルとして安全に扱うための検証コードです。\n");
+}
+
+int main(void) {
+    ValcuriaTettyanAffirmationEngine engine;
+    tv_engine_init(&engine, "Valcuria-Tettyan-Affirmation-v1.005");
+    tv_engine_diagnose(&engine);
+    return 0;
+}
