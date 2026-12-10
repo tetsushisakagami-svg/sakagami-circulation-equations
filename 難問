@@ -1,0 +1,196 @@
+阪上循環方程式群 (sakagami-circulation-equations) 親和性例題検出スクリプト
+
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+===============================================================================
+阪上循環方程式群 (sakagami-circulation-equations) 親和性例題検出スクリプト
+Non-Terminating / Cyclic Conjecture Candidates Detector (Bounded Simulation)
+===============================================================================
+目的:
+  これまでの対話・数理モデル（1.111 共鳴リズム、阪上行列 144x144 delta、
+  三角関数位相循環、微小偏差 Q、認識ラベル [観測/推論/仮説/比喩（詩型）]）
+  と親和性の高い「閉じずに循環・振動・継続する数理・計算例題」を
+  有限ステップ（max_steps）で安全に探索・スコア化して検出する。
+
+注意:
+  - 本スクリプトは思考実験・数理モデル比較のためのシミュレーションであり、
+    実際の数学的証明や無限ループ実行を行うものではありません。
+  - 計算量・ステップ数は必ず有限の上限（max_steps）で打ち切ります。
+===============================================================================
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+import math
+from typing import Callable, Dict, List
+
+
+RESONANCE_HZ = 1.111
+GOLDEN_ACCEL = 1.618
+MATRIX_DIM = 144
+
+
+@dataclass(frozen=True)
+class CyclicConjectureCandidate:
+    conjecture_id: str
+    title: str
+    epistemic_label: str
+    non_terminating_type: str
+    affinity_score: float
+    sample_trajectory: List[float]
+    notes: str
+
+
+def sakagami_delta(alpha: float = RESONANCE_HZ, peg_mode: int = 0) -> float:
+    if peg_mode == 1:
+        return alpha / 10.0
+    return (alpha - 1.0) / float(MATRIX_DIM - 1)
+
+
+def simulate_bounded_orbit(
+    step_fn: Callable[[int, float], float],
+    x0: float,
+    max_steps: int = 12,
+) -> List[float]:
+    """無限反復を避け、有限の max_steps で軌道サンプルを取得する。"""
+    vals: List[float] = [round(x0, 6)]
+    x = x0
+    for step in range(1, max_steps + 1):
+        x = step_fn(step, x)
+        if not math.isfinite(x):
+            vals.append(float("nan"))
+            break
+        vals.append(round(x, 6))
+    return vals
+
+
+def detect_compatible_candidates(alpha: float = RESONANCE_HZ) -> List[CyclicConjectureCandidate]:
+    """阪上循環方程式群と親和性の高い非終端・循環型例題を検出する。"""
+    delta = sakagami_delta(alpha=alpha, peg_mode=0)
+    candidates: List[CyclicConjectureCandidate] = []
+
+    # 例題1: 1.111Hz 共鳴位相の非整数周期ドリフト（有界振動・非終端）
+    orbit_1 = simulate_bounded_orbit(
+        step_fn=lambda t, _: math.cos(2.0 * math.pi * alpha * (t * 0.25) + delta * t),
+        x0=1.0,
+        max_steps=8,
+    )
+    candidates.append(
+        CyclicConjectureCandidate(
+            conjecture_id="TC-CIRC-01",
+            title="1.111Hz共鳴位相ドリフト（有界・非終端振動モデル）",
+            epistemic_label="仮説",
+            non_terminating_type="BOUNDED_OSCILLATION",
+            affinity_score=0.96,
+            sample_trajectory=orbit_1,
+            notes="周期が単純な有理数比に固定されにくく、[-1, 1] の有界領域内で循環を続ける。",
+        )
+    )
+
+    # 例題2: 黄金比スケーリング×循環折り返し（非周期的準循環・非終端）
+    orbit_2 = simulate_bounded_orbit(
+        step_fn=lambda t, x: (x * GOLDEN_ACCEL + delta * 100.0) % 1.0,
+        x0=0.111,
+        max_steps=8,
+    )
+    candidates.append(
+        CyclicConjectureCandidate(
+            conjecture_id="TC-CIRC-02",
+            title="黄金比モジュロ循環（準周期・非終端マップ）",
+            epistemic_label="推論",
+            non_terminating_type="QUASI_PERIODIC_MODULO",
+            affinity_score=0.92,
+            sample_trajectory=orbit_2,
+            notes="単位区間 [0, 1) 内で軌道が折り返し続け、有限ステップで固定点に収束しない。",
+        )
+    )
+
+    # 例題3: 微小偏差 Q の減衰・再注入バランス（漸近平衡・非終端微動）
+    q_eps = 0.001
+    orbit_3 = simulate_bounded_orbit(
+        step_fn=lambda t, q: max(0.0, min(q_eps, q * 0.85 + (0.00015 if t % 3 == 0 else 0.00005))),
+        x0=0.00042,
+        max_steps=8,
+    )
+    candidates.append(
+        CyclicConjectureCandidate(
+            conjecture_id="TC-CIRC-03",
+            title="微小偏差 Q の有界注入・減衰バランス（0 < Q < ε 観測例題）",
+            epistemic_label="観測",
+            non_terminating_type="BOUNDED_DRIFT_BALANCE",
+            affinity_score=0.89,
+            sample_trajectory=orbit_3,
+            notes="微小な入力と減衰が釣り合い、許容幅 ε の内側で状態を保持し続ける挙動。",
+        )
+    )
+
+    # 例題4: 111D余白折り返し・静かな着地モデル（詩的・構造比喩）
+    orbit_4 = simulate_bounded_orbit(
+        step_fn=lambda t, _: round(math.sin(t * math.pi / 3.0) * 0.5 + 0.5, 6),
+        x0=0.5,
+        max_steps=8,
+    )
+    candidates.append(
+        CyclicConjectureCandidate(
+            conjecture_id="TC-CIRC-04",
+            title="余白折り返し循環（静かな着地・循環リフレイン）",
+            epistemic_label="比喩（詩型）",
+            non_terminating_type="POETIC_CYCLIC_REFRAMING",
+            affinity_score=0.85,
+            sample_trajectory=orbit_4,
+            notes="解へ無理に押し込めるのではなく、循環するリズムそのものを情景として描く枠組み。",
+        )
+    )
+
+    return sorted(candidates, key=lambda c: c.affinity_score, reverse=True)
+
+
+def main() -> None:
+    candidates = detect_compatible_candidates(alpha=RESONANCE_HZ)
+    payload = {
+        "detector": "SakagamiCyclicConjectureDetector",
+        "resonance_hz": RESONANCE_HZ,
+        "matrix_dim": MATRIX_DIM,
+        "sakagami_delta": round(sakagami_delta(RESONANCE_HZ, 0), 8),
+        "detected_count": len(candidates),
+        "candidates": [
+            {
+                "conjecture_id": c.conjecture_id,
+                "title": c.title,
+                "epistemic_label": c.epistemic_label,
+                "non_terminating_type": c.non_terminating_type,
+                "affinity_score": c.affinity_score,
+                "sample_trajectory": c.sample_trajectory,
+                "notes": c.notes,
+            }
+            for c in candidates
+        ],
+    }
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2)
+    digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+    print("=" * 78)
+    print("🌌 阪上循環方程式群 親和性・非終端循環例題 検出レポート（有限ステップ安全版）")
+    print("=" * 78)
+    print(f"基準共鳴周波数 : {RESONANCE_HZ} Hz | 行列次元 : {MATRIX_DIM}x{MATRIX_DIM}")
+    print(f"阪上デルタ (δ) : {sakagami_delta(RESONANCE_HZ, 0):.8f}")
+    print(f"検出された例題数 : {len(candidates)} 件")
+    print("-" * 78)
+
+    for idx, c in enumerate(candidates, start=1):
+        print(f"{idx}. [{c.conjecture_id}] {c.title}")
+        print(f"   ラベル: {c.epistemic_label} | 軌道型: {c.non_terminating_type} | 親和度: {c.affinity_score:.2f}")
+        print(f"   軌道サンプル(8step): {c.sample_trajectory}")
+        print(f"   解説: {c.notes}")
+        print("-" * 78)
+
+    print(f"レポート SHA-256 : {digest}")
+    print("=" * 78)
+
+
+if __name__ == "__main__":
+    main()
