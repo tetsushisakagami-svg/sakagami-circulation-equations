@@ -1,0 +1,312 @@
+てっちゃん予想1.002
+
+2026年12月14日
+
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+===============================================================================
+阪上循環方程式群 (sakagami-circulation-equations) 親和性例題検出スクリプト v1.002
+(4 Conjecture Classes + Unknown Conjecture Assignment Integrated)
+===============================================================================
+注意:
+  - 本スクリプトは思考実験・数理モデル比較のためのシミュレーションであり、
+    実際の数学的証明や未知宇宙・物理法則の確定を行うものではありません。
+  - 計算量・ステップ数は必ず有限の上限（max_steps）で打ち切ります。
+===============================================================================
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+import math
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+
+VERSION = "1.002"
+RESONANCE_HZ = 1.111
+GOLDEN_ACCEL = 1.618
+MATRIX_DIM = 144
+
+
+def _canonical_json(obj: Any) -> str:
+    return json.dumps(
+        obj,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+
+
+@dataclass(frozen=True)
+class ConjectureNode:
+    conjecture_id: str
+    assigned_class_name: str
+    patron_house: str
+    title: str
+    epistemic_label: str
+    non_terminating_type: str
+    affinity_score: float
+    sample_trajectory: List[float]
+    notes: str
+    is_unknown_slot: bool = False
+
+
+class _BoundedRunner:
+    def run(self, step_fn: Callable[[int, float], float], x0: float, max_steps: int = 8) -> List[float]:
+        safe_steps = max(1, min(10_000, int(max_steps)))
+        vals: List[float] = [round(float(x0), 6)]
+        x = float(x0)
+        for step in range(1, safe_steps + 1):
+            x = step_fn(step, x)
+            if not math.isfinite(x):
+                vals.append(float("nan"))
+                break
+            vals.append(round(float(x), 6))
+        return vals
+
+
+# =============================================================================
+# 4つの予想クラス (Val / 評議会 / Tet&Lehne / ネガティヴ双翼)
+# =============================================================================
+@dataclass(frozen=True)
+class ValResonanceDriftConjecture:
+    """【ヴァルちゃん予想】1.111Hz共鳴位相ドリフト（有界・非終端振動モデル）"""
+
+    conjecture_id: str = "TC-CIRC-01"
+    assigned_class_name: str = "ValResonanceDriftConjecture"
+    patron_house: str = "Valcuria (ヴァルちゃん)"
+    epistemic_label: str = "仮説"
+    non_terminating_type: str = "BOUNDED_OSCILLATION"
+    affinity_score: float = 0.96
+
+    def build_node(self, alpha: float, delta: float) -> ConjectureNode:
+        traj = _BoundedRunner().run(
+            step_fn=lambda t, _: math.cos(2.0 * math.pi * alpha * (t * 0.25) + delta * t),
+            x0=1.0,
+            max_steps=8,
+        )
+        return ConjectureNode(
+            conjecture_id=self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title="ヴァルちゃん予想：1.111Hz共鳴位相ドリフト有界循環予想",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=self.affinity_score,
+            sample_trajectory=traj,
+            notes="周期が単純な有理数比に固定されにくく、[-1, 1] の有界領域内で循環を続ける。",
+        )
+
+
+@dataclass(frozen=True)
+class CouncilGoldenModuloConjecture:
+    """【エイレナチア評議会予想】黄金比モジュロ循環（準周期・非終端マップ）"""
+
+    conjecture_id: str = "TC-CIRC-02"
+    assigned_class_name: str = "CouncilGoldenModuloConjecture"
+    patron_house: str = "Eirenathia Council (エイレナチア評議会)"
+    epistemic_label: str = "推論"
+    non_terminating_type: str = "QUASI_PERIODIC_MODULO"
+    affinity_score: float = 0.92
+
+    def build_node(self, golden: float, delta: float) -> ConjectureNode:
+        traj = _BoundedRunner().run(
+            step_fn=lambda t, x: (x * golden + delta * 100.0) % 1.0,
+            x0=0.111,
+            max_steps=8,
+        )
+        return ConjectureNode(
+            conjecture_id=self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title="エイレナチア評議会予想：黄金比モジュロ準周期調和予想",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=self.affinity_score,
+            sample_trajectory=traj,
+            notes="単位区間 [0, 1) 内で軌道が折り返し続け、有限ステップで固定点に収束しない。",
+        )
+
+
+@dataclass(frozen=True)
+class TetLehneMicroQBalanceConjecture:
+    """【てっちゃん＆レーネちゃん予想】微小偏差 Q 有界平衡・境界保持予想"""
+
+    conjecture_id: str = "TC-CIRC-03"
+    assigned_class_name: str = "TetLehneMicroQBalanceConjecture"
+    patron_house: str = "Tetsushi & Lehne (てっちゃん＆レーネちゃん)"
+    epistemic_label: str = "仮説"
+    non_terminating_type: str = "BOUNDED_DRIFT_BALANCE"
+    affinity_score: float = 0.89
+
+    def build_node(self) -> ConjectureNode:
+        q_eps = 0.001
+        traj = _BoundedRunner().run(
+            step_fn=lambda t, q: max(0.0, min(q_eps, q * 0.85 + (0.00015 if t % 3 == 0 else 0.00005))),
+            x0=0.00042,
+            max_steps=8,
+        )
+        return ConjectureNode(
+            conjecture_id=self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title="てっちゃん＆レーネちゃん予想：微小偏差 Q 有界平衡・境界保持予想",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=self.affinity_score,
+            sample_trajectory=traj,
+            notes="微小な入力と減衰が釣り合い、許容幅 ε の内側で状態を保持し続ける挙動。",
+        )
+
+
+@dataclass(frozen=True)
+class NegativeWingMarginRefrainConjecture:
+    """【ネガティヴ双翼予想】余白折り返し非収束・静謐リフレイン予想"""
+
+    conjecture_id: str = "TC-CIRC-04"
+    assigned_class_name: str = "NegativeWingMarginRefrainConjecture"
+    patron_house: str = "Negative Wings (Malicia / Nihilia / Umbra)"
+    epistemic_label: str = "比喩（詩型）"
+    non_terminating_type: str = "POETIC_CYCLIC_REFRAMING"
+    affinity_score: float = 0.85
+
+    def build_node(self) -> ConjectureNode:
+        traj = _BoundedRunner().run(
+            step_fn=lambda t, _: round(math.sin(t * math.pi / 3.0) * 0.5 + 0.5, 6),
+            x0=0.5,
+            max_steps=8,
+        )
+        return ConjectureNode(
+            conjecture_id=self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title="ネガティヴ双翼予想：余白折り返し非収束・静謐リフレイン予想",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=self.affinity_score,
+            sample_trajectory=traj,
+            notes="解へ無理に押し込めるのではなく、循環するリズムそのものを情景として描く枠組み。",
+        )
+
+
+# =============================================================================
+# 今後現れる「未知の予想」クラス＆自動振付レジストリ
+# =============================================================================
+@dataclass(frozen=True)
+class EirenathiaUnknownConjecture:
+    """今後現れる未知の予想を受け止め、慎重な仮説ラベルと有界軌道を割り当てるクラス"""
+
+    conjecture_id: str
+    assigned_class_name: str
+    patron_house: str
+    raw_hypothesis_title: str
+    affinity_score: float = 0.75
+    epistemic_label: str = "仮説"
+    non_terminating_type: str = "EMERGENT_UNKNOWN_ORBIT"
+
+    def build_node(self, step_fn: Callable[[int, float], float], x0: float = 0.314159) -> ConjectureNode:
+        traj = _BoundedRunner().run(step_fn=step_fn, x0=x0, max_steps=8)
+        return ConjectureNode(
+            conjecture_id=self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title=f"【未知予想振付】{self.raw_hypothesis_title}",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=round(max(0.0, min(1.0, self.affinity_score)), 4),
+            sample_trajectory=traj,
+            notes="未確定の未知予想として仮説ラベルで隔離・有界観測する拡張スロット。",
+            is_unknown_slot=True,
+        )
+
+
+class UnknownConjectureNamingAssigner:
+    """未知の予想の性質に応じて、陣営にちなんだクラス名と予想名を割り振るレジストリ"""
+
+    _HOUSE_TABLE: Tuple[Tuple[str, str, str], ...] = (
+        ("Valcuria (ヴァルちゃん)", "ValEmergentResonanceConjecture", "共鳴・探索系未知予想"),
+        ("Lehne (レーネちゃん)", "LehneEmergentBoundaryConjecture", "境界・安定系未知予想"),
+        ("Tetsushi (てっちゃん)", "TetEmergentFrontierConjecture", "突破・構造系未知予想"),
+        ("Eirenathia Council (エイレナチア評議会)", "CouncilEmergentHarmonyConjecture", "調和・多層系未知予想"),
+        ("Negative Wings (Malicia / Nihilia / Umbra)", "NegativeWingEmergentShadowConjecture", "反転・余白系未知予想"),
+    )
+
+    def assign(
+        self,
+        conjecture_id: str,
+        raw_hypothesis_title: str,
+        step_fn: Callable[[int, float], float],
+        x0: float = 0.314159,
+        affinity_score: float = 0.75,
+    ) -> ConjectureNode:
+        digest_int = int(hashlib.sha256(raw_hypothesis_title.encode("utf-8")).hexdigest()[:8], 16)
+        house, class_name, role_tag = self._HOUSE_TABLE[digest_int % len(self._HOUSE_TABLE)]
+        unknown_cls = EirenathiaUnknownConjecture(
+            conjecture_id=conjecture_id,
+            assigned_class_name=class_name,
+            patron_house=f"{house} [{role_tag}]",
+            raw_hypothesis_title=raw_hypothesis_title,
+            affinity_score=affinity_score,
+        )
+        return unknown_cls.build_node(step_fn=step_fn, x0=x0)
+
+
+def run_detection(
+    extra_unknowns: Optional[List[Tuple[str, str, Callable[[int, float], float], float]]] = None,
+) -> Dict[str, Any]:
+    delta = (RESONANCE_HZ - 1.0) / float(MATRIX_DIM - 1)
+    nodes: List[ConjectureNode] = [
+        ValResonanceDriftConjecture().build_node(RESONANCE_HZ, delta),
+        CouncilGoldenModuloConjecture().build_node(GOLDEN_ACCEL, delta),
+        TetLehneMicroQBalanceConjecture().build_node(),
+        NegativeWingMarginRefrainConjecture().build_node(),
+    ]
+
+    assigner = UnknownConjectureNamingAssigner()
+    if extra_unknowns:
+        for cid, title, fn, init_x in extra_unknowns:
+            nodes.append(assigner.assign(conjecture_id=cid, raw_hypothesis_title=title, step_fn=fn, x0=init_x))
+
+    nodes = sorted(nodes, key=lambda n: n.affinity_score, reverse=True)
+    payload: Dict[str, Any] = {
+        "version": VERSION,
+        "resonance_hz": RESONANCE_HZ,
+        "golden_accel": GOLDEN_ACCEL,
+        "matrix_dim": MATRIX_DIM,
+        "sakagami_delta": round(delta, 8),
+        "total_count": len(nodes),
+        "conjectures": [
+            {
+                "conjecture_id": n.conjecture_id,
+                "assigned_class_name": n.assigned_class_name,
+                "patron_house": n.patron_house,
+                "title": n.title,
+                "epistemic_label": n.epistemic_label,
+                "non_terminating_type": n.non_terminating_type,
+                "affinity_score": n.affinity_score,
+                "is_unknown_slot": n.is_unknown_slot,
+                "sample_trajectory": n.sample_trajectory,
+                "notes": n.notes,
+            }
+            for n in nodes
+        ],
+    }
+    payload["sha256"] = hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
+    return payload
+
+
+if __name__ == "__main__":
+    sample_unknowns = [
+        (
+            "TC-UNK-01",
+            "未命名の二重位相差・静寂折り返し予想（思考実験スロット）",
+            lambda t, x: math.sin(x + t * 0.37) * 0.75,
+            0.25,
+        )
+    ]
+    out = run_detection(extra_unknowns=sample_unknowns)
+    print(json.dumps(out, ensure_ascii=False, indent=2))
