@@ -1,7 +1,3 @@
-てっちゃん予想1.002
-
-2026年12月14日
-
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
@@ -12,7 +8,9 @@
 注意:
   - 本スクリプトは思考実験・数理モデル比較のためのシミュレーションであり、
     実際の数学的証明や未知宇宙・物理法則の確定を行うものではありません。
-  - 計算量・ステップ数は必ず有限の上限（max_steps）で打ち切ります。
+  - ステップ数は有限の上限（max_steps）で打ち切ります。
+  - 未知予想のコールバックは信頼できるコードのみ指定してください。
+    ステップ数の上限は各コールバックの実行時間や値域を制限しません。
 ===============================================================================
 """
 
@@ -58,14 +56,15 @@ class ConjectureNode:
 class _BoundedRunner:
     def run(self, step_fn: Callable[[int, float], float], x0: float, max_steps: int = 8) -> List[float]:
         safe_steps = max(1, min(10_000, int(max_steps)))
-        vals: List[float] = [round(float(x0), 6)]
         x = float(x0)
+        if not math.isfinite(x):
+            raise ValueError("Initial value must be finite")
+        vals: List[float] = [round(x, 6)]
         for step in range(1, safe_steps + 1):
-            x = step_fn(step, x)
+            x = float(step_fn(step, x))
             if not math.isfinite(x):
-                vals.append(float("nan"))
-                break
-            vals.append(round(float(x), 6))
+                raise ValueError(f"Non-finite trajectory value at step {step}")
+            vals.append(round(x, 6))
         return vals
 
 
@@ -98,7 +97,7 @@ class ValResonanceDriftConjecture:
             non_terminating_type=self.non_terminating_type,
             affinity_score=self.affinity_score,
             sample_trajectory=traj,
-            notes="周期が単純な有理数比に固定されにくく、[-1, 1] の有界領域内で循環を続ける。",
+            notes="有限回の余弦値の例。周期性や無限の挙動は検証していない。",
         )
 
 
@@ -128,7 +127,7 @@ class CouncilGoldenModuloConjecture:
             non_terminating_type=self.non_terminating_type,
             affinity_score=self.affinity_score,
             sample_trajectory=traj,
-            notes="単位区間 [0, 1) 内で軌道が折り返し続け、有限ステップで固定点に収束しない。",
+            notes="剰余写像の有限回の例。準周期性や固定点への収束は検証していない。",
         )
 
 
@@ -159,7 +158,7 @@ class TetLehneMicroQBalanceConjecture:
             non_terminating_type=self.non_terminating_type,
             affinity_score=self.affinity_score,
             sample_trajectory=traj,
-            notes="微小な入力と減衰が釣り合い、許容幅 ε の内側で状態を保持し続ける挙動。",
+            notes="微小な入力と減衰を用い、各ステップを許容幅に制限した有限回の例。",
         )
 
 
@@ -198,7 +197,7 @@ class NegativeWingMarginRefrainConjecture:
 # =============================================================================
 @dataclass(frozen=True)
 class EirenathiaUnknownConjecture:
-    """今後現れる未知の予想を受け止め、慎重な仮説ラベルと有界軌道を割り当てるクラス"""
+    """未知の予想を仮説ラベルと有限回の軌道で表すクラス。"""
 
     conjecture_id: str
     assigned_class_name: str
@@ -209,6 +208,8 @@ class EirenathiaUnknownConjecture:
     non_terminating_type: str = "EMERGENT_UNKNOWN_ORBIT"
 
     def build_node(self, step_fn: Callable[[int, float], float], x0: float = 0.314159) -> ConjectureNode:
+        if not math.isfinite(self.affinity_score):
+            raise ValueError("Affinity score must be finite")
         traj = _BoundedRunner().run(step_fn=step_fn, x0=x0, max_steps=8)
         return ConjectureNode(
             conjecture_id=self.conjecture_id,
@@ -219,13 +220,13 @@ class EirenathiaUnknownConjecture:
             non_terminating_type=self.non_terminating_type,
             affinity_score=round(max(0.0, min(1.0, self.affinity_score)), 4),
             sample_trajectory=traj,
-            notes="未確定の未知予想として仮説ラベルで隔離・有界観測する拡張スロット。",
+            notes="未確定の未知予想を仮説ラベルで表す有限回のサンプル。値域の有界性は未検証。",
             is_unknown_slot=True,
         )
 
 
 class UnknownConjectureNamingAssigner:
-    """未知の予想の性質に応じて、陣営にちなんだクラス名と予想名を割り振るレジストリ"""
+    """タイトルのハッシュに基づいて表示用の名前を割り振るレジストリ。"""
 
     _HOUSE_TABLE: Tuple[Tuple[str, str, str], ...] = (
         ("Valcuria (ヴァルちゃん)", "ValEmergentResonanceConjecture", "共鳴・探索系未知予想"),
