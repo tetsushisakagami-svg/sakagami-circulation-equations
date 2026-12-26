@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Sequence
 
-VERSION = "1.0"
+VERSION = "1.1"
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -150,11 +150,23 @@ def current_commit(root: Path) -> str:
     return value
 
 
+def extract_manifest_sha256(text: str) -> str:
+    """Accept either a bare 64-hex digest or the finalize anchor document."""
+    stripped = text.strip().lower()
+    if HEX64.fullmatch(stripped):
+        return stripped
+    labeled = re.search(r"manifest sha\s*:\s*([0-9a-f]{64})", stripped)
+    if labeled:
+        return labeled.group(1)
+    matches = re.findall(r"\b[0-9a-f]{64}\b", stripped)
+    unique = list(dict.fromkeys(matches))
+    if len(unique) == 1:
+        return unique[0]
+    raise PipelineError(f"{ANCHOR} must contain a 64-character Manifest SHA-256")
+
+
 def read_anchor(root: Path) -> str:
-    value = (root / ANCHOR).read_text(encoding="utf-8").strip().lower()
-    if not HEX64.fullmatch(value):
-        raise PipelineError(f"{ANCHOR} must contain exactly one 64-character SHA-256")
-    return value
+    return extract_manifest_sha256((root / ANCHOR).read_text(encoding="utf-8"))
 
 
 def sha256_file(path: Path) -> str:

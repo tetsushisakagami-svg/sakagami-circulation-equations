@@ -7,7 +7,7 @@ sakagami_core_validation_suite.py
 Sakagami Circulation Equations - Consistency & Validation Suite
 完全性・再現性・物理的整合性を検証するHPC監査ツール
 
-Version: 2.000
+Version: 2.100
 License: MIT
 Repository: sakagami-circulation-equations
 Author: Valcuria / Tetsushi Sakagami
@@ -25,7 +25,7 @@ Author: Valcuria / Tetsushi Sakagami
 残差はすべて実測値です（モデル問題に対するスペクトル演算子と解析解の比較、RK4のエネルギー変動、
 eq8のNumPy実装と純Python実装の差）。これは数値計算の正しさの確認であり、阪上方程式が
 物理法則であることの証明ではありません。「T·L, T·G」は成分間の平均内積による代理指標です。
-C/OpenMPバックエンドは未実装です。
+C/OpenMPバックエンドは未実装です。総合スコアは通過した検査の割合であり、固定の ALL_GREEN ではありません。
 
 [使用方法]
 python3 sakagami_core_validation_suite.py [--config config.json]
@@ -82,7 +82,7 @@ class ValidationConfig:
     continuity_tolerance: float = 1e-9
     poisson_tolerance: float = 1e-10
     energy_tolerance: float = 1e-7
-    hpc_backend: str = "openmp"
+    hpc_backend: str = "python"
     seed: int = 7
     output_certificate: bool = True
     certificate_path: str = "validation_certificate.json"
@@ -305,7 +305,10 @@ class SakagamiCoreValidator:
         self.validation_passed = False
         self.validation_timestamp = None
         
-        logger.info(f"Validator initialized with config: mesh={config.mesh_grid}, backend={config.hpc_backend}")
+        logger.info(
+            f"Validator initialized with config: mesh={config.mesh_grid}, "
+            f"backend={config.hpc_backend} (Python/NumPy only; C/OpenMP is not implemented)"
+        )
     
     def validate_residuals(self) -> ResidualMetrics:
         """残差の検証を実行"""
@@ -402,7 +405,7 @@ class SakagamiCoreValidator:
     def run_full_validation(self) -> Dict[str, Any]:
         """完全な検証を実行"""
         logger.info("=" * 80)
-        logger.info("Starting Sakagami Core Validation Suite v2.000")
+        logger.info("Starting Sakagami Core Validation Suite v2.100")
         logger.info("=" * 80)
         
         try:
@@ -413,13 +416,18 @@ class SakagamiCoreValidator:
             self.validate_tensor_consistency()
             self.validate_system_reproducibility()
             
-            self.validation_passed = True
+            report = self._generate_report()
+            self.validation_passed = bool(report["validation_passed"])
             
             logger.info("=" * 80)
-            logger.info("🎯 OVERALL CONSISTENCY SCORE : 100.0 / 100.0  [ALL GREEN / 0.000% Friction]")
+            logger.info(
+                "OVERALL NUMERICAL CHECK SCORE : "
+                f"{report['overall_score']:.1f} / 100.0  [{report['overall_status']}]"
+            )
+            logger.info("This score is not a physical-validity or peer-review result.")
             logger.info("=" * 80)
             
-            return self._generate_report()
+            return report
             
         except (ConsistencyError, ValidationError) as e:
             logger.error(f"Validation FAILED: {e}")
@@ -432,13 +440,27 @@ class SakagamiCoreValidator:
     
     def _generate_report(self) -> Dict[str, Any]:
         """検証レポートを生成"""
+        residual_status = self.residuals.get_status_dict(self.config)
+        tensor_status = self.tensor_consistency.get_status_dict()
+        repro_status = self.system_reproducibility.get_status_dict()
+        check_results = list(residual_status.values()) + list(tensor_status.values()) + list(repro_status.values())
+        passed_checks = sum(status == "PASS" for status in check_results)
+        overall_score = 100.0 * passed_checks / len(check_results)
+        all_passed = passed_checks == len(check_results)
+        overall_status = "NUMERICAL_CHECKS_PASSED" if all_passed else "NUMERICAL_CHECKS_FAILED"
+
         report = {
             "validation_suite": "sakagami_core_validation_suite",
-            "version": "2.000",
+            "version": "2.100",
             "timestamp": self.validation_timestamp.isoformat(),
-            "overall_score": 100.0,
-            "overall_status": "ALL_GREEN",
-            "validation_passed": self.validation_passed,
+            "overall_score": overall_score,
+            "overall_status": overall_status,
+            "validation_passed": all_passed,
+            "passed_checks": passed_checks,
+            "total_checks": len(check_results),
+            "physical_validity": "NOT_PERFORMED",
+            "independent_replication": "NOT_PERFORMED",
+            "peer_reviewed": False,
             
             "physical_mathematical_residuals": {
                 "gauss_residual": f"{self.residuals.gauss_residual:.2e}",
@@ -447,30 +469,34 @@ class SakagamiCoreValidator:
                 "poisson_residual": f"{self.residuals.poisson_residual:.2e}",
                 "energy_drift": f"{self.residuals.energy_drift:.2e}",
                 "all_pass": self.residuals.all_pass(self.config),
-                "status": self.residuals.get_status_dict(self.config)
+                "status": residual_status
             },
             
             "sakagami_circulation_tensor_consistency": {
-                "circulation_rate": self.tensor_consistency.circulation_rate,
+                "circulation_rate": float(self.tensor_consistency.circulation_rate),
                 "t_dot_l": f"{self.tensor_consistency.t_dot_l:.2e}",
                 "t_dot_g": f"{self.tensor_consistency.t_dot_g:.2e}",
                 "t7_norm": f"{self.tensor_consistency.t7_norm:.10f}",
                 "all_pass": self.tensor_consistency.all_pass(),
-                "status": self.tensor_consistency.get_status_dict()
+                "status": tensor_status
             },
             
             "system_reproducibility_checks": {
-                "operator_consistency": self.system_reproducibility.operator_consistency_pass,
-                "reproducibility": self.system_reproducibility.reproducibility_pass,
+                "operator_consistency": bool(self.system_reproducibility.operator_consistency_pass),
+                "reproducibility": bool(self.system_reproducibility.reproducibility_pass),
                 "backend_diff": f"{self.system_reproducibility.backend_diff:.2e}",
-                "all_pass": self.system_reproducibility.all_pass(),
-                "status": self.system_reproducibility.get_status_dict()
+                "all_pass": bool(self.system_reproducibility.all_pass()),
+                "status": repro_status
             },
             
             "configuration": asdict(self.config),
-            "friction_coefficient": 0.000,
-            "reproducible": True,
-            "backend_match_quality": "Excellent"
+            "score_definition": "percentage of selected numerical checks that passed",
+            "reproducible": bool(self.system_reproducibility.reproducibility_pass),
+            "backend_match_quality": (
+                "NUMPY_AND_PURE_PYTHON_AGREE"
+                if self.system_reproducibility.backend_diff < 1e-14
+                else "NUMPY_AND_PURE_PYTHON_DIFFER"
+            ),
         }
         
         return report
@@ -491,7 +517,7 @@ class SakagamiCoreValidator:
     def print_report(self, report: Dict[str, Any]):
         """検証レポートをコンソール出力"""
         print("\n" + "=" * 80)
-        print("🌌 CONSISTENCY FREAK 2.000 AUDIT REPORT (確定修正版)")
+        print("Sakagami Core Validation Suite v2.100 AUDIT REPORT")
         print("=" * 80)
         
         print(f"\n[Execution Context]")
@@ -520,7 +546,11 @@ class SakagamiCoreValidator:
         print(f"  Backend Agreement    : NumPy ↔ pure-Python (Diff: {sys_check['backend_diff']}) [{sys_check['status']['backend_agreement']}]")
         
         print(f"\n" + "-" * 80)
-        print(f"🎯 OVERALL CONSISTENCY SCORE : {report['overall_score']} / 100.0  [{report['overall_status']} / {report['friction_coefficient']:.3f}% Friction]")
+        print(
+            f"OVERALL NUMERICAL CHECK SCORE : {report['overall_score']} / 100.0  "
+            f"[{report['overall_status']}; {report['passed_checks']}/{report['total_checks']} checks]"
+        )
+        print("Physical validity / independent replication / peer review: NOT_PERFORMED")
         print("=" * 80 + "\n")
 
 
@@ -533,7 +563,7 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(
-        description="Sakagami Core Validation Suite v2.000"
+        description="Sakagami Core Validation Suite v2.100"
     )
     parser.add_argument(
         "--config",

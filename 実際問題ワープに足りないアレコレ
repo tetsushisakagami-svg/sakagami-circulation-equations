@@ -1,8 +1,7 @@
-ワープに足りないアレコレv1.005
-
+/* ワープに足りないアレコレ v1.006 */
 
 /*
- * 物理的肯定のための検証フレームワーク v1.005 (C言語版)
+ * 物理的肯定のための検証フレームワーク v1.006 (C言語版)
  * 対象リポジトリ親和性: sakagami-circulation-equations（阪上循環方程式群・公開側）
  * 航法・解析系親和性: Valcuria & Tettyan 空間跳躍航法 / 111D〜1.11D トポロジー解析
  *
@@ -19,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -84,7 +84,7 @@ typedef struct {
 
 static void tv_law_init(TettyanValcuriaCirculationLaw *law, const char *law_id, double alpha, int peg_mode) {
     memset(law, 0, sizeof(*law));
-    strncpy(law->law_id, law_id ? law_id : "TV-CIRCULATION-LAW-1.005", sizeof(law->law_id) - 1);
+    strncpy(law->law_id, law_id ? law_id : "TV-CIRCULATION-LAW-1.006", sizeof(law->law_id) - 1);
     law->alpha = alpha;
     law->phi_accel = TVC_ACCEL_GOLDEN_PHI;
     law->resonance_hz = TVC_RESONANCE_HZ;
@@ -190,9 +190,9 @@ typedef struct {
 
 static void tv_engine_init(ValcuriaTettyanAffirmationEngine *eng, const char *name) {
     memset(eng, 0, sizeof(*eng));
-    strncpy(eng->engine_name, name ? name : "Valcuria-Tettyan-Affirmation-v1.005", sizeof(eng->engine_name) - 1);
-    strncpy(eng->version, "v1.005", sizeof(eng->version) - 1);
-    tv_law_init(&eng->law, "TV-CIRCULATION-LAW-1.005", TVC_RESONANCE_HZ, 0);
+    strncpy(eng->engine_name, name ? name : "Valcuria-Tettyan-Affirmation-v1.006", sizeof(eng->engine_name) - 1);
+    strncpy(eng->version, "v1.006", sizeof(eng->version) - 1);
+    tv_law_init(&eng->law, "TV-CIRCULATION-LAW-1.006", TVC_RESONANCE_HZ, 0);
 
     const ObservableItem seed[TVC_MAX_OBSERVABLES] = {
         {"E1", "エネルギー収支の独立測定", "入出力・熱放出を独立計器で同時計測し残差を検証", "未観測（e_bufは仮想単位でJ換算・熱会計が未定義）"},
@@ -222,6 +222,7 @@ static void tv_engine_diagnose(const ValcuriaTettyanAffirmationEngine *eng) {
     CausalityCheck c_chk = tv_law_check_causality(v_eff);
     BackreactionMetrics br = tv_law_backreaction(70.0, tv_law_energy_mass_j(1.0));
     ConservationCheck cons = tv_law_check_conservation(1.8162, 0.7662, 0.0, 1e-9);
+    double leak_demo = tv_law_leak_energy(1.0, 0.01, 0.111);
 
     printf("========================================================================\n");
     printf("🔬 %s (%s) — 物理的肯定のための検証フレームワーク診断\n", eng->engine_name, eng->version);
@@ -241,8 +242,10 @@ static void tv_engine_diagnose(const ValcuriaTettyanAffirmationEngine *eng) {
            dist_m, c_chk.v_eff_mps, c_chk.v_over_c, c_chk.causality_ok);
     printf("[C4 逆反応] 70kg + 1kg相当 -> m_equiv=%.2fkg, r_s=%.3em\n",
            br.equivalent_mass_kg, br.schwarzschild_radius_m);
-    printf("[D1 仮想会計] 1.8162 vs 0.7662+1.05 -> residual=%.4f, ok=%d (物理熱・反作用は未包含)\n\n",
+    printf("[D1 仮想会計] 1.8162 vs 0.7662+1.05 -> residual=%.4f, ok=%d (物理熱・反作用は未包含)\n",
            cons.residual, cons.ok);
+    printf("[D2 仮想リーク] e_buf=1, leak_rate=0.01, dt=0.111 -> %.6f (数値減衰の例であり熱測定ではない)\n\n",
+           leak_demo);
 
     printf("--- E) 反証可能な観測リスト (E1〜E8) ---\n");
     for (int i = 0; i < eng->observable_count; i++) {
@@ -252,14 +255,14 @@ static void tv_engine_diagnose(const ValcuriaTettyanAffirmationEngine *eng) {
     }
 
     printf("\n--- 結論 ---\n");
-    printf("  本フレームワークは v1.003/v1.005 を物理的に肯定するものではなく、\n");
+    printf("  本フレームワークは v1.003/v1.006 を物理的に肯定するものではなく、\n");
     printf("  物理的肯定に必要な保存則・因果律・熱力学・逆反応・観測要件との\n");
     printf("  ギャップを明示し、思考実験・循環モデルとして安全に扱うための検証コードです。\n");
 }
 
 int main(void) {
     ValcuriaTettyanAffirmationEngine engine;
-    tv_engine_init(&engine, "Valcuria-Tettyan-Affirmation-v1.005");
+    tv_engine_init(&engine, "Valcuria-Tettyan-Affirmation-v1.006");
     tv_engine_diagnose(&engine);
     return 0;
 }

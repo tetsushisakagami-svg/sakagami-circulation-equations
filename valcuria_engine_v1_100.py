@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-Valcuria Engine v1.100
+Valcuria Engine v1.110
 Proven Theorems, Millennium Problems, Physical/Polyhedral Geometry & Zeta Verifier
 
 概要:
@@ -48,7 +48,7 @@ except ImportError:
     HAS_MATPLOTLIB = False
 
 
-VERSION = "1.100"
+VERSION = "1.110"
 HARMONY_111 = mp.mpf("1.111")
 PHYSICAL_FLOOR = mp.mpf("1e-9")
 BALANCED_TERNARY = (-1, 0, 1)
@@ -287,7 +287,7 @@ class EpistemicJudge:
             ],
             proven_or_certified=[
                 "Asymptotic zero-counting behavior N(T) is governed by the proven Riemann–von Mangoldt theorem.",
-                "SHA-256 hash certifies report integrity for the recorded inputs and outputs.",
+                "SHA-256 records a checksum of the report bytes; it is not a signature or authenticity proof.",
             ],
             unverified_or_open=[
                 "Riemann Hypothesis (all non-trivial zeros on Re(s)=1/2) remains an open Millennium Problem.",
@@ -329,7 +329,7 @@ class EpistemicJudge:
             ],
             proven_or_certified=[
                 "Established theoretical foundations (Euler product, Prime Number Theorem, Hardy's theorem, Riemann–von Mangoldt formula) apply.",
-                "Recorded brackets show numerical sign changes at dps precision, and SHA-256 certifies report integrity.",
+                "Recorded brackets show numerical sign changes at dps precision. SHA-256 is a checksum, not a signature.",
             ],
             unverified_or_open=unverified,
         )
@@ -1084,7 +1084,7 @@ def render_tetra_hexa_3d(
     ax.set_xlabel("X Axis")
     ax.set_ylabel("Y Axis")
     ax.set_zlabel("Z Axis")
-    ax.set_title("Valcuria Engine v1.100 - Polyhedral Axes")
+    ax.set_title("Valcuria Engine v1.110 - Polyhedral Axes")
     ax.legend(loc="upper left", fontsize=8)
     plt.tight_layout()
 
@@ -1159,7 +1159,7 @@ def build_report(
     return {
         "version": VERSION,
         "created_utc": utc_now(),
-        "classification": "VALCURIA_ENGINE_V1_100_EXPLORATION_NOT_A_PROOF",
+        "classification": "VALCURIA_ENGINE_V1_110_EXPLORATION_NOT_A_PROOF",
         "validation": validation_info,
         "parameters": {
             "t_min": mp.nstr(args.t_min, 24),
@@ -1222,7 +1222,7 @@ def parse_vec3(text: str) -> list[float]:
 
 
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Valcuria Engine v1.100")
+    parser = argparse.ArgumentParser(description="Valcuria Engine v1.110")
     parser.add_argument("--t-min", type=str, default="1.0")
     parser.add_argument("--t-max", type=str, default="120.0")
     parser.add_argument("--tolerance", type=str, default="1e-13")
@@ -1290,7 +1290,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                 "epistemic_assessment": asdict(assessment),
             }
             digest = save_report(payload, args.output)
-            print("=== Valcuria Engine v1.100 Target Index Assessment ===")
+            print("=== Valcuria Engine v1.110 Target Index Assessment ===")
             print("Index         :", mp.nstr(idx, 30))
             print("Est. Height   :", mp.nstr(h_est, 60))
             print("Est. Spacing  :", mp.nstr(s_est, 40))
@@ -1305,7 +1305,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         report = build_report(args, val_info, inherited, trimmed, windows, cached_ctrl, ckpt_path)
         digest = save_report(report, args.output)
 
-        print("=== Valcuria Engine v1.100 ===")
+        print("=== Valcuria Engine v1.110 ===")
         print("Output        :", args.output)
         print("SHA-256       :", digest)
         print("Content digest:", content_digest(report))

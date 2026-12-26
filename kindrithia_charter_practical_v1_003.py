@@ -21,21 +21,20 @@ v1.001 / v1.002
 
 【実装背景】
 本書は、阪上循環方程式群の研究における
-科学的誠実性と永続性を保証する
-正本固定メカニズムです。
+科学的誠実性と記録方針を宣言する
+正本候補の検査補助です。永続保存や物理的妥当性は保証しません。
 
-三原則（永続性・可逆性・非強制）により、
-あらゆる時間軸での検証再現を確保します。
+三原則（永続性・可逆性・非強制）は運用方針であり、
+あらゆる時間軸での検証再現を保証するものではありません。
 """
 
 import hashlib
 import json
 import unicodedata
 from datetime import datetime, timezone
-from textwrap import dedent
 from dataclasses import dataclass, asdict
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 # ============================================================
 # 🌌 GC-CORE 三原則
@@ -49,56 +48,19 @@ PRINCIPLES = (
 
 # ============================================================
 # 本文（Canonical Body）
-# v1.001 / v1.002 と互換維持
+# 正本は KINDRITHIA_CHARTER_PRACTICAL_1_003.txt を唯一の供給元とする。
+# 埋め込み本文と正本ファイルが食い違うと、ハッシュ検査が意味を失う。
 # ============================================================
 
-BODY = dedent("""\
-⸻
-統合宣誓正本 v1.003
+CANONICAL_BODY_PATH = Path(__file__).resolve().parent / "KINDRITHIA_CHARTER_PRACTICAL_1_003.txt"
+COMPILER_VERSION = "1.003.1"
 
-本書は、探求権の永続的運用を目的とする。
-本体系は非強制・可逆・永続を最上位原則とする。
 
-追加条項：
-・自己整合性の維持
-・版間互換性の尊重
-・過負荷時の自動休止
+def load_canonical_body(path: Path = CANONICAL_BODY_PATH) -> str:
+    return path.read_text(encoding="utf-8")
 
-【阪上循環方程式群への適用】
-本正本は、以下の研究活動に対して
-永続的な検証再現性を保証する：
 
-1. 公開版（sakagami-circulation-equations）
-   - オープンサイエンスの実践
-   - 科学的透明性 111%
-   - 反証の永遠記録
-
-2. 非公開版（CONSISTENCY-FREAK-2.000）
-   - 最高度のセキュリティ
-   - 統合管理システム
-   - 自律進化メカニズム
-
-3. 検証フレームワーク（4段階）
-   - 段階1: Python ↔ C 双方向検証
-   - 段階2: 自動統計分析
-   - 段階3: 失敗時根本原因解析
-   - 段階4: 完全記録化・タイムライン
-
-4. OpenAI ヴェリファイちゃんとの協業
-   - 独立第三者検証
-   - 学術的厳密性
-   - 再現性の確保
-
-【宣誓】
-本正本に署名する者は、以下を宣誓する：
-- 科学的誠実性の優先
-- パラメータチューニングの排除
-- 反証の永遠記録
-- 透明性と非強制の実践
-- 可逆性による未来への開放
-
-⸻
-""")
+BODY = load_canonical_body()
 
 # ============================================================
 # 正規化（互換維持の要）
@@ -148,8 +110,8 @@ KNOWN_VERSIONS = [
     ),
     CharterVersion(
         "1.003",
-        "CANONICAL_FIXATION",
-        "Final fixed canonical with Sakagami integration",
+        "3f8ee2c55500cc5b8d8f2e209900e63f5ca47c1b973ea70003a9ef310559c105",
+        "Canonical body file KINDRITHIA_CHARTER_PRACTICAL_1_003.txt",
         "2026-09-01"
     ),
 ]
@@ -177,18 +139,22 @@ def integrity_check(body: str) -> Dict:
     normalized = normalize(body)
     hash_value = sha256(normalized)
 
-    compatibility = any(
-        hash_value == v.sha256 or v.sha256 == "UNKNOWN"
+    matched_versions = [
+        v.version
         for v in KNOWN_VERSIONS
-    )
+        if len(v.sha256) == 64 and hash_value == v.sha256
+    ]
 
     return {
         "principles": list(PRINCIPLES),
         "hash": hash_value,
-        "compatible_with_previous": compatibility,
+        "compatible_with_previous": bool(matched_versions),
+        "matched_versions": matched_versions,
         "length": len(normalized),
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "CANONICAL_FIXED",
+        "status": "HASH_MATCHED" if matched_versions else "HASH_NOT_IN_KNOWN_VERSIONS",
+        "physical_validation": "NOT_PERFORMED",
+        "independent_replication": "NOT_PERFORMED",
     }
 
 # ============================================================
@@ -220,7 +186,8 @@ def generate_report(body: str, output_dir: Path = None) -> Path:
     report = {
         "charter_type": "KINDRITHIA-CHARTER-PRACTICAL",
         "version": "1.003",
-        "status": "CANONICAL_FIXATION",
+        "status": "CANONICAL_CANDIDATE",
+        "compiler_version": COMPILER_VERSION,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "principles": list(PRINCIPLES),
         "integrity": integrity,
@@ -232,8 +199,10 @@ def generate_report(body: str, output_dir: Path = None) -> Path:
             "repo_public": "sakagami-circulation-equations",
             "repo_private": "CONSISTENCY-FREAK-2.000-AUDIT-REPORT-",
             "verification_framework": 4,
-            "scientific_integrity": "MAXIMUM",
-            "transparency": "111%",
+            "scientific_integrity": "POLICY_DECLARED",
+            "transparency": "POLICY_DECLARED",
+            "physical_validation": "NOT_PERFORMED",
+            "independent_replication": "NOT_PERFORMED",
         },
     }
     
@@ -254,7 +223,7 @@ def main() -> int:
     統合宣誓正本の検証と報告。
     """
     print("=" * 80)
-    print("🌌 統合宣誓正本（実務版）v1.003（最終固定）")
+    print("🌌 統合宣誓正本（実務版）v1.003（正本ファイル照合）")
     print("KINDRITHIA-CHARTER-PRACTICAL-1.003")
     print("=" * 80)
     print()
@@ -270,7 +239,7 @@ def main() -> int:
     
     print("【整合性検査】")
     print(f"  SHA-256: {result['hash']}")
-    print(f"  互換性: {'✅ YES' if result['compatible_with_previous'] else '🆕 NEW VERSION'}")
+    print(f"  既知ハッシュ一致: {'YES' if result['compatible_with_previous'] else 'NO'}")
     print(f"  本文長: {result['length']} chars")
     print(f"  ステータス: {result['status']}")
     print(f"  タイムスタンプ: {result['timestamp']}")
@@ -285,7 +254,7 @@ def main() -> int:
     print("  📚 公開版: sakagami-circulation-equations")
     print("  🔐 非公開版: CONSISTENCY-FREAK-2.000-AUDIT-REPORT-")
     print("  🔬 検証フレームワーク: 4段階統合")
-    print("  🤝 第三者検証: OpenAI ヴェリファイちゃん")
+    print("  🤝 第三者検証: NOT_PERFORMED（公式認証・独立再現は未確認）")
     print()
     
     # レポート生成
@@ -295,8 +264,8 @@ def main() -> int:
     print()
     
     print("=" * 80)
-    print("✅ 統合宣誓正本 v1.003 検証完了")
-    print("   本正本は科学的誠実性・透明性・永続性を最高レベルで保証します。")
+    print("統合宣誓正本 v1.003 のハッシュ照合を実行しました。")
+    print("   物理的妥当性・独立再現・永久保存は保証しません。")
     print("=" * 80)
     print()
     

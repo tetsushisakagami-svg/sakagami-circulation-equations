@@ -3,269 +3,164 @@
 
 """
 ===============================================================================
-KINDRITHIA System Status Report v1.0
+KINDRITHIA System Status Report v1.1
 Sakagami Circulation Equations - Public Validation Environment Status
 ===============================================================================
 
 目的
 ----
-sakagami-circulation-equations リポジトリの現在の状態を
-包括的に報告する。
+sakagami-circulation-equations リポジトリの現在の状態を、
+存在するファイルと記録済みの限界に基づいて報告する。
 
-実装状況: DESIGN + IMPLEMENTATION + INFRASTRUCTURE
-公開検証環境: NEARLY COMPLETE
-最終段階: v1.005 実行待ち
+この報告はファイルの有無と宣言済みスコープの記録であり、
+数学的証明、物理的妥当性、独立再現、査読の代わりではない。
 ===============================================================================
 """
+
+from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+VERSION = "1.1"
+ROOT = Path(__file__).resolve().parent
 
-# =============================================================================
-# Status Report Structure
-# =============================================================================
+PUBLIC_FILES = (
+    "README.md",
+    "LICENSE",
+    "VERSIONS.md",
+    "llms.txt",
+    "machine_readable.json",
+    "sakagami_equations.py",
+    "valcuria_engine_v1_100.py",
+    "kindrithia_charter_practical_v1_003.py",
+    "KINDRITHIA_CHARTER_PRACTICAL_1_003.txt",
+    "kindrithia_canonical_guard_v1_004.py",
+    "kindrithia_canonical_finalize_v1_005.py",
+)
+
+GENERATED_FILES = (
+    "kindrithia_manifest_v1_003.json",
+    "kindrithia_canonical_verification.json",
+    "kindrithia_manifest_sha256.txt",
+)
+
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def generate_status_report():
-    """
-    KINDRITHIA Public Validation Environment の現在の状態を報告する。
-    """
+def _file_status(name: str) -> dict:
+    path = ROOT / name
+    return {
+        "file": name,
+        "present": path.is_file(),
+        "status": "PRESENT" if path.is_file() else "MISSING",
+    }
 
-    report = {
+
+def generate_status_report() -> dict:
+    """Inspect the public tree and report observed file presence."""
+    public = [_file_status(name) for name in PUBLIC_FILES]
+    generated = [_file_status(name) for name in GENERATED_FILES]
+    missing_public = [item["file"] for item in public if not item["present"]]
+    generated_present = all(item["present"] for item in generated)
+    generated_partial = any(item["present"] for item in generated) and not generated_present
+
+    if missing_public:
+        overall = "HOLD_MISSING_PUBLIC_FILES"
+    elif generated_partial:
+        overall = "HOLD_PARTIAL_CANONICAL_ARTIFACTS"
+    elif generated_present:
+        overall = "CANONICAL_ARTIFACTS_PRESENT_UNVERIFIED_HERE"
+    else:
+        overall = "READY_TO_FINALIZE"
+
+    return {
         "schema": "kindrithia-system-status-report-v1",
+        "version": VERSION,
         "generated_at": utc_now(),
-        
         "project": {
             "name": "Sakagami Circulation Equations",
             "repository": "tetsushisakagami-svg/sakagami-circulation-equations",
+            "laboratory_version": "2.200",
             "language_composition": {
                 "python": "主実装 + 検証フレームワーク",
+                "c": "Juno-Val Audit Core および補助診断コード",
                 "json": "マニフェスト + レポート形式",
-                "text": "宣誓正本 + ドキュメント"
-            }
-        },
-
-        "implementation_status": {
-            "design_layer": {
-                "status": "COMPLETE",
-                "components": [
-                    {
-                        "name": "KINDRITHIA Charter v1.003",
-                        "file": "KINDRITHIA_CHARTER_PRACTICAL_1_003.txt",
-                        "purpose": "GC-CORE三原則の宣言文",
-                        "status": "FINALIZED",
-                        "last_commit": "ead51be657c235fb29a10434ed716e5b432a6ecc"
-                    },
-                    {
-                        "name": "Canonical Guard v1.004",
-                        "file": "kindrithia_canonical_guard_v1_004.py",
-                        "purpose": "Fail-Closed Manifest Verifier",
-                        "status": "COMPLETE",
-                        "features": [
-                            "Unicode NFC正規化",
-                            "SHA-256計算",
-                            "Manifest生成",
-                            "FAIL-CLOSED検証"
-                        ]
-                    },
-                    {
-                        "name": "Canonical Finalize v1.005",
-                        "file": "kindrithia_canonical_finalize_v1_005.py",
-                        "purpose": "5段階自動オーケストレーション",
-                        "status": "COMPLETE",
-                        "workflow": [
-                            "[1/5] Input validation",
-                            "[2/5] Manifest creation",
-                            "[3/5] Hash calculation",
-                            "[4/5] Fail-closed verification",
-                            "[5/5] Evidence generation"
-                        ],
-                        "critical_feature": "仮ハッシュなし - 実データのみ使用"
-                    }
-                ]
+                "text": "宣誓正本 + ドキュメント",
             },
-
-            "research_layer": {
-                "status": "COMPLETE",
-                "components": [
-                    {
-                        "name": "Sakagami Circulation Equations",
-                        "file": "sakagami_equations.py",
-                        "status": "MATHEMATICAL_CORE_CONSISTENT",
-                        "verification": "87 checks - 87 passed - 0 failed",
-                        "research_stance": {
-                            "mathematical_rigor": "TESTED",
-                            "physical_validity": "NOT_PERFORMED",
-                            "independent_replication": "NOT_PERFORMED",
-                            "parameter_tuning": "NOT_APPLIED"
-                        }
-                    }
-                ]
-            },
-
-            "infrastructure_layer": {
-                "status": "NEARLY_COMPLETE",
-                "components": [
-                    {
-                        "name": "README.md",
-                        "status": "FIXED",
-                        "latest_commit": "3c877e703624220c284d09efb6a57e6e388fad2f",
-                        "fixes_applied": [
-                            "Removed 'OpenAI Claude' (incorrect vendor)",
-                            "Added '対話型AIによるコードレビュー支援'",
-                            "Clarified: NOT independent third-party verification",
-                            "Emphasized: Public verification possible"
-                        ]
-                    },
-                    {
-                        "name": "LICENSE",
-                        "status": "ADDED",
-                        "type": "MIT License",
-                        "copyright": "2026 Tetsushi Sakagami"
-                    }
-                ]
-            }
         },
-
+        "observed_files": {
+            "public": public,
+            "generated_canonical_artifacts": generated,
+            "missing_public": missing_public,
+        },
+        "research_stance": {
+            "numerical_checks": "SELECTED_INPUTS_ONLY",
+            "physical_validity": "NOT_PERFORMED",
+            "independent_replication": "NOT_PERFORMED",
+            "peer_reviewed": False,
+            "parameter_tuning": "NOT_CLAIMED",
+        },
         "public_validation_environment": {
-            "overall_status": "READY_TO_FINALIZE",
-            "stages_completed": [
-                "✅ Design phase (v1.003 - v1.005)",
-                "✅ Implementation phase (Guard, Finalize)",
-                "✅ Documentation phase (README, LICENSE)",
-                "✅ Transparency fixes (Removed misleading claims)"
+            "overall_status": overall,
+            "notes": [
+                "Canonical artifacts are generated only by an explicit finalize run.",
+                "SHA-256 detects later byte changes; it is not a signature or eternal storage.",
+                "Presence of LICENSE or README does not prove scientific claims.",
             ],
-            "stages_pending": [
-                "⏳ v1.005 execution (pin -> hash -> verify)",
-                "⏳ 3-file generation (manifest, report, anchor)",
-                "⏳ External SHA-256 pinning (Release or tag)",
-                "⏳ Public verification evidence publication"
-            ]
         },
-
-        "finalization_workflow": {
-            "next_command": "python kindrithia_canonical_finalize_v1_005.py --source-commit ead51be657c235fb29a10434ed716e5b432a6ecc",
-            "expected_outputs": [
-                {
-                    "file": "kindrithia_manifest_v1_003.json",
-                    "purpose": "Canonical Manifest with actual body/manifest hashes",
-                    "generation": "Automatic from v1.005"
-                },
-                {
-                    "file": "kindrithia_canonical_verification.json",
-                    "purpose": "Fail-closed verification report",
-                    "expected_status": "CANONICAL_INTEGRITY_CONFIRMED"
-                },
-                {
-                    "file": "kindrithia_manifest_sha256.txt",
-                    "purpose": "Manifest SHA-256 anchor candidate",
-                    "next_step": "External storage (Release/tag/CI variable)"
-                }
-            ],
-            "failure_mode": "FAIL_CLOSED - any mismatch stops execution immediately"
-        },
-
         "scientific_integrity_declarations": {
             "openai_certification": "NONE_CONFIRMED",
             "independent_third_party_verification": "NOT_PERFORMED",
-            "code_review_support": "Dialogue-based AI support available",
-            "falsification_memory": "PERMANENTLY RETAINED",
-            "parameter_tuning": "NEVER APPLIED",
+            "code_review_support": "Dialogue-based AI support may have been used; this is not independent replication",
+            "falsification_memory": "RETENTION_POLICY_ACTIVE",
             "past_observations": [
                 {
                     "id": "EQ8-OBSERVED-081649658",
                     "value": 0.81649658,
                     "status": "RESOLVED_INPUT_ERROR",
-                    "retention": "ETERNAL"
+                    "retention": "RECORD_KEPT_NO_DURATION_GUARANTEE",
+                    "note": "sqrt3 was checked as sqrt2; record kept",
                 }
-            ]
+            ],
         },
-
         "fail_closed_design_properties": {
             "hash_verification": "Real data only - no temporary hashes",
             "single_mismatch": "Immediately halts execution",
             "status_on_failure": "FAIL_CLOSED",
             "canonical_confirmation": "Only after ALL checks pass",
             "eternal_storage_guarantee": False,
-            "design_philosophy": "Transparency over promises"
+            "design_philosophy": "Transparency over promises",
         },
-
-        "repository_structure_final": {
-            "public_files": [
-                "README.md (v2.100 + fixes)",
-                "LICENSE (MIT)",
-                "sakagami_equations.py",
-                "kindrithia_charter_practical_v1_003.py",
-                "KINDRITHIA_CHARTER_PRACTICAL_1_003.txt",
-                "kindrithia_canonical_guard_v1_004.py",
-                "kindrithia_canonical_finalize_v1_005.py",
-                "kindrithia_manifest_v1_003.json (to be generated)",
-                "kindrithia_canonical_verification.json (to be generated)",
-                "kindrithia_manifest_sha256.txt (to be generated)"
-            ],
-            "private_files": [
-                "CONSISTENCY-FREAK-2.000-AUDIT-REPORT- (sister repo)",
-                "4-stage verification framework",
-                "Statistical analysis system",
-                "Root cause analysis system",
-                "Timeline recorder system",
-                "Manifest SHA-256 registry (AIvalcuria managed)"
-            ]
-        },
-
         "summary": {
-            "STATUS": "READY_TO_FINALIZE",
-            "SCIENTIFIC_INTEGRITY_POLICY": "CLEARLY_DECLARED",
-            "FAIL_CLOSED_DESIGN": "IMPLEMENTED",
-            "FULL_PUBLIC_REPRODUCIBILITY": "ONE_STEP_REMAINING",
+            "STATUS": overall,
+            "SCIENTIFIC_INTEGRITY_POLICY": "DECLARED",
+            "FAIL_CLOSED_DESIGN": "IMPLEMENTED_IN_GUARD_AND_FINALIZE",
             "PHYSICAL_STATUS": "UNVERIFIED",
-            "ESTIMATED_COMPLETION": "After v1.005 execution + external SHA pin"
-        }
+            "INDEPENDENT_REPLICATION": "NOT_PERFORMED",
+            "PEER_REVIEW": "NOT_PERFORMED",
+        },
     }
 
-    return report
 
-
-def main():
-    """Generate and display the status report."""
-    
+def main() -> int:
     report = generate_status_report()
-    
     print("=" * 80)
-    print("KINDRITHIA System Status Report v1.0")
+    print(f"KINDRITHIA System Status Report v{VERSION}")
     print("=" * 80)
     print()
-    
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    
     print()
     print("=" * 80)
-    print("NEXT CRITICAL STEP")
+    print("This report inspects files and declared limits.")
+    print("It does not certify mathematics, physics, or independent replication.")
     print("=" * 80)
     print()
-    print("Execute:")
-    print()
-    print("  python kindrithia_canonical_finalize_v1_005.py \\")
-    print("    --source-commit ead51be657c235fb29a10434ed716e5b432a6ecc")
-    print()
-    print("This will:")
-    print("  1. Generate kindrithia_manifest_v1_003.json (real data)")
-    print("  2. Generate kindrithia_canonical_verification.json (success/failure)")
-    print("  3. Generate kindrithia_manifest_sha256.txt (64-digit anchor)")
-    print()
-    print("On success:")
-    print("  - Commit 3 generated files")
-    print("  - Externally pin 64-digit Manifest SHA-256 to Release/tag")
-    print("  - Public verification environment becomes COMPLETE")
-    print()
-    print("=" * 80)
-    print()
+    return 0 if not report["observed_files"]["missing_public"] else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

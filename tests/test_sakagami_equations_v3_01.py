@@ -82,7 +82,7 @@ def test_cli_json_and_invalid_input():
         [sys.executable, str(script), "--points", "111", "--json"], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout)["meta"]["version"] == "3.01-TetsushiWeb"
+    assert json.loads(result.stdout)["meta"]["version"] == "3.02-TetsushiWeb"
     bad = subprocess.run(
         [sys.executable, str(script), "--fatigue", "nan", "--json"], capture_output=True, text=True
     )

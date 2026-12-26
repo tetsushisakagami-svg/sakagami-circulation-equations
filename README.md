@@ -1,7 +1,7 @@
 # 阪上循環方程式群 (Sakagami Circulation Equations)
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v2.100 — 数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v2.200 — 数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+
 
@@ -89,15 +89,15 @@ PY
 
 実行: `python sakagami_equations_extension.py`
 
-### 阪上循環方程式群 v3.01
+### 阪上循環方程式群 v3.02
 
-`sakagami_equations_v3_01.py` は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
+`sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
 
 第11式は元の定義どおり 111m で約 1.111、直後に約 1e-9 となる不連続を含みます。第12式が1に近いのは第8式の正規化と微小な補正によるもので、全12式の収束や現実の物理法則の証明ではありません。
 
-### Valcuria Engine v1.100
+### Valcuria Engine v1.110
 
-`valcuria_engine_v1_100.py` は Hardy Z(t) による零点の数値探索、Lambert W による漸近高さ推定、T=L×G / F=I×B の幾何、JSON+SHA-256 監査を行います（依存: numpy, mpmath）。**リーマン予想などミレニアム問題の証明ではありません。** 符号変化は数値的な根候補で、探索範囲外は未検証です。AIvalcuria（非公開）が独立実装で既知の零点と照合します。
+`valcuria_engine_v1_100.py`（実行時バージョン `1.110`。ファイル名は互換のため維持）は Hardy Z(t) による零点の数値探索、Lambert W による漸近高さ推定、T=L×G / F=I×B の幾何、JSON+SHA-256 の記録を行います（依存: numpy, mpmath）。**リーマン予想などミレニアム問題の証明ではありません。** 符号変化は数値的な根候補で、探索範囲外は未検証です。SHA-256 はチェックサムであり、署名や独立再現の証明ではありません。非公開側の照合結果は、この公開リポジトリでは再実行していません。
 
 実行: `python valcuria_engine_v1_100.py --t-min 10 --t-max 30 --output out.json`
 
@@ -122,6 +122,10 @@ PY
 ### 分子マッパー v2 レポートの受け取り
 
 `python molecular_mapper_report.py REPORT.json` は、別途生成された v2 JSON の構造と SHA-256 を確認します。非公開コードへの依存・ネットワーク通信はありません。チェックサムは認証ではなく、化学的妥当性も検証しません。[形式と制限](docs/molecular_mapper_report.md)
+
+### Kindrithia 公開モジュール
+
+Kindrithia は正本テキスト `KINDRITHIA_CHARTER_PRACTICAL_1_003.txt` のハッシュ固定と fail-closed 検証のための公開補助です。Guard v1.004 / Finalize v1.005 は SHA-256 による改変検出であり、OpenAI 公式認証、独立再現、物理的妥当性、永久保存を意味しません。Canonical 生成物（manifest / verification / anchor）は finalize を実行するまでリポジトリに含まれません。詳細な版は [VERSIONS.md](VERSIONS.md) を参照してください。
 
 ### 現在の検証状況
 
@@ -286,7 +290,7 @@ pytest -q
 
 このプロジェクトは **MIT License** の下で公開されています。
 
-詳細は [LICENSE](LICENSE) をご覧ください。
+詳細は [LICENSE](LICENSE) をご覧ください。現行のモジュール版は [VERSIONS.md](VERSIONS.md) にまとめています。
 
 ---
 

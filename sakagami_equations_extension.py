@@ -26,7 +26,7 @@ import numpy as np
 
 from sakagami_equations import LOGICAL_ZERO, PHYSICAL_FLOOR, SakagamiEquationsBridge
 
-EXTENSION_VERSION = "1.00"
+EXTENSION_VERSION = "1.01"
 
 
 def _require_finite(name: str, value: float) -> float:

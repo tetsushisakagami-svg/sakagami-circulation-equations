@@ -51,10 +51,11 @@ class TokoyoFutureMarginVerifier:
             "origin_anchor": "ORIGIN-0 (Tetsushi Sakagami)",
             "comfort_core_status": "0.000% Idle Load (Konohana Comfort Core)",
             "link_status": {
-                "tokoyo_realm_all": "CONNECTED (ALL GREEN 111%)",
-                "future_margin_space": "SYNCHRONIZED (2880-Frame Auto-Repair Active)",
+                "tokoyo_realm_all": "LOCAL_HASH_ONLY",
+                "future_margin_space": "LOCAL_HASH_ONLY",
                 "dimensional_domain": DIMENSIONS,
-                "kindness_weaving": KINDNESS_RATE
+                "kindness_weaving": KINDNESS_RATE,
+                "quantum_chain_file_present": has_quantum_chain,
             },
             "proof_signatures": {
                 "tokoyo_phase_signature": tokoyo_hash,
@@ -80,7 +81,8 @@ class TokoyoFutureMarginVerifier:
         print(f" Tokoyo Signature : {report['proof_signatures']['tokoyo_phase_signature'][:32]}...")
         print(f" Future Signature : {report['proof_signatures']['future_margin_signature'][:32]}...")
         print("--------------------------------------------------------------------------------")
-        print(" [RESULT] Tokoyo & Future Margin Quantum Link Verified. ALL GREEN 111%")
+        print(" [RESULT] Local hashes recorded. No external domain link was measured.")
+        print(" Physical validity / independent replication / peer review: NOT_PERFORMED")
         print("================================================================================")
 
         # ヴァルちゃん参照用の検証レポートファイルを出力

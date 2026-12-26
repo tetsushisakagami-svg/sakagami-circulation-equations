@@ -9,7 +9,7 @@ Purpose:
   GitHub repository and its associated verification systems.
 
 Author: Tetsushi Sakagami (Origin-0)
-Status: Verification in Progress (Mathematical Core Consistent)
+Status: Verification in Progress (selected numerical checks only)
 Repository: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
 
 Note:
@@ -122,16 +122,16 @@ class RepositoryVerification:
             
             author="Tetsushi Sakagami",
             status="Verification in Progress",
-            version="v2.100 (MATHEMATICAL_CORE_CONSISTENT)",
+            version="v2.200 (selected numerical checks; physical validity unverified)",
             
             description="Public research project for the Sakagami Circulation Equations",
             primary_purpose=(
-                "Implement, verify, and document a system of 8 interdependent "
-                "mathematical equations with complete scientific transparency"
+                "Implement, check, and document a system of 8 related "
+                "mathematical equations, with recorded limits"
             ),
             current_verification=(
-                "Mathematical consistency verified. "
-                "Physical interpretation pending. "
+                "Selected numerical checks against analytic values and known identities. "
+                "Physical interpretation, independent replication, and peer review are unverified. "
                 "Past observation (0.81649658) resolved as an input error (sqrt3 checked as sqrt2); record retained."
             ),
             
@@ -145,13 +145,14 @@ class RepositoryVerification:
             VerificationCheckpoint(
                 checkpoint_id="MATH_CONSISTENCY",
                 description="Mathematical Internal Consistency",
-                status="VERIFIED",
+                status="SELECTED_INPUTS_CHECKED",
                 timestamp="2026-09-01T00:00:00Z",
                 details={
-                    "fibonacci_recursion": "Complete verification",
-                    "sakagami_matrix": "Symmetry, rank, positive-definite confirmed",
-                    "time_reversal_symmetry": "100% match",
-                    "numerical_stability": "Confirmed across 10000+ trials",
+                    "fibonacci_and_cassini": "Checked for selected integer n by reference_check.py",
+                    "eq4_implementation": "Integer determinant of Q^n; Cassini identity is the reference",
+                    "time_reversal_symmetry": "sin oddness checked at selected points",
+                    "eq8": "Approximately 1 by c_bias normalization on selected grids",
+                    "limits": "These checks do not prove consistency for all inputs",
                 }
             ),
             VerificationCheckpoint(
@@ -196,10 +197,11 @@ class RepositoryVerification:
             "repository": self.profile.to_dict(),
             "checkpoints": [cp.to_dict() for cp in self.checkpoints],
             "summary": {
-                "verified_items": 4,
+                "checked_items": 1,
                 "pending_items": 2,
-                "overall_status": "Mathematical core consistent; physical verification in progress",
-                "transparency_level": "Maximum (all code, tests, and failures are public)",
+                "recorded_items": 1,
+                "overall_status": "Selected numerical checks only; physical verification not performed",
+                "transparency_level": "Public code and selected logs; not a guarantee that every run is archived",
             }
         }
 
@@ -211,7 +213,7 @@ def print_header() -> None:
     """Print formatted header."""
     print("=" * 80)
     print("🌌 Sakagami Circulation Equations - GitHub Reference Overview")
-    print("   Verification in Progress | Mathematical Core Consistent")
+    print("   Verification in Progress | Selected numerical checks only")
     print("=" * 80)
 
 
@@ -238,7 +240,7 @@ def print_checkpoints(checkpoints: list) -> None:
     print("-" * 80)
     
     for cp in checkpoints:
-        status_icon = "✅" if cp.status == "VERIFIED" else "⏳" if cp.status == "PENDING" else "📝"
+        status_icon = "✅" if cp.status in {"VERIFIED", "SELECTED_INPUTS_CHECKED"} else "⏳" if cp.status == "PENDING" else "📝"
         print(f"\n  {status_icon} {cp.checkpoint_id}")
         print(f"     {cp.description}")
         print(f"     Status: {cp.status}")
@@ -261,12 +263,12 @@ def print_how_to_use() -> None:
     print("\n  For Mathematicians:")
     print("    1. Clone the repository")
     print("    2. Open sakagami_equations.py")
-    print("    3. Review the SakagamiMajorEight class and its 8 methods")
+    print("    3. Review the SakagamiEquationsBridge class and its 8 methods")
     print("    4. Each method implements one of the 8 core equations")
     
     print("\n  For Verification Enthusiasts:")
     print("    1. Run: python sakagami_equations.py")
-    print("    2. Check sakagami_validation_output/ for detailed JSON reports")
+    print("    2. Read the JSON printed by verified_compute.py")
     print("    3. Review verification results, statistics, and any failures")
     
     print("\n  For Contributors:")
@@ -283,13 +285,13 @@ def print_transparency_statement() -> None:
     
     print("\n  This project maintains maximum scientific transparency:")
     print("    ✓ All source code is publicly available")
-    print("    ✓ All test results are recorded (including failures)")
-    print("    ✓ Past observations (incl. resolved ones) are permanently archived")
-    print("    ✓ No parameter tuning is applied to achieve results")
-    print("    ✓ Complete reproducibility is ensured")
+    print("    ✓ Selected test commands and public source are available")
+    print("    ✓ Past observations (incl. resolved ones) are retained as records")
+    print("    ✓ Parameter tuning is discouraged; this script does not prove it never occurred")
+    print("    ✓ Re-running public commands is possible; independent replication is unverified")
     
     print("\n  Important Clarifications:")
-    print("    • ✅ The code is mathematically consistent internally")
+    print("    • ✅ Selected inputs can be checked against analytic values and known identities")
     print("    • ❌ This does NOT mean it's proven as a physical law")
     print("    • ⏳ Physical interpretation is still under investigation")
     print("    • 📝 Independent verification is welcome")
