@@ -23,8 +23,13 @@
         PHYSICAL_FLOOR: 物理的直感としての極小非ゼロ値
 
     最終的に、第8式（全環循環統括式）によって、
-    第1〜7式全体の循環率が 1.0 に収束することを検証します。が、以前入力ミスでルート3をルート2で検証してしまい、
-    計算すると約 0.81649658 になり、1.0000恒等ではないことが判明、結果的に1.0000恒等の収束を確認。（痴
+    選択した点数で循環率が 1.0 付近になるかを数値確認します。
+    この 1.0 は c_bias = 1/(6*sqrt(3)) による正規化の結果であり、
+    全入力の無矛盾性や物理法則の証明ではありません。
+
+    過去記録: 以前、√3 の検証に √2 を使った入力ミスがあり、
+    計算値が約 0.81649658 になりました。原因は入力ミスと判明し、
+    記録は RESOLVED_INPUT_ERROR として保持しています。
 
 実行方法:
     pip install numpy
@@ -38,6 +43,8 @@
 import numpy as np
 
 _trapezoid = getattr(np, "trapezoid", None) or np.trapz  # NumPy 2.x removed trapz
+
+CORE_VERSION = "2.200"
 
 
 # ================================================================
@@ -72,6 +79,11 @@ class SakagamiEquationsBridge:
             θ（角度）の離散化点数。
             値が大きいほど積分・微分の近似精度が上がる。
         """
+        if isinstance(num_points, bool) or not isinstance(num_points, (int, np.integer)):
+            raise ValueError("num_points must be an integer >= 3")
+        num_points = int(num_points)
+        if num_points < 3:
+            raise ValueError("num_points must be an integer >= 3")
         self.num_points = num_points
         self.theta = np.linspace(0, 2 * np.pi, num_points)
 
@@ -140,12 +152,20 @@ class SakagamiEquationsBridge:
 
     def eq4_sakagami_matrix_det(self, n: int = 5) -> int:
         """
-        フィボナッチ行列の行列式は、カッシーニの恒等式により
-        常に (-1)^n となる。
-
-        det(M_n) = (-1)^n
+        フィボナッチ行列 Q = [[1, 1], [1, 0]] の n 乗の行列式を
+        整数演算で計算する。カッシーニの恒等式により det(Q^n) = (-1)^n。
         """
-        return (-1) ** n
+        if isinstance(n, bool) or not isinstance(n, (int, np.integer)):
+            raise ValueError("n must be an integer >= 0")
+        n = int(n)
+        if n < 0:
+            raise ValueError("n must be an integer >= 0")
+
+        # 単位行列から始め、Q を n 回掛ける（誤差なしの整数演算）
+        a, b, c, d = 1, 0, 0, 1
+        for _ in range(n):
+            a, b, c, d = a + b, a, c + d, c
+        return a * d - b * c
 
     # ------------------------------------------------------------
     # 第5式：位相安定式
@@ -215,8 +235,9 @@ class SakagamiEquationsBridge:
 
 def main() -> None:
     print("=" * 70)
-    print("阪上循環方程式群 Major 8 Equations (Bridge Edition)")
+    print(f"阪上循環方程式群 Major 8 Equations (Bridge Edition) v{CORE_VERSION}")
     print("著者：阪上哲史")
+    print("数値検算であり、物理的意味・独立再現・査読は未検証です。")
     print("=" * 70)
 
     model = SakagamiEquationsBridge(num_points=10000)
@@ -247,9 +268,9 @@ def main() -> None:
     print("-" * 70)
 
     if np.isclose(rate, 1.0, atol=1e-5):
-        print("✅ 判定: 第1〜7式の全体系が、第8式により完全循環率 1.0000 で収束しました。")
+        print("判定: 選択した点数で第8式は 1.0 の許容範囲(1e-5)内です（正規化による数値結果）。")
     else:
-        print("⚠️ 判定: 収束度を再調整してください。")
+        print("判定: 選択した点数で第8式は 1.0 の許容範囲外です。")
 
     print("=" * 70)
 

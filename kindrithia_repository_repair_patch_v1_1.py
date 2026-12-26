@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-VERSION = "1.1"
+VERSION = "1.2"
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 REQUIRED_SOURCE = (
     "README.md",
@@ -98,6 +98,19 @@ def sha256_file(path: Path) -> str:
     return sha256_bytes(path.read_bytes())
 
 
+def _extract_anchor_sha256(text: str) -> str | None:
+    stripped = text.strip().lower()
+    if HEX64.fullmatch(stripped):
+        return stripped
+    labeled = re.search(r"manifest sha\s*:\s*([0-9a-f]{64})", stripped)
+    if labeled:
+        return labeled.group(1)
+    matches = list(dict.fromkeys(re.findall(r"\b[0-9a-f]{64}\b", stripped)))
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
 def stable_json(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True,
                       separators=(",", ":"), allow_nan=False).encode("utf-8")
@@ -143,11 +156,12 @@ def validate_generated(root: Path, findings: list[Finding]) -> str:
     report_path = paths[GENERATED[1]]
     anchor_path = paths[GENERATED[2]]
     manifest_hash = sha256_file(manifest_path)
-    anchor_text = anchor_path.read_text(encoding="utf-8").strip().lower()
-    if not HEX64.fullmatch(anchor_text):
+    anchor_text = anchor_path.read_text(encoding="utf-8")
+    extracted = _extract_anchor_sha256(anchor_text)
+    if extracted is None:
         findings.append(Finding("ERROR", "INVALID_ANCHOR", anchor_path.name,
-                                "外部固定用候補は64文字SHA-256である必要があります。"))
-    elif anchor_text != manifest_hash:
+                                "外部固定用候補から64文字SHA-256を読み取れません。"))
+    elif extracted != manifest_hash:
         findings.append(Finding("ERROR", "ANCHOR_MISMATCH", anchor_path.name,
                                 "anchorとmanifest実体のSHA-256が一致しません。"))
 

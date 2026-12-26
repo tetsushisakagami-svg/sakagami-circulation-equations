@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prompt", default="阪上循環方程式群の整合と次のステップを整理して")
     parser.add_argument("--label", choices=LABELS, default="仮説")
-    parser.add_argument("--equation-tag", default="SakagamiCirculation-v3.01")
+    parser.add_argument("--equation-tag", default="SakagamiCirculation-v3.02")
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--artifact", type=Path, help="送信対象に加えるUTF-8ファイル")
     parser.add_argument("--fatigue", type=float, default=0.2)

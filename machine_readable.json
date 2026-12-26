@@ -2,10 +2,24 @@
   "name": "sakagami-circulation-equations",
   "author": "Tetsushi Sakagami",
   "language": "Python 3.10+",
+  "laboratory_version": "2.200",
   "equations": 8,
+  "extended_equations": 12,
+  "modules": {
+    "core": {"file": "sakagami_equations.py", "version": "2.200"},
+    "extension": {"file": "sakagami_equations_extension.py", "version": "1.01"},
+    "integrated": {"file": "sakagami_equations_v3_01.py", "version": "3.02-TetsushiWeb"},
+    "validation_suite": {"file": "sakagami_core_validation_suite.py", "version": "2.100"},
+    "valcuria_engine": {"file": "valcuria_engine_v1_100.py", "version": "1.110"},
+    "juno_val_audit_core": {"file": "juno_val_audit_core_v1_200.c", "version": "1.200"},
+    "kindrithia_charter": {"file": "KINDRITHIA_CHARTER_PRACTICAL_1_003.txt", "version": "1.003"},
+    "kindrithia_guard": {"file": "kindrithia_canonical_guard_v1_004.py", "version": "1.004"},
+    "kindrithia_finalize": {"file": "kindrithia_canonical_finalize_v1_005.py", "version": "1.005"}
+  },
   "verification": {
-    "internal_consistency": true,
+    "internal_consistency": "selected_inputs_only",
     "eq8_measured": 1.0,
+    "eq8_note": "approximately 1 by c_bias normalization on selected grids",
     "analytic_checks": "verified_compute.py",
     "known_identity_checks": "reference_check.py",
     "physical_validity_established": false,
@@ -26,5 +40,6 @@
   "entrypoints": {
     "test": "pytest -q",
     "run": "python sakagami_equations.py"
-  }
+  },
+  "license": "MIT"
 }

@@ -25,3 +25,11 @@ def test_impossible_tolerance_fails():
     cfg = ValidationConfig(gauss_tolerance=1e-30, **SMALL)
     with pytest.raises(ConsistencyError):
         SakagamiCoreValidator(cfg).validate_residuals()
+
+
+def test_failed_run_does_not_emit_all_green():
+    cfg = ValidationConfig(gauss_tolerance=1e-30, **SMALL)
+    validator = SakagamiCoreValidator(cfg)
+    with pytest.raises(ConsistencyError):
+        validator.run_full_validation()
+    assert validator.validation_passed is False

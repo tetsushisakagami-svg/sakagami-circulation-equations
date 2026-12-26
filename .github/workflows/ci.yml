@@ -35,6 +35,11 @@ jobs:
         run: pip install -r requirements.txt
       - name: Unit tests
         run: pytest -q
+      - name: Compile C sources
+        run: |
+          gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror juno_val_audit_core_v1_200.c -o /tmp/audit_core
+          gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -x c "実際問題ワープに足りないアレコレ" -lm -o /tmp/warp_check
+          /tmp/warp_check >/dev/null
       - name: Run main scripts
         run: |
           python sakagami_equations.py
@@ -42,7 +47,8 @@ jobs:
           python sakagami_equations_v3_01.py --json
           python valcuria_engine_v1_100.py --t-max 40 --n-points 100 --dps 20 --monte-carlo-runs 5 --output /tmp/ve.json
           python verified_compute.py
-          python sakagami_core_validation_suite.py
+          python sakagami_core_validation_suite.py --output /tmp/validation_certificate.json
+          python reference_check.py
 
   report-failure:
     needs: test

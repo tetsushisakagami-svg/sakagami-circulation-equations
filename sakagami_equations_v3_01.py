@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""阪上循環方程式群 v3.01: 数値実験・象徴モデル（物理の証明ではない）。"""
+"""阪上循環方程式群 v3.02: 数値実験・象徴モデル（物理の証明ではない）。"""
 from __future__ import annotations
 
 import argparse
@@ -14,7 +14,7 @@ import numpy as np
 
 from sakagami_equations_extension import SakagamiExtendedBridge
 
-VERSION = "3.01-TetsushiWeb"
+VERSION = "3.02-TetsushiWeb"
 
 
 def _unit_interval(name: str, value: float) -> None:
@@ -101,7 +101,7 @@ class SakagamiEquationsV301(SakagamiExtendedBridge):
         self.meta = {
             "version": VERSION,
             "author": "阪上哲史",
-            "framework": "TetsushiWeb v3.01 / VQESCC v32.555-QUANTUM",
+            "framework": "TetsushiWeb v3.02 / VQESCC v32.555-QUANTUM",
             "classification": "数値実験・象徴モデル - 物理の証明ではない",
         }
 

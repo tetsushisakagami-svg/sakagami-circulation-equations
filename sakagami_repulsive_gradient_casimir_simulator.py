@@ -12,13 +12,21 @@
     極低温・磁気トラップ環境下での安定性制御シミュレーション。
     阪上循環方程式群（Sakagami Equations Index）参照・検算モジュール。
 
-方程式識別ID: SE-CASIMIR-01
+    方程式識別ID: SE-CASIMIR-01
+
+注意:
+    本コードは仮説・数値実験であり、カシミール効果による負質量の生成や
+    物理的な斥力エネルギーの抽出を実証するものではない。
+    旧ファイル名には U+2060 WORD JOINER が含まれていたため、
+    参照可能な ASCII 名へ変更した。計算式自体は変更していない。
 ===============================================================================
 """
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, Any
+
+SIMULATOR_VERSION = "1.001"
 
 
 @dataclass
@@ -94,7 +102,8 @@ class SakagamiRepulsiveGradientCasimirSimulator:
         step_count = 0
 
         print("======================================================================")
-        print(f"⚡ [{self.registry.equation_id}] {self.registry.equation_name}")
+        print(f"[{self.registry.equation_id}] {self.registry.equation_name} v{SIMULATOR_VERSION}")
+        print("仮説・数値実験であり、物理的な負質量生成の実証ではありません。")
         print(f"   参照回数: {self.registry.reference_count}")
         print("======================================================================")
         print(f" 極低温設定   : {self.state.temperature_k * 1000.0:.2f} mK")

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.kindrithia_repair_backup/
+kindrithia_charter_output/
+kindrithia_repair_report.json
+sakagami_github_reference_report.json
+validation_certificate.json
+eco_learning_data/
+audit.jsonl
+audit_core
+.github/valcuria/

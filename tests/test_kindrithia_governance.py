@@ -23,9 +23,10 @@ def test_hmac_sha256_manifest():
     """BLOCKER 1 成果物のハッシュ整合性テスト"""
     manifest_txt = Path("kindrithia_manifest_sha256.txt")
     if manifest_txt.exists():
-        content = manifest_txt.read_text(encoding="utf-8").strip()
-        assert len(content) == 64
-        int(content, 16)  # 16進数検証
+        from kindrithia_public_validation_pipeline_v1_0 import extract_manifest_sha256
+        digest = extract_manifest_sha256(manifest_txt.read_text(encoding="utf-8"))
+        assert len(digest) == 64
+        int(digest, 16)  # 16進数検証
 
 def test_val_gate_protocol():
     """VAL安全拒否権および二重ロックの検証"""

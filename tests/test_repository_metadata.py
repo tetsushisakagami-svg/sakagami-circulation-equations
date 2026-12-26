@@ -1,0 +1,55 @@
+import json
+from pathlib import Path
+
+import valcuria_engine_v1_100 as valcuria
+from sakagami_equations import CORE_VERSION
+from sakagami_equations_extension import EXTENSION_VERSION
+from sakagami_equations_v3_01 import VERSION as INTEGRATED_VERSION
+from sakagami_core_validation_suite import SakagamiCoreValidator, ValidationConfig
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_license_and_history_records_exist():
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert "MIT License" in license_text
+    combined = "\n".join(
+        (ROOT / name).read_text(encoding="utf-8")
+        for name in ("README.md", "llms.txt", "machine_readable.json", "VERSIONS.md")
+    )
+    assert "0.81649658" in combined
+    assert "RESOLVED_INPUT_ERROR" in combined
+    assert "2.200" in combined
+
+
+def test_machine_readable_matches_runtime_versions():
+    data = json.loads((ROOT / "machine_readable.json").read_text(encoding="utf-8"))
+    assert data["laboratory_version"] == "2.200"
+    assert data["modules"]["core"]["version"] == CORE_VERSION
+    assert data["modules"]["extension"]["version"] == EXTENSION_VERSION
+    assert data["modules"]["integrated"]["version"] == INTEGRATED_VERSION
+    assert data["modules"]["valcuria_engine"]["version"] == valcuria.VERSION
+    assert data["verification"]["physical_validity_established"] is False
+    assert data["verification"]["independent_replication"] is False
+    assert data["verification"]["peer_reviewed"] is False
+    assert data["history"][0]["value"] == 0.81649658
+
+
+def test_no_word_joiner_python_filename():
+    names = [path.name for path in ROOT.iterdir()]
+    assert "sakagami_repulsive_gradient_casimir_simulator.py" in names
+    assert not any("\u2060" in name for name in names)
+
+
+def test_validation_suite_score_is_derived_from_checks():
+    cfg = ValidationConfig(mesh_grid=(24, 24, 24), output_certificate=False)
+    report = SakagamiCoreValidator(cfg).run_full_validation()
+    assert report["version"] == "2.100"
+    assert report["overall_status"] == "NUMERICAL_CHECKS_PASSED"
+    assert report["passed_checks"] == report["total_checks"]
+    assert report["overall_score"] == 100.0
+    assert report["physical_validity"] == "NOT_PERFORMED"
+    dumped = json.dumps(report, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+    assert "ALL_GREEN" not in dumped
+    assert "friction_coefficient" not in report
