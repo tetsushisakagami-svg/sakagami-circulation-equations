@@ -1,7 +1,7 @@
 # 阪上循環方程式群 (Sakagami Circulation Equations)
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v2.500 — 数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v2.600 — 数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+
 
@@ -174,6 +174,33 @@ PY
 ```
 
 詳細は [docs/equations_11_pow_111.md](docs/equations_11_pow_111.md) を参照してください。
+
+### Kindrithia Unified Pipeline v1.0（式ごとの注釈レポート）
+
+Verification Laboratory v2.600 では、4層すべての式・格子状態について、論文調の仮説注釈レポートと機械可読 AI ログを決定論的に生成できます。実装は `kindrithia_unified_pipeline.py`（`KINDRITHIA-UNIFIED-PIPELINE-1.0`）です。
+
+生成物は構造化された学術調の仮説注釈メモです。査読済み論文、物理的に証明された法則、最終的な物理理論ではありません。バナーは `[Kindrithia Unified Pipeline — Structured Annotation Record; physical_validity: NOT_VERIFIED for Tier 2–4]` です。観測・推論・仮説・比喩（詩型）を `labelify` で区別します。
+
+- **第1〜8式**: `観測・数値検算対象`。数値検算は物理法則の証明ではありません。
+- **第9〜111式 / 第112〜11111式 / 11^111 格子**: `仮説`、`physical_validity: NOT_VERIFIED`
+- 構造 SHA-256 は正準化したメタデータと有効数字10桁の値から作り、環境依存の浮動小数点 repr はハッシュしません。
+- 11^111 格子は遅延評価のまま扱い、全列挙や完全ダンプは行いません。
+
+```bash
+python3 kindrithia_unified_pipeline.py --eq 1
+python3 kindrithia_unified_pipeline.py --eq 112 --ai-log
+python3 kindrithia_unified_pipeline.py --lattice-index 0 --json
+python3 kindrithia_unified_pipeline.py --eq 9 --timestamp 2026-12-27T00:00:00 --json
+python - <<'PY'
+from kindrithia_unified_pipeline import generate_equation_annotation_report
+report = generate_equation_annotation_report("eq8", timestamp="2026-12-27T00:00:00")
+print(report["epistemic_classification"], report["structural_sha256"])
+lattice = generate_equation_annotation_report(lattice_index=0, timestamp="2026-12-27T00:00:00")
+print(lattice["tier"], lattice["physical_validity"])
+PY
+```
+
+詳細は [docs/kindrithia_unified_pipeline.md](docs/kindrithia_unified_pipeline.md) を参照してください。Valcuria System などの外部AIは、同じ CLI / Python API から式ごとの注釈メモと AI ログを取得できます。
 
 ### 阪上循環方程式群 v3.02
 

@@ -12,7 +12,7 @@
 
 ## 現在の公開版（main）
 
-**Verification Laboratory:** v2.500  
+**Verification Laboratory:** v2.600  
 **更新日:** 2026-12-27
 
 | モジュール | ファイル | 版 | 役割 | 限界 |
@@ -20,11 +20,12 @@
 | 主要8式 | `sakagami_equations.py` | 2.300 | 第1〜8式の数値実装 | 第8式の 1.0 は `c_bias` 正規化による |
 | 補講式 | `sakagami_equations_extension.py` | 1.02 | 第9〜12式 | 仮説・数値実験 |
 | 111式カタログ | `sakagami_equations_111.py` | 2.300 | 第1〜111式のカタログと評価器 | 第9〜111式は仮説。物理的妥当性は未検証 |
-| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 2.500 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
-| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | 2.500 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
+| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 2.600 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
+| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 2.600 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
+| Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 2.600 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
 | 統合版 | `sakagami_equations_v3_01.py` | 3.02-TetsushiWeb | 第1〜12式 + ガバナンス入力 | 疲労等は入力値。人間の状態は検知しない |
-| 検証付き演算 | `verified_compute.py` | laboratory 2.500 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
-| 既知恒等式照合 | `reference_check.py` | laboratory 2.500 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
+| 検証付き演算 | `verified_compute.py` | laboratory 2.600 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
+| 既知恒等式照合 | `reference_check.py` | laboratory 2.600 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
 | 検証スイート | `sakagami_core_validation_suite.py` | 2.100 | モデル問題の残差実測 | ALL_GREEN 固定表示は廃止。C/OpenMP 未実装 |
 | Valcuria Engine | `valcuria_engine_v1_100.py` | 1.110 | Hardy Z(t) 探索・幾何 | リーマン予想の証明ではない。ファイル名は互換のため維持 |
 | Juno-Val Audit Core | `juno_val_audit_core_v1_200.c` | 1.200 | 文字列指標の監査 | GREEN は設定パターン未検出のみ |
@@ -54,6 +55,7 @@
 - 2026-12-27: 11111式カタログの SHA-256 ダイジェストを、環境依存の IEEE-754 全桁ではなく構造メタデータと有効数字10桁の値から作るよう修正した。
 - 2026-12-27: コミットする `catalog_digest_sha256` を構造カタログ（文字列と整数）だけにし、数値評価ダイジェストは実行時専用にした。
 - 2026-12-27: 公開研究室版を v2.500 とし、物質化済み第112〜11111式を `{0..10}^{111}` の遅延 BigInt 補正格子へ埋め込んだ。`11**111` は観測可能な宇宙の原子数規模を超えるため全列挙せず、第1〜11111式の既存数値結果は維持する。
+- 2026-12-27: 公開研究室版を v2.600 とし、Kindrithia Unified Pipeline v1.0 により第1〜11111式と任意の 11^111 格子状態へ論文調の仮説注釈レポートと AI ログを付与できるようにした。生成物は構造化注釈記録であり、査読・物理的証明・最終理論ではない。
 
 ---
 
