@@ -20,12 +20,14 @@ def test_license_and_history_records_exist():
     )
     assert "0.81649658" in combined
     assert "RESOLVED_INPUT_ERROR" in combined
-    assert "2.200" in combined
+    assert "2.300" in combined
 
 
 def test_machine_readable_matches_runtime_versions():
     data = json.loads((ROOT / "machine_readable.json").read_text(encoding="utf-8"))
-    assert data["laboratory_version"] == "2.200"
+    assert data["laboratory_version"] == "2.300"
+    assert data["catalog_equations"] == 111
+    assert data["modules"]["catalog_111"]["file"] == "sakagami_equations_111.py"
     assert data["modules"]["core"]["version"] == CORE_VERSION
     assert data["modules"]["extension"]["version"] == EXTENSION_VERSION
     assert data["modules"]["integrated"]["version"] == INTEGRATED_VERSION

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-阪上循環方程式群 拡張補講式群（Sakagami Extended Equations v1.00）
+阪上循環方程式群 拡張補講式群（Sakagami Extended Equations v1.02）
 主要8式 ＋ 補講式（第9式〜第12式）統合ブリッジ
+111式カタログ API は sakagami_equations_111 から再エクスポートする。
 
 著者：阪上哲史（Tetsushi Sakagami）
 
@@ -26,7 +27,22 @@ import numpy as np
 
 from sakagami_equations import LOGICAL_ZERO, PHYSICAL_FLOOR, SakagamiEquationsBridge
 
-EXTENSION_VERSION = "1.01"
+EXTENSION_VERSION = "1.02"
+
+
+def __getattr__(name: str):
+    """Re-export the 111-equation catalog APIs without creating an import cycle."""
+    if name in {
+        "EQUATION_COUNT",
+        "evaluate_all",
+        "evaluate_equation",
+        "export_catalog",
+        "get_equation",
+        "list_equations",
+    }:
+        import sakagami_equations_111 as catalog
+        return getattr(catalog, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def _require_finite(name: str, value: float) -> float:

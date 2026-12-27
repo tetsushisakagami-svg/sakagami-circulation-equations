@@ -5,7 +5,7 @@ from sakagami_equations import CORE_VERSION, SakagamiEquationsBridge
 
 
 def test_core_version():
-    assert CORE_VERSION == "2.200"
+    assert CORE_VERSION == "2.300"
 
 
 @pytest.mark.parametrize("n, expected", [(0, 1), (1, -1), (2, 1), (5, -1), (6, 1)])

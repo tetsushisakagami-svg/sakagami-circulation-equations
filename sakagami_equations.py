@@ -44,7 +44,7 @@ import numpy as np
 
 _trapezoid = getattr(np, "trapezoid", None) or np.trapz  # NumPy 2.x removed trapz
 
-CORE_VERSION = "2.200"
+CORE_VERSION = "2.300"
 
 
 # ================================================================
