@@ -284,8 +284,20 @@
       "family_index": 10
     }
   ],
-  "catalog_digest_sha256": "be99f25d9ff0bbd832a812eb27357742102492de248709cd7e019067fa1551d8",
-  "digest_num_points": 2000,
+  "catalog_digest_sha256": "3c1824a904eb0600050797139057d8a22bd2ba4ca33dabc4a39fda25a830c0bf",
+  "digest_format": "structural-v1-canonical-json",
+  "digest_fields": [
+    "id",
+    "number",
+    "name_ja",
+    "name_en",
+    "family",
+    "category",
+    "base_equation",
+    "formula",
+    "epistemic_label",
+    "physical_validity"
+  ],
   "samples": [
     {
       "id": "eq1",

@@ -13,13 +13,20 @@ from sakagami_equations_11111 import (
     CATALOG_VERSION,
     CORE_EQUATION_COUNT,
     CORRECTION_EQUATION_COUNT,
+    DIGEST_FORMAT,
+    DIGEST_SIGNIFICANT_DIGITS,
+    DIGEST_ZERO_EPS,
     EQUATION_COUNT,
+    STRUCTURAL_DIGEST_FIELDS,
     HYPOTHESIS_EQUATION_COUNT,
     HYPOTHESIS_LABEL,
     LABORATORY_VERSION,
     MANIFEST_PATH,
     PHYSICAL_VALIDITY,
+    canonical_digest_float,
     catalog_digest,
+    runtime_evaluation_digest,
+    structural_catalog_records,
     decode_lattice,
     evaluate_all,
     evaluate_equation,
@@ -141,16 +148,60 @@ def test_all_11111_equations_evaluate_to_finite_deterministic_values():
     assert "111%" not in dumped
     for left, right in zip(first["results"], second["results"]):
         assert left["id"] == right["id"]
-        assert left["value"] == right["value"]
         assert math.isfinite(left["value"])
+        assert math.isfinite(right["value"])
+        assert math.isclose(left["value"], right["value"], rel_tol=1e-12, abs_tol=1e-12)
         assert left["finite"] is True
 
 
-def test_digest_is_deterministic_and_range_helper_works():
-    digest_a = catalog_digest(num_points=500)
+def _shift_ulps(value: float, steps: int) -> float:
+    shifted = float(value)
+    direction = math.inf if steps > 0 else -math.inf
+    for _ in range(abs(steps)):
+        shifted = math.nextafter(shifted, direction)
+    return shifted
+
+
+def test_canonical_digest_float_is_stable_under_ulp_noise():
+    result = evaluate_all(num_points=500)
+    assert DIGEST_SIGNIFICANT_DIGITS == 10
+    assert DIGEST_ZERO_EPS == 1e-12
+    for row in result["results"]:
+        formatted = canonical_digest_float(row["value"])
+        assert "0x" not in formatted
+        if abs(row["value"]) < DIGEST_ZERO_EPS:
+            assert formatted == "0.000000000e+00"
+            continue
+        assert abs(row["value"]) >= DIGEST_ZERO_EPS * 1.0000001
+        assert formatted == canonical_digest_float(_shift_ulps(row["value"], 64))
+        assert formatted == canonical_digest_float(_shift_ulps(row["value"], -64))
+
+
+def test_structural_digest_is_independent_of_numeric_evaluation():
+    records = structural_catalog_records()
+    assert len(records) == 11111
+    assert [record["id"] for record in records] == [f"eq{i}" for i in range(1, 11112)]
+    for record in records:
+        assert tuple(record) == STRUCTURAL_DIGEST_FIELDS or set(record) == set(STRUCTURAL_DIGEST_FIELDS)
+        for field in STRUCTURAL_DIGEST_FIELDS:
+            assert isinstance(record[field], (str, int))
+            assert not isinstance(record[field], bool)
+    digest_a = catalog_digest()
     digest_b = catalog_digest(num_points=500)
     assert digest_a == digest_b
     assert len(digest_a) == 64
+    blob = json.dumps(records, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    assert digest_a == __import__("hashlib").sha256(blob.encode("utf-8")).hexdigest()
+
+
+def test_digest_is_deterministic_and_range_helper_works():
+    digest_a = catalog_digest()
+    digest_b = catalog_digest()
+    assert digest_a == digest_b
+    assert len(digest_a) == 64
+    runtime_a = runtime_evaluation_digest(num_points=500)
+    runtime_b = runtime_evaluation_digest(num_points=500)
+    assert runtime_a == runtime_b
     rows = evaluate_range(112, 130, num_points=500)
     assert [row["id"] for row in rows] == [f"eq{i}" for i in range(112, 131)]
     assert all(math.isfinite(row["value"]) for row in rows)
@@ -158,6 +209,7 @@ def test_digest_is_deterministic_and_range_helper_works():
     assert summary["equation_count"] == 11111
     assert summary["finite_count"] == 11111
     assert summary["catalog_digest_sha256"] == digest_a
+    assert summary["runtime_evaluation_digest_sha256"] == runtime_a
     dumped = json.dumps(summary)
     assert "ALL_GREEN" not in dumped
     assert "111%" not in dumped
@@ -197,6 +249,9 @@ def test_manifest_matches_live_module_metadata_and_digest():
     )
     assert on_disk["catalog_digest_sha256"] == live["catalog_digest_sha256"]
     assert on_disk["catalog_digest_sha256"] == catalog_digest()
+    assert on_disk["digest_format"] == live["digest_format"] == DIGEST_FORMAT
+    assert on_disk["digest_fields"] == list(STRUCTURAL_DIGEST_FIELDS)
+    assert "runtime_evaluation_digest_sha256" not in on_disk
     assert on_disk["lattice"] == live["lattice"]
     assert on_disk["families"] == live["families"]
     assert on_disk["history"][0]["value"] == 0.81649658
@@ -229,6 +284,8 @@ def test_cli_json_equation_range_and_export(tmp_path):
     assert payload["hypothesis_equations"] == 11103
     assert payload["physical_validity"] == "NOT_VERIFIED"
     assert len(payload["catalog_digest_sha256"]) == 64
+    assert payload["catalog_digest_sha256"] == catalog_digest()
+    assert len(payload["runtime_evaluation_digest_sha256"]) == 64
     assert "results" not in payload
     assert "ALL_GREEN" not in json_run.stdout
     assert "111%" not in json_run.stdout

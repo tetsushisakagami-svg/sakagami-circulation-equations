@@ -48,7 +48,7 @@ base_number = 1 + (mode % 111)
 
 ## 公開ファイル
 
-- `equations_11111_manifest.json`: 版、件数、族定義、格子仕様、代表サンプル、評価ダイジェストの SHA-256
+- `equations_11111_manifest.json`: 版、件数、族定義、格子仕様、代表サンプル、構造カタログの SHA-256。`catalog_digest_sha256` は式の文字列・整数メタデータだけをハッシュし、浮動小数点の評価値は含めない
 - `sakagami_equations_11111.py`: `list_equations()`, `evaluate_equation()`, `evaluate_all()`, `evaluate_range()`, `summarize_catalog()`
 
 完全な 11111 件 JSON は git に含めません。必要な場合は次でローカル生成します。
