@@ -1,7 +1,7 @@
 # 阪上循環方程式群 (Sakagami Circulation Equations)
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v2.600 — 数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v2.700 — 数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+
 
@@ -202,6 +202,31 @@ PY
 
 詳細は [docs/kindrithia_unified_pipeline.md](docs/kindrithia_unified_pipeline.md) を参照してください。Valcuria System などの外部AIは、同じ CLI / Python API から式ごとの注釈メモと AI ログを取得できます。
 
+### てっちゃん予想 v2.000（有界軌道・有限ステップ検出器）
+
+Verification Laboratory v2.700 では、旧 `てっちゃん予想` v1.002 を `tetsushi_conjecture_detector.py`（`VERSION = "2.000"`）へ更新しています。4つの名前付きクラス、未知予想の SHA-256 ハウス割当、常に `1..10000` にクランプする有限ステップガード、軌道診断、4層および `11**111` 格子への遅延結合、Kindrithia 注釈レポートを提供します。
+
+- 名前付きクラスは 4 つです。未知予想ハウスは 5 つです。
+- 専用ハウスクラスは 10 です。命名対象は第1〜111式の基盤カタログ、および 11×100×4 = **4,400** と 11×1000×4 = **44,000** のスライスです。これらは表示名の振付件数であり、未解決問題の個数ではありません。第1〜8式のカタログラベルは `観測・数値検算対象` のままです。44,000 件 JSON は git に置きません。
+- 有限ステップの軌道サンプルは思考実験モデルであり、非終端性・決定不能性・物理法則の証明ではありません。
+- `physical_validity: NOT_VERIFIED`、`mathematical_proof_status: UNPROVEN_THOUGHT_EXPERIMENT`。
+- `11**111` 格子は遅延 BigInt 全単射のまま扱い、全列挙しません。格子指数を予想族へ結ぶことは、未解決問題が `11**111` 個あることの主張ではありません。
+- 観測・推論・仮説・比喩（詩型）を区別します。
+
+```bash
+python3 tetsushi_conjecture_detector.py --steps 8 --json
+python3 tetsushi_conjecture_detector.py --unknown "未命名の折り返し予想"
+python3 tetsushi_conjecture_detector.py --lattice-index 0 --report
+python3 tetsushi_conjecture_detector.py --slice-summary
+python3 kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
+python - <<'PY'
+from tetsushi_conjecture_detector import bind_lattice_conjecture, run_detection
+print(run_detection()["named_class_count"], bind_lattice_conjecture(11**111 - 1).assigned_class_name)
+PY
+```
+
+詳細は [docs/tetsushi_conjecture.md](docs/tetsushi_conjecture.md) を参照してください。旧スクリプト `python3 'てっちゃん予想'` は v1.002 のまま残します。
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -214,9 +239,9 @@ PY
 
 実行: `python valcuria_engine_v1_100.py --t-min 10 --t-max 30 --output out.json`
 
-### てっちゃん予想 v1.002
+### てっちゃん予想 v1.002（互換スクリプト）
 
-`python3 'てっちゃん予想'` は4種類の例と未知予想のサンプルをJSONで表示します。Pythonから `run_detection()` に未知予想を追加できます。名前はタイトルのSHA-256で機械的に割り当てられ、性質の判定ではありません。親和性スコアは固定値または入力値です。
+`python3 'てっちゃん予想'` は4種類の例と未知予想のサンプルをJSONで表示します。Pythonから `run_detection()` に未知予想を追加できます。名前はタイトルのSHA-256で機械的に割り当てられ、性質の判定ではありません。親和性スコアは固定値または入力値です。現行の検出器は上記の v2.000 です。
 
 各軌道は初期値と8ステップの例で、有限値でない結果はエラーになります。未知予想の関数は信頼できるコードだけを渡してください。ステップ数の上限は関数の実行時間や値域を制限せず、隔離も行いません。出力ハッシュはハッシュ欄を除くJSONの照合用で、本人認証や改ざん防止ではありません。有限のサンプルや名称は、非終端性・準周期性・数学的証明を示しません。
 
@@ -278,6 +303,8 @@ python sakagami_equations.py
 python verified_compute.py
 pytest -q
 ```
+
+Verification Laboratory v2.700 時点の公開テストは `pytest -q` で 297 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
