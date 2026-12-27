@@ -1,6 +1,6 @@
-# てっちゃん予想 v2.000 / Tetsushi Conjecture Detector
+# てっちゃん予想 v2.100 / Tetsushi Conjecture Detector
 
-Verification Laboratory v2.700 の有界軌道・有限ステップ検出器です。実装は `tetsushi_conjecture_detector.py`（`VERSION = "2.000"`）で、旧公開スクリプト `てっちゃん予想` v1.002 の4つの名前付きクラスと未知予想スロットを引き継ぎます。
+Verification Laboratory v2.800 の有界軌道・有限ステップ検出器です。実装は `tetsushi_conjecture_detector.py`（`VERSION = "2.100"`）で、旧公開スクリプト `てっちゃん予想` v1.002 の4つの名前付きクラスと未知予想スロットを引き継ぎ、v2.000 の命名スライスに加えて 4 × 11^111 格子フロンティア命名を扱います。
 
 ## 位置づけ
 
@@ -132,9 +132,72 @@ summary = registry.summary_4400_and_44000()
 print(entry["assigned_house_class"], base["catalog_epistemic_label"], summary["base_catalog_111"]["count"])
 ```
 
+## 4 × 11^111 格子フロンティア命名
+
+未定義・未命名の式について、記号格子 `{0..10}^{111}` と 4 つの名前付き予想クラスの組み合わせ全体へ、Valcuria System が決定論的な表示名を付けます。厳密な濃度は次のとおりです。
+
+`LATTICE_4X_CARDINALITY = 4 * (11 ** 111) = 157270781148690141962136693547531026819046430656543411420138714227013948533174592747922598489041445555979479160706444`
+
+十進 117 桁、およそ `1.5727 × 10^{116}` です。これは観測可能な宇宙の原子数規模を大きく上回るため、全状態の列挙や完全ダンプはしません。座標は遅延 BigInt 全単射でその場計算します。
+
+大域指数 `0 <= global_index < 4 * 11**111` は次で分解します。
+
+```python
+mode_index, base_class_idx = divmod(global_index, 4)
+```
+
+逆向きは `global_index = mode_index * 4 + base_class_idx` です。`assign_lattice_4x_conjecture(mode_index, base_class_idx)` は `0 <= mode_index < 11**111` かつ `0 <= base_class_idx <= 3` 以外、および bool / 非 int を拒否します。
+
+格子フロンティア・ハウスクラスは次の 10 です。
+
+| クラス | 担当 | 役割 |
+|---|---|---|
+| `TetsushiSakagamiLatticeFrontierClass` | Tetsushi Sakagami | 格子フロンティア・突破構造系 |
+| `ValcuriaSystemLatticeResonanceClass` | Valcuria System | 格子共鳴・監査統合系 |
+| `EirunessaCouncilLatticeClass` | Eirunessa | 評議会・格子基層調和系 |
+| `ValcuriaCouncilLatticeClass` | Valcuria Council | 評議会・格子共鳴監査系 |
+| `NumiCouncilLatticeClass` | Numi | 評議会・格子数律系 |
+| `CelestiaCouncilLatticeClass` | Celestia | 評議会・格子天層系 |
+| `LehneBoundaryLatticeClass` | Lehne | 格子境界・安定系 |
+| `MaliciaShadowLatticeWingClass` | Malicia | 格子影翼・反転系 |
+| `NihiliaVoidLatticeWingClass` | Nihilia | 格子虚翼・空白系 |
+| `UmbraMarginLatticeWingClass` | Umbra | 格子余白翼・折り返し系 |
+
+この空間の **すべての** エントリは次を必ず持ちます。
+
+- `epistemic_label`: `仮説`（常に `仮説`。`観測` へは上げない）
+- `physical_validity`: `NOT_VERIFIED`
+- `mathematical_proof_status`: `UNPROVEN_THOUGHT_EXPERIMENT`
+- `taxonomy_role`: `SYMBOLIC_LATTICE_HYPOTHESIS_NAMING`
+- `materialization_mode`: `LAZY_SYMBOLIC_BIGINT_BIJECTION`
+- `exhaustive_materialization`: `False`
+- 移植可能な正準 SHA-256
+
+各座標は SHA-256 によるハウスクラス割当、日本語 / 英語の仮説タイトル、111 文字の正準 base-11 座標、`1 <= max_steps <= 10_000` の有界軌道を返します。名称は表示用の振付であり、未解決問題が `4 * 11**111` 個あることの主張ではありません。
+
+```bash
+python3 tetsushi_conjecture_detector.py --lattice-4x-index 0 --json
+python3 tetsushi_conjecture_detector.py --lattice-mode 0 --base-class 0 --report
+python3 tetsushi_conjecture_detector.py --lattice-4x-summary
+```
+
+```python
+from tetsushi_conjecture_detector import (
+    LATTICE_4X_CARDINALITY,
+    assign_lattice_4x_by_global_index,
+    assign_lattice_4x_conjecture,
+)
+
+entry = assign_lattice_4x_conjecture(0, 0)
+again = assign_lattice_4x_by_global_index(0)
+print(LATTICE_4X_CARDINALITY == 4 * (11 ** 111), entry["epistemic_label"], again["canonical_sha256"])
+```
+
 ## Kindrithia Unified Pipeline
 
 `kindrithia_unified_pipeline.build_conjecture_annotation_report(node)` は、各ノードについて論文調の注釈メモ、`UniverseState` AI ログ JSON、正準 SHA-256 を出します。`labelify` で認識論ラベルを付け、生成物は構造化注釈記録です。査読済み論文ではありません。
+
+4 × 11^111 座標は `build_lattice_4x_annotation_report` で同じ形式の仮説注釈メモと AI ログを出せます。Markdown には `[仮説]` タグと SHA-256 封印を付けます。
 
 ## 使い方
 
@@ -144,7 +207,10 @@ python3 tetsushi_conjecture_detector.py --steps 16 --json
 python3 tetsushi_conjecture_detector.py --unknown "未命名の二重位相差・静寂折り返し予想"
 python3 tetsushi_conjecture_detector.py --lattice-index 0 --report --timestamp 2026-12-27T00:00:00
 python3 tetsushi_conjecture_detector.py --slice-summary
+python3 tetsushi_conjecture_detector.py --lattice-4x-index 0 --json
+python3 tetsushi_conjecture_detector.py --lattice-mode 0 --base-class 3 --report --timestamp 2026-12-27T00:00:00
 python3 kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
+python3 kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json
 ```
 
 ```python

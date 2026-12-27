@@ -3,7 +3,7 @@
 """
 Kindrithia Unified Pipeline v1.0
 KINDRITHIA-UNIFIED-PIPELINE-1.0
-Verification Laboratory v2.700
+Verification Laboratory v2.800
 
 Three-layer package for deterministic, paper-style hypothesis annotation
 reports and machine-readable AI logs over the four public catalog tiers:
@@ -29,6 +29,8 @@ Run:
     python3 kindrithia_unified_pipeline.py --lattice-index 0
     python3 kindrithia_unified_pipeline.py --eq 9 --timestamp 2026-12-27T00:00:00 --json
     python3 kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
+    python3 kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json
+    python3 kindrithia_unified_pipeline.py --lattice-mode 0 --base-class 0 --ai-log
 """
 
 from __future__ import annotations
@@ -70,7 +72,7 @@ from sakagami_equations_11_pow_111 import (
 PACKAGE_ID = "KINDRITHIA-UNIFIED-PIPELINE-1.0"
 AI_LOG_PACKAGE_ID = "KINDRITHIA-AI-LOG-TRANSLATOR-1.0"
 PIPELINE_VERSION = "1.0"
-LABORATORY_VERSION = "2.700"
+LABORATORY_VERSION = "2.800"
 AUTHOR = "Tetsushi Sakagami"
 ANNOTATION_BANNER = (
     "[Kindrithia Unified Pipeline — Structured Annotation Record; "
@@ -1167,7 +1169,7 @@ def build_conjecture_annotation_report(
     *,
     timestamp: str | None = None,
 ) -> dict[str, Any]:
-    """Structured annotation memo for one Tetsushi Conjecture v2.000 node."""
+    """Structured annotation memo for one Tetsushi Conjecture node."""
     from tetsushi_conjecture_detector import (
         MATHEMATICAL_PROOF_STATUS,
         VERSION as CONJECTURE_VERSION,
@@ -1349,6 +1351,316 @@ SHA-256 は改変検出用のチェックサムであり、署名や本人確認
     return report
 
 
+def _resolve_lattice_4x_entry(
+    entry_or_index: Any = None,
+    *,
+    lattice_4x_index: Any = None,
+    lattice_mode: Any = None,
+    base_class: Any = None,
+    max_steps: int = 8,
+) -> dict[str, Any]:
+    from tetsushi_conjecture_detector import (
+        LATTICE_4X_EPISTEMIC_LABEL,
+        assign_lattice_4x_by_global_index,
+        assign_lattice_4x_conjecture,
+    )
+
+    provided = [
+        entry_or_index is not None,
+        lattice_4x_index is not None,
+        lattice_mode is not None or base_class is not None,
+    ]
+    if sum(bool(flag) for flag in provided) != 1:
+        raise ValueError(
+            "pass exactly one of a lattice 4x entry, lattice_4x_index, "
+            "or lattice_mode with base_class"
+        )
+    if lattice_4x_index is not None:
+        if isinstance(lattice_4x_index, str):
+            text = lattice_4x_index.strip()
+            if text.lower().startswith("0x") or not text.isdigit():
+                raise ValueError("lattice_4x_index must be a decimal integer")
+            lattice_4x_index = int(text)
+        entry = assign_lattice_4x_by_global_index(lattice_4x_index, max_steps=max_steps)
+    elif lattice_mode is not None or base_class is not None:
+        if lattice_mode is None or base_class is None:
+            raise ValueError("lattice_mode and base_class must be provided together")
+        if isinstance(lattice_mode, str):
+            text = lattice_mode.strip()
+            if text.lower().startswith("0x") or not text.isdigit():
+                raise ValueError("lattice_mode must be a decimal integer")
+            lattice_mode = int(text)
+        entry = assign_lattice_4x_conjecture(lattice_mode, base_class, max_steps=max_steps)
+    elif isinstance(entry_or_index, Mapping):
+        entry = dict(entry_or_index)
+    else:
+        raise TypeError("lattice 4x target must be an assignment mapping or index")
+
+    if entry.get("epistemic_label") != LATTICE_4X_EPISTEMIC_LABEL:
+        raise ValueError("lattice 4x epistemic_label must always be 仮説")
+    if entry.get("physical_validity") != PHYSICAL_VALIDITY:
+        raise ValueError("lattice 4x physical_validity must be NOT_VERIFIED")
+    if entry.get("mathematical_proof_status") != "UNPROVEN_THOUGHT_EXPERIMENT":
+        raise ValueError("lattice 4x mathematical_proof_status must be UNPROVEN_THOUGHT_EXPERIMENT")
+    if entry.get("taxonomy_role") != "SYMBOLIC_LATTICE_HYPOTHESIS_NAMING":
+        raise ValueError("lattice 4x taxonomy_role must be SYMBOLIC_LATTICE_HYPOTHESIS_NAMING")
+    if entry.get("materialization_mode") != MATERIALIZATION_MODE:
+        raise ValueError("lattice 4x materialization_mode must be LAZY_SYMBOLIC_BIGINT_BIJECTION")
+    if entry.get("exhaustive_materialization") is not False:
+        raise ValueError("lattice 4x exhaustive_materialization must be False")
+    if not isinstance(entry.get("canonical_sha256"), str) or len(entry["canonical_sha256"]) != 64:
+        raise ValueError("lattice 4x entry must carry a portable canonical SHA-256 digest")
+    if not isinstance(entry.get("base11_id"), str) or len(entry["base11_id"]) != 111:
+        raise ValueError("lattice 4x entry must carry a canonical 111-character base-11 coordinate")
+    return entry
+
+
+def lattice_4x_to_universe_state(entry: Any) -> UniverseState:
+    resolved = _resolve_lattice_4x_entry(entry)
+    from tetsushi_conjecture_detector import quantize_micro
+
+    trajectory = list(resolved["sample_trajectory"])
+    last_value = float(trajectory[-1]) if trajectory else 0.0
+    epoch = int(int(resolved["global_index"]) % 1_000_000_007)
+    phase = float(resolved["max_steps_used"]) / 10_000.0
+    note_payload = {
+        "target_id": resolved["conjecture_id"],
+        "global_index_str": resolved["global_index_str"],
+        "mode_index_str": resolved["mode_index_str"],
+        "base_class_idx": resolved["base_class_idx"],
+        "base11_id": resolved["base11_id"],
+        "assigned_house_class": resolved["assigned_house_class"],
+        "epistemic_label": "仮説",
+        "physical_validity": PHYSICAL_VALIDITY,
+        "mathematical_proof_status": resolved["mathematical_proof_status"],
+        "taxonomy_role": resolved["taxonomy_role"],
+        "materialization_mode": MATERIALIZATION_MODE,
+        "exhaustive_materialization": False,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+        "canonical_sha256": resolved["canonical_sha256"],
+        "max_steps_used": resolved["max_steps_used"],
+        "affinity_score_micro": quantize_micro(resolved["affinity_score"]),
+        "laboratory_version": LABORATORY_VERSION,
+        "package_id": PACKAGE_ID,
+        "history": {"value": HISTORY_VALUE, "status": HISTORY_STATUS},
+        "disclaimer": (
+            "Lattice 4x names are symbolic hypothesis labels for undefined or "
+            "unnamed formulas. They are not proofs of physical validity, "
+            "non-termination, peer review, or any Millennium Problem."
+        ),
+    }
+    return UniverseState(
+        epoch=epoch,
+        phase=phase,
+        state="lattice_4x_symbolic_hypothesis",
+        tensor_hash=resolved["canonical_sha256"],
+        resonance=str(resolved["base11_id"]),
+        deviation_Q=abs(last_value),
+        note=canonical_json(note_payload),
+    )
+
+
+def build_lattice_4x_annotation_report(
+    entry_or_index: Any = None,
+    *,
+    lattice_4x_index: Any = None,
+    lattice_mode: Any = None,
+    base_class: Any = None,
+    timestamp: str | None = None,
+    max_steps: int = 8,
+) -> dict[str, Any]:
+    """Paper-style hypothesis annotation memo for one 4 * 11**111 coordinate."""
+    from tetsushi_conjecture_detector import (
+        LATTICE_4X_CARDINALITY_STR,
+        VERSION as CONJECTURE_VERSION,
+        lattice_4x_entry_to_node,
+        quantize_micro,
+    )
+
+    resolved = _resolve_lattice_4x_entry(
+        entry_or_index,
+        lattice_4x_index=lattice_4x_index,
+        lattice_mode=lattice_mode,
+        base_class=base_class,
+        max_steps=max_steps,
+    )
+    stamp = _now_timestamp(timestamp) if timestamp is not None else DEFAULT_TIMESTAMP
+    structural_sha256 = resolved["canonical_sha256"]
+    diagnostics = resolved.get("trajectory_diagnostics") or {}
+    labels = [
+        labelify(
+            f"{resolved['conjecture_id']} の認識論分類は 仮説 である。",
+            "仮説",
+            note=resolved["assigned_house_class"],
+        ),
+        labelify(
+            "有限ステップの軌道サンプルが得られた。これは計算結果の記録である。",
+            "推論",
+            note="finite-step observation is not a proof of non-termination",
+        ),
+        labelify(
+            "物理的意味・独立再現・査読・非終端性の数学的証明は未検証である。",
+            "仮説",
+            note="physical_validity: NOT_VERIFIED",
+        ),
+        labelify(
+            "格子フロンティア・共鳴・余白といった語は作業用語または詩型比喩であり、測定値ではない。",
+            "比喩（詩型）",
+            note="metaphor is not a measurement",
+        ),
+    ]
+    markdown = f"""# {resolved['title_ja']} — 構造化仮説注釈メモ
+Author: {AUTHOR}
+Date: {stamp}
+Version: v{LABORATORY_VERSION}
+Package ID: {PACKAGE_ID}
+Conjecture detector: tetsushi_conjecture_detector.py v{CONJECTURE_VERSION}
+Epistemic Classification: 仮説
+physical_validity: NOT_VERIFIED
+mathematical_proof_status: {resolved['mathematical_proof_status']}
+taxonomy_role: {resolved['taxonomy_role']}
+materialization_mode: {resolved['materialization_mode']}
+exhaustive_materialization: False
+
+{ANNOTATION_BANNER}
+
+---
+
+## Abstract
+{resolved['title_ja']} / {resolved['title_en']} は、
+4 * 11**111 記号仮説空間における未定義・未命名式への Valcuria 命名振付です。
+担当ハウスクラスは `{resolved['assigned_house_class']}`（{resolved['patron_name']}）です。
+この座標の認識論ラベルは常に 仮説 であり、観測 へは上げません。
+
+本記録は、物理的妥当性の確立、独立した第三者再現、査読、
+リーマン予想などミレニアム問題の証明、最終的な物理理論であることを主張しません。
+過去記録 {HISTORY_VALUE} は入力ミスとして {HISTORY_STATUS} のまま保持します。
+SHA-256 は改変検出用のチェックサムであり、署名や本人確認ではありません。
+
+## Plain-Language Overview
+この文書は、4 * 11**111 空間の1座標について
+「何を命名しているか」と「何を主張していないか」を区別するための注釈メモです。
+査読済み論文ではなく、最終的な物理理論でもありません。
+空間全体は遅延 BigInt 全単射で1座標だけを扱い、全列挙や完全ダンプはしません。
+
+## Mathematical Formulation and Structural Coordinates
+- Conjecture ID: `{resolved['conjecture_id']}`
+- Global index: `{resolved['global_index_str']}`
+- Mode index: `{resolved['mode_index_str']}`
+- Base class index: {resolved['base_class_idx']} (`{resolved['base_class_id']}`)
+- Canonical base-11 coordinate: `{resolved['base11_id']}`
+- Assigned lattice-frontier house class: `{resolved['assigned_house_class']}`
+- Patron: {resolved['patron_name']}
+- Role: {resolved['role_ja']} / {resolved['role_en']}
+- Named orbit class: `{resolved['assigned_class_name']}`
+- Max steps used: {resolved['max_steps_used']}
+- Trajectory length: {len(resolved['sample_trajectory'])}
+- Canonical trajectory micro-units: `{[quantize_micro(v) for v in resolved['sample_trajectory']]}`
+- Lattice 4x cardinality: `{LATTICE_4X_CARDINALITY_STR}`
+- materialization_mode: `{resolved['materialization_mode']}`
+- exhaustive_materialization: `{resolved['exhaustive_materialization']}`
+- Notes: {resolved['notes']}
+
+## Finite-Step Trajectory Diagnostics
+- Observation kind: `{diagnostics.get("observation_kind")}`
+- Finite step count: {diagnostics.get("finite_step_count")}
+- Observed min / max / span: {diagnostics.get("observed_min")} / {diagnostics.get("observed_max")} / {diagnostics.get("observed_span")}
+- Fixed-point non-convergence indicator: {diagnostics.get("fixed_point_non_convergence_indicator")}
+- Disclaimer: {diagnostics.get("disclaimer")}
+
+## Epistemic Labeling Breakdown
+{chr(10).join(f"- {item}" for item in labels)}
+
+## Verification Boundary, Falsifiability, and Reproducibility
+- 公開コードで同じ大域指数または (mode_index, base_class_idx) を再実行し、同じ命名が得られること。
+- 認識論ラベルが常に 仮説 であり、physical_validity が NOT_VERIFIED であること。
+- 構造 SHA-256 が正準ペイロードから再計算できること。
+- 4 * 11**111 状態の全列挙や完全ダンプを行っていないこと。
+- 命名を物理法則・数学的証明・未解決問題の個数として提示していないこと。
+
+- Portable structural SHA-256: `{structural_sha256}`
+- Digest policy: hash canonical JSON of integer-quantized structural metadata and decimal BigInt strings; do not hash platform-dependent raw float reprs.
+- History retained: {HISTORY_VALUE} / {HISTORY_STATUS}
+
+---
+[Certified by Kindrithia Unified Pipeline as a structured annotation record]
+[Not a peer-reviewed publication; not a physically proven final theory]
+"""
+    markdown = normalize(markdown)
+    _assert_no_hardcoded_pass_claims(markdown)
+    if "[仮説]" not in markdown:
+        raise RuntimeError("lattice 4x annotation report must carry [仮説] tags")
+    markdown_sha256 = sha256_hex(markdown)
+    universe = lattice_4x_to_universe_state(resolved)
+    ai_log = build_ai_log(universe, timestamp=stamp)
+    ai_markdown = build_ai_markdown(ai_log)
+    node = lattice_4x_entry_to_node(resolved)
+    ledger = {
+        "title": f"{resolved['title_ja']} — 構造化仮説注釈メモ",
+        "target_id": resolved["conjecture_id"],
+        "hash": structural_sha256,
+        "markdown_sha256": markdown_sha256,
+        "author": AUTHOR,
+        "timestamp": stamp,
+        "package_id": PACKAGE_ID,
+        "laboratory_version": LABORATORY_VERSION,
+        "epistemic_label": "仮説",
+        "physical_validity": PHYSICAL_VALIDITY,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+        "banner": ANNOTATION_BANNER,
+        "history": {"value": HISTORY_VALUE, "status": HISTORY_STATUS},
+        "conjecture_detector_version": CONJECTURE_VERSION,
+        "global_index_str": resolved["global_index_str"],
+        "taxonomy_role": resolved["taxonomy_role"],
+        "exhaustive_materialization": False,
+    }
+    report = {
+        "title": ledger["title"],
+        "author": AUTHOR,
+        "version": f"v{LABORATORY_VERSION}",
+        "package_id": PACKAGE_ID,
+        "timestamp": stamp,
+        "target_id": resolved["conjecture_id"],
+        "kind": "lattice_4x_hypothesis",
+        "epistemic_classification": "仮説",
+        "physical_validity": PHYSICAL_VALIDITY,
+        "mathematical_proof_status": resolved["mathematical_proof_status"],
+        "taxonomy_role": resolved["taxonomy_role"],
+        "materialization_mode": MATERIALIZATION_MODE,
+        "exhaustive_materialization": False,
+        "banner": ANNOTATION_BANNER,
+        "record": resolved,
+        "conjecture_node": {
+            "conjecture_id": node.conjecture_id,
+            "epistemic_label": node.epistemic_label,
+            "physical_validity": node.physical_validity,
+        },
+        "markdown": markdown,
+        "structural_sha256": structural_sha256,
+        "markdown_sha256": markdown_sha256,
+        "ledger": ledger,
+        "universe_state": asdict(universe),
+        "ai_log": ai_log,
+        "ai_markdown": ai_markdown,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+        "disclaimer": (
+            "Lattice 4x names are symbolic hypothesis labels for undefined or "
+            "unnamed formulas, not proofs of physical laws, peer review, or RH."
+        ),
+    }
+    dumped = json.dumps(report, ensure_ascii=False, allow_nan=False, default=str)
+    _assert_no_hardcoded_pass_claims(dumped)
+    if ANNOTATION_BANNER not in markdown:
+        raise RuntimeError("annotation report must carry the structured-record banner")
+    return report
+
+
 # ============================================================
 # Unified Pipeline: A〜D 全包含
 # ============================================================
@@ -1422,6 +1734,25 @@ class KindrithiaPipeline:
     ) -> dict[str, Any]:
         return build_conjecture_annotation_report(node, timestamp=timestamp)
 
+    def build_lattice_4x_annotation_report(
+        self,
+        entry_or_index: Any = None,
+        *,
+        lattice_4x_index: Any = None,
+        lattice_mode: Any = None,
+        base_class: Any = None,
+        timestamp: str | None = None,
+        max_steps: int = 8,
+    ) -> dict[str, Any]:
+        return build_lattice_4x_annotation_report(
+            entry_or_index,
+            lattice_4x_index=lattice_4x_index,
+            lattice_mode=lattice_mode,
+            base_class=base_class,
+            timestamp=timestamp,
+            max_steps=max_steps,
+        )
+
 
 def _cli_timestamp(value: str | None) -> str | None:
     if value is None:
@@ -1433,6 +1764,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--eq", type=str, default=None, help="Equation id such as 1, eq8, or 11111")
     parser.add_argument("--lattice-index", type=str, default=None, help="Decimal lattice index in [0, 11**111)")
+    parser.add_argument("--lattice-4x-index", type=str, default=None, help="Decimal global index in [0, 4 * 11**111)")
+    parser.add_argument("--lattice-mode", type=str, default=None, help="Decimal lattice mode index in [0, 11**111)")
+    parser.add_argument("--base-class", type=int, default=None, help="Named conjecture class index in 0..3")
     parser.add_argument("--conjecture", type=str, default=None, help="Named conjecture id such as TC-CIRC-01")
     parser.add_argument("--ai-log", action="store_true", help="Also emit the translated AI log")
     parser.add_argument("--json", action="store_true", help="Print the full JSON report")
@@ -1444,21 +1778,51 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        lattice_4x_requested = (
+            args.lattice_4x_index is not None
+            or args.lattice_mode is not None
+            or args.base_class is not None
+        )
         if (
             args.eq is None
             and args.lattice_index is None
             and args.formula is None
             and args.conjecture is None
+            and not lattice_4x_requested
         ):
             parser.print_help()
             return 0
 
-        if args.formula is not None and args.eq is None and args.lattice_index is None and args.conjecture is None:
+        if (
+            args.formula is not None
+            and args.eq is None
+            and args.lattice_index is None
+            and args.conjecture is None
+            and not lattice_4x_requested
+        ):
             ok = KindrithiaLogic().verify(args.formula)
             return 0 if ok else 1
 
         timestamp = _cli_timestamp(args.timestamp)
-        if args.conjecture is not None:
+        if lattice_4x_requested:
+            if args.eq is not None or args.lattice_index is not None or args.conjecture is not None:
+                raise ValueError(
+                    "pass lattice 4x flags separately from --eq, --lattice-index, or --conjecture"
+                )
+            if args.lattice_4x_index is not None and (
+                args.lattice_mode is not None or args.base_class is not None
+            ):
+                raise ValueError("pass either --lattice-4x-index or --lattice-mode with --base-class")
+            if args.lattice_4x_index is None and (args.lattice_mode is None or args.base_class is None):
+                raise ValueError("--lattice-mode requires --base-class, and --base-class requires --lattice-mode")
+            report = build_lattice_4x_annotation_report(
+                lattice_4x_index=args.lattice_4x_index,
+                lattice_mode=args.lattice_mode,
+                base_class=args.base_class,
+                timestamp=timestamp,
+                max_steps=args.steps,
+            )
+        elif args.conjecture is not None:
             if args.eq is not None or args.lattice_index is not None:
                 raise ValueError("pass --conjecture separately from --eq or --lattice-index")
             from tetsushi_conjecture_detector import (

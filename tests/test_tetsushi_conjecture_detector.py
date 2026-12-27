@@ -11,6 +11,7 @@ from kindrithia_unified_pipeline import (
     ANNOTATION_BANNER,
     LABORATORY_VERSION,
     build_conjecture_annotation_report,
+    build_lattice_4x_annotation_report,
     sha256_hex,
 )
 from sakagami_equations_11_pow_111 import MATERIALIZATION_MODE, TOTAL_MODES
@@ -20,6 +21,10 @@ from tetsushi_conjecture_detector import (
     DEFAULT_MAX_STEPS,
     GOLDEN_ACCEL,
     HOUSE_CLASS_NAMES,
+    LATTICE_4X_CARDINALITY,
+    LATTICE_4X_CARDINALITY_STR,
+    LATTICE_FRONTIER_CLASS_NAMES,
+    LATTICE_TAXONOMY_ROLE,
     MATERIALIZED_SLICE_COUNT,
     MATHEMATICAL_PROOF_STATUS,
     MAX_STEPS_HARD_CAP,
@@ -28,6 +33,11 @@ from tetsushi_conjecture_detector import (
     RESONANCE_HZ,
     TAXONOMY_ROLE,
     VERSION,
+    ValcuriaLattice4xNamingRegistry,
+    assign_lattice_4x_by_global_index,
+    assign_lattice_4x_conjecture,
+    lattice_4x_compose_global_index,
+    lattice_4x_decompose_global_index,
     ConjectureNode,
     CouncilGoldenModuloConjecture,
     NegativeWingMarginRefrainConjecture,
@@ -53,8 +63,8 @@ DELTA = sakagami_delta()
 
 
 def test_version_constants_and_named_class_metadata():
-    assert VERSION == "2.000"
-    assert LABORATORY_VERSION == "2.700"
+    assert VERSION == "2.100"
+    assert LABORATORY_VERSION == "2.800"
     assert RESONANCE_HZ == 1.111
     assert GOLDEN_ACCEL == 1.618
     assert MAX_STEPS_HARD_CAP == 10_000
@@ -240,7 +250,7 @@ def test_kindrithia_annotation_report_and_hash_integrity():
     again = build_conjecture_annotation_report(node, timestamp=TIMESTAMP)
     assert report["structural_sha256"] == again["structural_sha256"] == canonical_node_sha256(node)
     assert report["markdown_sha256"] == sha256_hex(report["markdown"])
-    assert report["version"] == "v2.700"
+    assert report["version"] == "v2.800"
     assert report["physical_validity"] == "NOT_VERIFIED"
     assert report["peer_reviewed"] is False
     assert report["independent_replication"] is False
@@ -550,3 +560,256 @@ def test_slice_naming_digest_is_independent_of_pythonhashseed():
         outputs.append(run.stdout.strip().splitlines())
     assert outputs[0] == outputs[1]
     assert len(outputs[0][0]) == 64
+
+
+def _assert_lattice_4x_mandatory_labels(entry):
+    assert entry["epistemic_label"] == "仮説"
+    assert entry["physical_validity"] == "NOT_VERIFIED"
+    assert entry["mathematical_proof_status"] == "UNPROVEN_THOUGHT_EXPERIMENT"
+    assert entry["taxonomy_role"] == LATTICE_TAXONOMY_ROLE == "SYMBOLIC_LATTICE_HYPOTHESIS_NAMING"
+    assert entry["materialization_mode"] == MATERIALIZATION_MODE == "LAZY_SYMBOLIC_BIGINT_BIJECTION"
+    assert entry["exhaustive_materialization"] is False
+    assert entry["assigned_house_class"] in LATTICE_FRONTIER_CLASS_NAMES
+    assert len(entry["base11_id"]) == 111
+    assert len(entry["canonical_sha256"]) == 64
+    assert 1 <= entry["max_steps_used"] <= MAX_STEPS_HARD_CAP
+    assert len(entry["sample_trajectory"]) == entry["max_steps_used"] + 1
+    dumped = json.dumps(entry, ensure_ascii=False, default=str)
+    assert "ALL_GREEN" not in dumped
+    assert "111%" not in dumped
+    assert "0.81649658" in dumped
+    assert "RESOLVED_INPUT_ERROR" in dumped
+
+
+def test_lattice_frontier_classes_and_deterministic_valcuria_naming():
+    registry = ValcuriaLattice4xNamingRegistry()
+    classes = registry.list_lattice_frontier_classes()
+    assert LATTICE_FRONTIER_CLASS_NAMES == (
+        "TetsushiSakagamiLatticeFrontierClass",
+        "ValcuriaSystemLatticeResonanceClass",
+        "EirunessaCouncilLatticeClass",
+        "ValcuriaCouncilLatticeClass",
+        "NumiCouncilLatticeClass",
+        "CelestiaCouncilLatticeClass",
+        "LehneBoundaryLatticeClass",
+        "MaliciaShadowLatticeWingClass",
+        "NihiliaVoidLatticeWingClass",
+        "UmbraMarginLatticeWingClass",
+    )
+    assert len(classes) == 10
+    for item in classes:
+        assert item["epistemic_label"] == "仮説"
+        assert item["physical_validity"] == PHYSICAL_VALIDITY == "NOT_VERIFIED"
+        assert item["mathematical_proof_status"] == MATHEMATICAL_PROOF_STATUS
+        assert item["taxonomy_role"] == "SYMBOLIC_LATTICE_HYPOTHESIS_NAMING"
+    first = assign_lattice_4x_conjecture(0, 0)
+    again = assign_lattice_4x_conjecture(0, 0)
+    assert first == again
+    _assert_lattice_4x_mandatory_labels(first)
+    assert first["title_ja"]
+    assert first["title_en"]
+    assigned = {
+        assign_lattice_4x_conjecture(index, index % 4)["assigned_house_class"]
+        for index in range(40)
+    }
+    assert len(assigned) >= 2
+    assert LATTICE_4X_CARDINALITY == 4 * (11 ** 111)
+    assert LATTICE_4X_CARDINALITY_STR == str(LATTICE_4X_CARDINALITY)
+    assert len(LATTICE_4X_CARDINALITY_STR) == 117
+
+
+@pytest.mark.parametrize(
+    "mode_index,base_class_idx",
+    [
+        (0, 0),
+        (1, 1),
+        (11 ** 111 - 1, 0),
+        (11 ** 111 - 1, 3),
+    ],
+)
+def test_lattice_4x_boundary_coordinates(mode_index, base_class_idx):
+    entry = assign_lattice_4x_conjecture(mode_index, base_class_idx)
+    _assert_lattice_4x_mandatory_labels(entry)
+    assert entry["mode_index"] == mode_index
+    assert entry["base_class_idx"] == base_class_idx
+    global_index = lattice_4x_compose_global_index(mode_index, base_class_idx)
+    by_global = assign_lattice_4x_by_global_index(global_index)
+    assert by_global["canonical_sha256"] == entry["canonical_sha256"]
+    assert by_global["base11_id"] == entry["base11_id"]
+
+
+def test_lattice_4x_global_index_boundaries():
+    first = assign_lattice_4x_by_global_index(0)
+    second = assign_lattice_4x_by_global_index(1)
+    last = assign_lattice_4x_by_global_index(LATTICE_4X_CARDINALITY - 1)
+    _assert_lattice_4x_mandatory_labels(first)
+    _assert_lattice_4x_mandatory_labels(second)
+    _assert_lattice_4x_mandatory_labels(last)
+    assert first["mode_index"] == 0 and first["base_class_idx"] == 0
+    assert second["mode_index"] == 0 and second["base_class_idx"] == 1
+    assert last["mode_index"] == TOTAL_MODES - 1
+    assert last["base_class_idx"] == 3
+    assert last["global_index"] == LATTICE_4X_CARDINALITY - 1
+
+
+@pytest.mark.parametrize(
+    "mode_index,base_class_idx",
+    [
+        (True, 0),
+        (0, True),
+        (False, 0),
+        (-1, 0),
+        (0, -1),
+        (TOTAL_MODES, 0),
+        (0, 4),
+        (1.5, 0),
+        (0, 1.5),
+        ("0", 0),
+        (0, "0"),
+    ],
+)
+def test_lattice_4x_assignment_rejects_invalid_coordinates(mode_index, base_class_idx):
+    with pytest.raises((TypeError, ValueError)):
+        assign_lattice_4x_conjecture(mode_index, base_class_idx)
+
+
+@pytest.mark.parametrize("bad", [True, False, -1, LATTICE_4X_CARDINALITY, 1.5, "0"])
+def test_lattice_4x_global_index_rejects_out_of_range(bad):
+    with pytest.raises((TypeError, ValueError)):
+        assign_lattice_4x_by_global_index(bad)
+
+
+def test_lattice_4x_bijection_round_trip():
+    samples = (0, 1, 2, 3, 4, 5, TOTAL_MODES - 1, LATTICE_4X_CARDINALITY - 1, 4 * (11 ** 55) + 2)
+    for global_index in samples:
+        mode_index, base_class_idx = lattice_4x_decompose_global_index(global_index)
+        assert (mode_index, base_class_idx) == divmod(global_index, 4)
+        rebuilt = lattice_4x_compose_global_index(mode_index, base_class_idx)
+        assert rebuilt == global_index
+        entry = assign_lattice_4x_by_global_index(global_index)
+        assert entry["mode_index"] == mode_index
+        assert entry["base_class_idx"] == base_class_idx
+        assert entry["global_index"] == global_index
+
+
+def test_lattice_4x_kindrithia_annotation_report():
+    report = build_lattice_4x_annotation_report(
+        lattice_4x_index=0,
+        timestamp=TIMESTAMP,
+    )
+    again = build_lattice_4x_annotation_report(
+        lattice_mode=0,
+        base_class=0,
+        timestamp=TIMESTAMP,
+    )
+    assert report["structural_sha256"] == again["structural_sha256"]
+    assert report["markdown_sha256"] == sha256_hex(report["markdown"])
+    assert report["version"] == "v2.800"
+    assert report["epistemic_classification"] == "仮説"
+    assert report["physical_validity"] == "NOT_VERIFIED"
+    assert report["exhaustive_materialization"] is False
+    assert report["peer_reviewed"] is False
+    assert ANNOTATION_BANNER in report["markdown"]
+    assert "[仮説]" in report["markdown"]
+    assert "SYMBOLIC_LATTICE_HYPOTHESIS_NAMING" in report["markdown"]
+    assert "LAZY_SYMBOLIC_BIGINT_BIJECTION" in report["markdown"]
+    assert "4 * 11**111" in report["markdown"]
+    assert "0.81649658" in report["markdown"]
+    assert "RESOLVED_INPUT_ERROR" in report["markdown"]
+    assert report["ai_log"]["body_hash"]
+    assert report["universe_state"]["tensor_hash"] == report["structural_sha256"]
+    last = build_lattice_4x_annotation_report(
+        lattice_4x_index=str(LATTICE_4X_CARDINALITY - 1),
+        timestamp=TIMESTAMP,
+        max_steps=4,
+    )
+    assert last["record"]["global_index"] == LATTICE_4X_CARDINALITY - 1
+    assert last["record"]["max_steps_used"] == 4
+    pipeline_run = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "kindrithia_unified_pipeline.py"),
+            "--lattice-4x-index",
+            "0",
+            "--timestamp",
+            TIMESTAMP,
+            "--json",
+            "--ai-log",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert pipeline_run.returncode == 0, pipeline_run.stderr
+    payload = json.loads(pipeline_run.stdout)
+    assert payload["kind"] == "lattice_4x_hypothesis"
+    assert payload["epistemic_classification"] == "仮説"
+    detector_run = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tetsushi_conjecture_detector.py"),
+            "--lattice-mode",
+            "0",
+            "--base-class",
+            "0",
+            "--json",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert detector_run.returncode == 0, detector_run.stderr
+    cli_entry = json.loads(detector_run.stdout)
+    assert cli_entry["epistemic_label"] == "仮説"
+    bad = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tetsushi_conjecture_detector.py"),
+            "--lattice-4x-index",
+            str(LATTICE_4X_CARDINALITY),
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert bad.returncode == 1
+    assert "ERROR" in bad.stderr
+
+
+def test_lattice_4x_cross_seed_determinism():
+    script = (
+        "from tetsushi_conjecture_detector import ("
+        "LATTICE_4X_CARDINALITY, assign_lattice_4x_by_global_index, "
+        "assign_lattice_4x_conjecture, ValcuriaLattice4xNamingRegistry);"
+        "r = ValcuriaLattice4xNamingRegistry();"
+        "print(r.structural_digest_sha256());"
+        "print(assign_lattice_4x_conjecture(11**111 - 1, 3)['canonical_sha256']);"
+        "print(assign_lattice_4x_by_global_index(LATTICE_4X_CARDINALITY - 1)['assigned_house_class']);"
+        "print(assign_lattice_4x_by_global_index(0)['base11_id'])"
+    )
+    outputs = []
+    for seed in ("1", "2"):
+        env = os.environ.copy()
+        env["PYTHONHASHSEED"] = seed
+        run = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        assert run.returncode == 0, run.stderr
+        outputs.append(run.stdout.strip().splitlines())
+    assert outputs[0] == outputs[1]
+    assert len(outputs[0][0]) == 64
+    names = [path.name for path in ROOT.iterdir()]
+    assert not any("lattice_4x" in name and name.endswith(".json") for name in names)
+    docs = (ROOT / "docs" / "tetsushi_conjecture.md").read_text(encoding="utf-8")
+    assert "4 * (11 ** 111)" in docs or "4 * 11**111" in docs
+    assert LATTICE_4X_CARDINALITY_STR in docs
+    assert "SYMBOLIC_LATTICE_HYPOTHESIS_NAMING" in docs
+    assert "仮説" in docs
