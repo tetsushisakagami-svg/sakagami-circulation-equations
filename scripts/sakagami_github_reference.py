@@ -122,13 +122,13 @@ class RepositoryVerification:
             
             author="Tetsushi Sakagami",
             status="Verification in Progress",
-            version="v2.400 (selected numerical checks; physical validity unverified)",
+            version="v2.500 (selected numerical checks; physical validity unverified)",
             
             description="Public research project for the Sakagami Circulation Equations",
             primary_purpose=(
                 "Implement, check, and document a system of 8 core equations "
-                "plus 111-equation and 11111-equation catalogs whose eq9-eq11111 "
-                "entries are hypotheses, with recorded limits"
+                "plus 111-equation and 11111-equation catalogs and a lazy 11^111 "
+                "correction lattice whose eq9+ entries are hypotheses, with recorded limits"
             ),
             current_verification=(
                 "Selected numerical checks against analytic values and known identities. "

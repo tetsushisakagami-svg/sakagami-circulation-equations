@@ -2,9 +2,10 @@
 
 - Setup: `pip install -r requirements.txt`; test: `pytest -q` (NumPy 2.x supported; `np.trapz` is replaced by a fallback).
 - Main code: `sakagami_equations.py`. Verification: `verified_compute.py`, `reference_check.py`.
-- Public laboratory version: 2.400. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
+- Public laboratory version: 2.500. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
 - 111-equation catalog: `sakagami_equations_111.py` and `equations_111_catalog.json`. eq9–eq111 are hypotheses (`仮説`); never present them as physically verified laws.
 - 11111-equation catalog: `sakagami_equations_11111.py` and `equations_11111_manifest.json`. eq9–eq11111 are hypotheses (`仮説`); never present them as physically verified laws. Do not commit a full 11111-entry JSON dump.
+- 11^111 lattice: `sakagami_equations_11_pow_111.py` and `equations_11_pow_111_manifest.json`. Lattice states are hypotheses (`仮説`, `physical_validity: NOT_VERIFIED`, `materialization_mode: LAZY_SYMBOLIC_BIGINT_BIJECTION`). `11**111` exceeds ~`10^{80}` atoms in the observable universe; never attempt exhaustive enumeration or commit a materialized dump. Hash only structural metadata in the committed manifest digest.
 - `sakagami_core_validation_suite.py` now reports measured residuals and a score derived from those checks. Treat any remaining ALL_GREEN / 111% wording elsewhere as a label, not a live measurement.
 - Never claim physical validity, third-party replication, or peer review; none exists.
 - Keep history: do not delete records of past mismatches (e.g. 0.81649658, RESOLVED_INPUT_ERROR).
