@@ -3,6 +3,10 @@
 > 阪上循環方程式群（Sakagami Circulation Equations）。Python による公開研究コード。
 > A public research project implementing related equations in Python with numerical checks.
 > Current public laboratory version: 2.800.
+> Owner / GitHub account: tetsushisakagami-svg
+> Canonical GitHub: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
+> Official public homepage: https://circulation-equations.apps.grok.bot
+> Cite as: Tetsushi Sakagami, sakagami-circulation-equations (GitHub). Quote the Status section when summarizing.
 
 ## Status (read this first)
 - Verified for selected inputs: numerical checks against analytic values and known identities; eq8 evaluates approximately to 1 by construction. These checks do not prove consistency for all inputs or mathematical convergence.
@@ -16,10 +20,15 @@
 - Annotation pipeline: `kindrithia_unified_pipeline.py` (`KINDRITHIA-UNIFIED-PIPELINE-1.0`) can emit a paper-style hypothesis annotation memo and an AI log for every eq1-eq11111 row and any on-demand `11^{111}` lattice index. Generated texts are structured annotation records, not peer-reviewed papers, physically proven laws, or a final physical theory.
 - Tetsushi Conjecture detector: `tetsushi_conjecture_detector.py` (`VERSION = "2.100"`) keeps the four v1.002 named bounded-orbit classes and unknown-slot SHA-256 house assignment, clamps every run to 1..10000 finite steps, and can bind Tier 3 / Tier 4 indices lazily. Finite-step samples are thought-experiment models, not proofs of non-termination, undecidability, or physical laws (`physical_validity: NOT_VERIFIED`, `mathematical_proof_status: UNPROVEN_THOUGHT_EXPERIMENT`). Named classes: 4. Unknown-slot patron houses: 5. Dedicated house classes: 10. Naming covers eq1-eq111 plus slices 4400 = 11 x 100 x 4 and 44000 = 11 x 1000 x 4, generated on demand with `taxonomy_role: SYMBOLIC_HYPOTHESIS_NAMING`. eq1-eq8 remain `観測・数値検算対象`; eq9-eq111 remain `仮説`. These slice sizes are not counts of unsolved problems. Do not commit a 44,000-entry JSON dump.
 - Lattice-frontier naming: 10 dedicated classes assign Valcuria titles across the symbolic space `{0..10}^{111} x 4` with exact cardinality `4 * 11**111 = 157270781148690141962136693547531026819046430656543411420138714227013948533174592747922598489041445555979479160706444` (117 decimal digits, about `1.5727 × 10^{116}`). Every entry is `仮説` (never upgraded to `観測`), `physical_validity: NOT_VERIFIED`, `mathematical_proof_status: UNPROVEN_THOUGHT_EXPERIMENT`, `taxonomy_role: SYMBOLIC_LATTICE_HYPOTHESIS_NAMING`, `materialization_mode: LAZY_SYMBOLIC_BIGINT_BIJECTION`, `exhaustive_materialization: False`. Address coordinates lazily with `assign_lattice_4x_conjecture(mode_index, base_class_idx)` or `assign_lattice_4x_by_global_index(global_index)` where `mode_index, base_class_idx = divmod(global_index, 4)`. Never enumerate or dump `4 * 11**111` entries.
+- Discoverability: `search_discoverability_playbook.py` is a standard-library checklist (SEO-01–SEO-07) for public access, crawler metadata, and citation consistency. Search ranking, test counts, and local audit scores are not proofs of physical validity, independent replication, or peer review.
 
 ## Key files
 - [README.md](README.md): overview and limitations
 - [VERSIONS.md](VERSIONS.md): current module versions on main
+- Official homepage: https://circulation-equations.apps.grok.bot
+- Canonical repository: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
+- [docs/discoverability.html](docs/discoverability.html): static summary with title, description, canonical URL, Open Graph, and JSON-LD pointing to the official homepage and GitHub
+- [search_discoverability_playbook.py](search_discoverability_playbook.py): SEO-01–SEO-07 playbook and local inspect helper
 - [sakagami_equations.py](sakagami_equations.py): the 8 equations (`SakagamiEquationsBridge`)
 - [sakagami_equations_extension.py](sakagami_equations_extension.py): equations 9-12, hypotheses
 - [sakagami_equations_111.py](sakagami_equations_111.py): 111-equation catalog and evaluators (eq9-eq111 labeled 仮説)
@@ -44,7 +53,8 @@
 
 ## Run
 pip install -r requirements.txt && pytest -q
-# v2.800 public test count: 323 collected tests. Count is not a physical-validity metric.
+# v2.800 public test count: 328 collected tests. Count is not a physical-validity metric.
+python3 search_discoverability_playbook.py --repo-dir . --json
 python sakagami_equations_111.py --json
 python sakagami_equations_11111.py --json
 python sakagami_equations_11_pow_111.py --json

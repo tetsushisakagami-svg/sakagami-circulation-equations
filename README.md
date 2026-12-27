@@ -1,9 +1,13 @@
 # 阪上循環方程式群 (Sakagami Circulation Equations)
 
+**阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
+
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
 **ステータス**: Verification Laboratory v2.800 — 数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
-**言語**: Python 3.10+
+**言語**: Python 3.10+  
+**公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
+**公開リポジトリ**: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
 
 ---
 
@@ -313,9 +317,10 @@ pip install -r requirements.txt
 python sakagami_equations.py
 python verified_compute.py
 pytest -q
+python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v2.800 時点の公開テストは `pytest -q` で 323 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v2.800 時点の公開テストは `pytest -q` で 328 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
@@ -355,6 +360,33 @@ Verification Laboratory v2.800 時点の公開テストは `pytest -q` で 323 �
 - **何が起きているか**: ファイルの改ざんを検出
 - **確認方法**: チェックサムを計算して比較
 - **限界**: 信頼できる別経路のハッシュとの比較が必要。署名や本人確認ではない
+
+---
+
+## 🔎 検索・引用のための一次情報
+
+人間の読者と検索・要約系ツールが同じ一次情報を辿れるように、次を揃えています。
+
+- 公式公開ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
+- 公開 GitHub: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
+- 機械可読要約: [llms.txt](llms.txt)、[machine_readable.json](machine_readable.json)、[VERSIONS.md](VERSIONS.md)
+- 静的案内ページ: [docs/discoverability.html](docs/discoverability.html)（正規 URL は公式ホームページ）
+- 点検スクリプト: `search_discoverability_playbook.py`（標準ライブラリのみ。SEO-01〜SEO-07 の手引きとローカル点検）
+
+```bash
+python3 search_discoverability_playbook.py
+python3 search_discoverability_playbook.py --repo-dir .
+python3 search_discoverability_playbook.py --repo-dir . --json
+```
+
+このリポジトリで確認できることは、選択した入力に対する数値検算と、公開コードの再現手順です。前提と未検証の境界は次のとおりです。
+
+- **観測**: 選択した入力について、解析値や既知の恒等式と数値照合できる
+- **推論**: 第8式がおよそ 1 になるのは `c_bias` 正規化による構成上の結果
+- **仮説**: 第9式以降、11^111 格子状態、4 × 11^111 格子フロンティア命名、および物理的解釈
+- **比喩**: 「循環」「共鳴」などの名称は実装上の呼び名であり、物理法則の主張ではない
+
+検索ヒットやテスト件数は、数学的証明・物理的妥当性・独立再現・査読の指標ではありません。過去の値 `0.81649658` は `RESOLVED_INPUT_ERROR` として残します。
 
 ---
 
@@ -421,6 +453,9 @@ Verification Laboratory v2.800 時点の公開テストは `pytest -q` で 323 �
 - **目的**: オープンサイエンス・透明性確保
 - **内容**: メインの実装・テスト・ドキュメント
 - **対象**: 誰でも自由にアクセス可能
+- **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
+- **GitHub**: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
+- SNS や解説記事から共有するときは、上記の公式ホームページまたは GitHub の一次ソースへリンクを集約してください。
 
 ### 非公開版
 - **目的**: 追加の管理・セキュリティシステム
@@ -434,6 +469,7 @@ Verification Laboratory v2.800 時点の公開テストは `pytest -q` で 323 �
 - **著者**: 阪上哲史（Tetsushi Sakagami）
 - **Email**: tetsushisakagami@icloud.com
 - **GitHub**: [@tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
+- **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
 
 ---
 
