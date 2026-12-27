@@ -64,6 +64,9 @@ CORRECTION_START = 112
 FAMILY_COUNT = 11
 MODES_PER_FAMILY = 1000
 MANIFEST_PATH = Path(__file__).resolve().parent / "equations_11111_manifest.json"
+DIGEST_FORMAT = "portable-v1-structural-plus-10sig"
+DIGEST_SIGNIFICANT_DIGITS = 10
+DIGEST_ZERO_EPS = 1e-12
 
 PHI = (1.0 + math.sqrt(5.0)) / 2.0
 C_BIAS = 1.0 / (6.0 * math.sqrt(3.0))
@@ -494,14 +497,45 @@ def evaluate_all(num_points: int = DEFAULT_NUM_POINTS) -> dict[str, Any]:
     }
 
 
+def canonical_digest_float(value: Any) -> str:
+    """Format a finite float with 10 significant figures for portable hashing.
+
+    Fixed decimal formats such as ``.10f`` are not portable here: some catalog
+    values are O(1e7), where one IEEE-754 ULP is already larger than 1e-10.
+    Ten significant figures in scientific notation stayed stable under ±64 ULP
+    perturbations of every default evaluation. Values smaller than 1e-12 are
+    canonicalized to zero so an exact residual and a 1e-16 platform remainder
+    hash identically.
+    """
+    number = _finite_result(value)
+    if abs(number) < DIGEST_ZERO_EPS:
+        return "0.000000000e+00"
+    return format(number, f".{DIGEST_SIGNIFICANT_DIGITS - 1}e")
+
+
 def catalog_digest(num_points: int = DEFAULT_NUM_POINTS) -> str:
-    """SHA-256 of the canonical finite evaluations of eq1..eq11111."""
+    """SHA-256 of structural metadata plus portable 10-significant-figure values."""
     ctx = _EvalContext(num_points=num_points)
     hasher = hashlib.sha256()
-    hasher.update(f"sakagami-11111-v{CATALOG_VERSION}-points{ctx.num_points}\n".encode("utf-8"))
+    header = (
+        f"sakagami-11111-digest-{DIGEST_FORMAT}\n"
+        f"catalog_version={CATALOG_VERSION}\n"
+        f"equation_count={EQUATION_COUNT}\n"
+        f"num_points={ctx.num_points}\n"
+        f"significant_digits={DIGEST_SIGNIFICANT_DIGITS}\n"
+        f"zero_eps={DIGEST_ZERO_EPS:.0e}\n"
+        f"lattice={lattice_spec()['bijection']}\n"
+    )
+    hasher.update(header.encode("utf-8"))
     for number in range(1, EQUATION_COUNT + 1):
+        record = get_equation(number)
         value = evaluate_equation(number, context=ctx)
-        hasher.update(f"eq{number}:{float(value).hex()}\n".encode("utf-8"))
+        line = (
+            f"{record['id']}|{record['family']}|{record['base_equation']}|"
+            f"{record['epistemic_label']}|{record['formula']}|"
+            f"{canonical_digest_float(value)}\n"
+        )
+        hasher.update(line.encode("utf-8"))
     return hasher.hexdigest()
 
 
@@ -544,6 +578,9 @@ def summarize_catalog(num_points: int = DEFAULT_NUM_POINTS, *, include_digest: b
         "history": [dict(HISTORY_RECORD)],
         "c_bias": "1/(6*sqrt(3))",
         "c_bias_origin": "normalization so that eq8 = 1; geometric origin unconfirmed",
+        "digest_format": DIGEST_FORMAT,
+        "digest_significant_digits": DIGEST_SIGNIFICANT_DIGITS,
+        "digest_zero_eps": DIGEST_ZERO_EPS,
         "note": (
             "Distinguish 観測・推論・仮説・比喩. "
             "Hardcoded pass labels and percentage claims are not live measurements."
@@ -620,6 +657,9 @@ def export_manifest(num_points: int = DEFAULT_NUM_POINTS) -> dict[str, Any]:
         "lattice": lattice_spec(),
         "families": _family_manifest_rows(),
         "catalog_digest_sha256": summary["catalog_digest_sha256"],
+        "digest_format": DIGEST_FORMAT,
+        "digest_significant_digits": DIGEST_SIGNIFICANT_DIGITS,
+        "digest_zero_eps": DIGEST_ZERO_EPS,
         "digest_num_points": num_points,
         "samples": representative_samples(num_points=num_points),
         "history": [dict(HISTORY_RECORD)],

@@ -284,7 +284,10 @@
       "family_index": 10
     }
   ],
-  "catalog_digest_sha256": "be99f25d9ff0bbd832a812eb27357742102492de248709cd7e019067fa1551d8",
+  "catalog_digest_sha256": "fb5271742b346dd032fc6e63f141272e72cd4dcbf168d82e7ec96f1290e32e07",
+  "digest_format": "portable-v1-structural-plus-10sig",
+  "digest_significant_digits": 10,
+  "digest_zero_eps": 1e-12,
   "digest_num_points": 2000,
   "samples": [
     {

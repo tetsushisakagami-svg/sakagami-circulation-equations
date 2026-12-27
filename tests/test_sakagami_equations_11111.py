@@ -13,12 +13,16 @@ from sakagami_equations_11111 import (
     CATALOG_VERSION,
     CORE_EQUATION_COUNT,
     CORRECTION_EQUATION_COUNT,
+    DIGEST_FORMAT,
+    DIGEST_SIGNIFICANT_DIGITS,
+    DIGEST_ZERO_EPS,
     EQUATION_COUNT,
     HYPOTHESIS_EQUATION_COUNT,
     HYPOTHESIS_LABEL,
     LABORATORY_VERSION,
     MANIFEST_PATH,
     PHYSICAL_VALIDITY,
+    canonical_digest_float,
     catalog_digest,
     decode_lattice,
     evaluate_all,
@@ -146,6 +150,29 @@ def test_all_11111_equations_evaluate_to_finite_deterministic_values():
         assert left["finite"] is True
 
 
+def _shift_ulps(value: float, steps: int) -> float:
+    shifted = float(value)
+    direction = math.inf if steps > 0 else -math.inf
+    for _ in range(abs(steps)):
+        shifted = math.nextafter(shifted, direction)
+    return shifted
+
+
+def test_canonical_digest_float_is_stable_under_ulp_noise():
+    result = evaluate_all(num_points=500)
+    assert DIGEST_SIGNIFICANT_DIGITS == 10
+    assert DIGEST_ZERO_EPS == 1e-12
+    for row in result["results"]:
+        formatted = canonical_digest_float(row["value"])
+        assert "0x" not in formatted
+        if abs(row["value"]) < DIGEST_ZERO_EPS:
+            assert formatted == "0.000000000e+00"
+            continue
+        assert abs(row["value"]) >= DIGEST_ZERO_EPS * 1.0000001
+        assert formatted == canonical_digest_float(_shift_ulps(row["value"], 64))
+        assert formatted == canonical_digest_float(_shift_ulps(row["value"], -64))
+
+
 def test_digest_is_deterministic_and_range_helper_works():
     digest_a = catalog_digest(num_points=500)
     digest_b = catalog_digest(num_points=500)
@@ -197,6 +224,9 @@ def test_manifest_matches_live_module_metadata_and_digest():
     )
     assert on_disk["catalog_digest_sha256"] == live["catalog_digest_sha256"]
     assert on_disk["catalog_digest_sha256"] == catalog_digest()
+    assert on_disk["digest_format"] == live["digest_format"] == DIGEST_FORMAT
+    assert on_disk["digest_significant_digits"] == DIGEST_SIGNIFICANT_DIGITS
+    assert on_disk["digest_zero_eps"] == DIGEST_ZERO_EPS
     assert on_disk["lattice"] == live["lattice"]
     assert on_disk["families"] == live["families"]
     assert on_disk["history"][0]["value"] == 0.81649658
