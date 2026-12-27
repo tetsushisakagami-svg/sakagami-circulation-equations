@@ -47,6 +47,8 @@ jobs:
           python sakagami_equations_111.py --json
           python sakagami_equations_11111.py --json
           python sakagami_equations_11_pow_111.py --json
+          python kindrithia_unified_pipeline.py --eq 1 --timestamp 2026-12-27T00:00:00 --json
+          python kindrithia_unified_pipeline.py --lattice-index 0 --ai-log --timestamp 2026-12-27T00:00:00 --json
           python sakagami_equations_v3_01.py --json
           python valcuria_engine_v1_100.py --t-max 40 --n-points 100 --dps 20 --monte-carlo-runs 5 --output /tmp/ve.json
           python verified_compute.py

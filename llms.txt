@@ -2,7 +2,7 @@
 
 > 阪上循環方程式群（Sakagami Circulation Equations）。Python による公開研究コード。
 > A public research project implementing related equations in Python with numerical checks.
-> Current public laboratory version: 2.500.
+> Current public laboratory version: 2.600.
 
 ## Status (read this first)
 - Verified for selected inputs: numerical checks against analytic values and known identities; eq8 evaluates approximately to 1 by construction. These checks do not prove consistency for all inputs or mathematical convergence.
@@ -13,6 +13,7 @@
 - Catalog: eq1-eq8 are selected-input numerical checks (`観測・数値検算対象`). eq9-eq111 are supplementary hypotheses (`仮説`) derived from the core 8 equations; they are not physically verified laws.
 - Extended catalog: eq112-eq11111 are deterministic numerical correction hypotheses (`仮説` / `HYPOTHESIS`) over the 111-equation foundation. They are the materialized canonical subset of 11 families × 1000 modes. They are not established physical laws, proofs, independently replicated, or peer-reviewed (`physical_validity: NOT_VERIFIED`).
 - Parametric lattice: the `11^{111}` correction lattice (`{0..10}^{111}`) has exact cardinality `11**111 = 39317695287172535490534173386882756704761607664135852855034678556753487133293648186980649622260361388994869790176611` (116 decimal digits, about `3.93 × 10^{115}`). That exceeds the ~`10^{80}` atoms in the observable universe, so exhaustive enumeration is physically impossible. States are addressed by an exact O(111) on-demand BigInt bijection and a bounded closed-form evaluator (`仮説`, `physical_validity: NOT_VERIFIED`, `materialization_mode: LAZY_SYMBOLIC_BIGINT_BIJECTION`).
+- Annotation pipeline: `kindrithia_unified_pipeline.py` (`KINDRITHIA-UNIFIED-PIPELINE-1.0`) can emit a paper-style hypothesis annotation memo and an AI log for every eq1-eq11111 row and any on-demand `11^{111}` lattice index. Generated texts are structured annotation records, not peer-reviewed papers, physically proven laws, or a final physical theory.
 
 ## Key files
 - [README.md](README.md): overview and limitations
@@ -27,6 +28,8 @@
 - [sakagami_equations_11_pow_111.py](sakagami_equations_11_pow_111.py): lazy 11^111 BigInt correction lattice (states labeled 仮説)
 - [equations_11_pow_111_manifest.json](equations_11_pow_111_manifest.json): structural metadata and SHA-256 digest for the 11^111 lattice
 - [docs/equations_11_pow_111.md](docs/equations_11_pow_111.md): 11^111 lattice notes, embedding, and computability limits
+- [kindrithia_unified_pipeline.py](kindrithia_unified_pipeline.py): Kindrithia Unified Pipeline v1.0; per-equation annotation reports and AI logs
+- [docs/kindrithia_unified_pipeline.md](docs/kindrithia_unified_pipeline.md): annotation-report and AI-log usage for humans and external AI systems
 - [sakagami_equations_v3_01.py](sakagami_equations_v3_01.py): integrated runner, version 3.02-TetsushiWeb
 - [valcuria_engine_v1_100.py](valcuria_engine_v1_100.py): Valcuria Engine 1.110; filename kept for compatibility; not a proof of RH
 - [verified_compute.py](verified_compute.py): checks against analytic values and a finite eq8 grid-refinement comparison; no finer-grid check at MAX_POINTS
@@ -40,3 +43,5 @@ pip install -r requirements.txt && pytest -q
 python sakagami_equations_111.py --json
 python sakagami_equations_11111.py --json
 python sakagami_equations_11_pow_111.py --json
+python3 kindrithia_unified_pipeline.py --eq 1
+python3 kindrithia_unified_pipeline.py --lattice-index 0 --ai-log

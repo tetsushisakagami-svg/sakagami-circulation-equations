@@ -2,7 +2,7 @@
   "name": "sakagami-circulation-equations",
   "author": "Tetsushi Sakagami",
   "language": "Python 3.10+",
-  "laboratory_version": "2.500",
+  "laboratory_version": "2.600",
   "equations": 8,
   "extended_equations": 12,
   "catalog_equations": 111,
@@ -17,6 +17,7 @@
     "catalog_111": {"file": "sakagami_equations_111.py", "version": "2.300"},
     "catalog_11111": {"file": "sakagami_equations_11111.py", "version": "2.400"},
     "lattice_11_pow_111": {"file": "sakagami_equations_11_pow_111.py", "version": "2.500"},
+    "kindrithia_unified_pipeline": {"file": "kindrithia_unified_pipeline.py", "version": "1.0"},
     "integrated": {"file": "sakagami_equations_v3_01.py", "version": "3.02-TetsushiWeb"},
     "validation_suite": {"file": "sakagami_core_validation_suite.py", "version": "2.100"},
     "valcuria_engine": {"file": "valcuria_engine_v1_100.py", "version": "1.110"},
@@ -34,6 +35,7 @@
     "catalog_checks": "sakagami_equations_111.py",
     "catalog_11111_checks": "sakagami_equations_11111.py",
     "lattice_11_pow_111_checks": "sakagami_equations_11_pow_111.py",
+    "annotation_pipeline": "kindrithia_unified_pipeline.py",
     "physical_validity_established": false,
     "independent_replication": false,
     "peer_reviewed": false,
@@ -56,7 +58,9 @@
     "run": "python sakagami_equations.py",
     "catalog": "python sakagami_equations_111.py --json",
     "catalog_11111": "python sakagami_equations_11111.py --json",
-    "lattice_11_pow_111": "python sakagami_equations_11_pow_111.py --json"
+    "lattice_11_pow_111": "python sakagami_equations_11_pow_111.py --json",
+    "annotation_report": "python3 kindrithia_unified_pipeline.py --eq 1",
+    "annotation_lattice": "python3 kindrithia_unified_pipeline.py --lattice-index 0 --ai-log"
   },
   "license": "MIT"
 }
