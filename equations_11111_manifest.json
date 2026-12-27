@@ -284,11 +284,20 @@
       "family_index": 10
     }
   ],
-  "catalog_digest_sha256": "fb5271742b346dd032fc6e63f141272e72cd4dcbf168d82e7ec96f1290e32e07",
-  "digest_format": "portable-v1-structural-plus-10sig",
-  "digest_significant_digits": 10,
-  "digest_zero_eps": 1e-12,
-  "digest_num_points": 2000,
+  "catalog_digest_sha256": "3c1824a904eb0600050797139057d8a22bd2ba4ca33dabc4a39fda25a830c0bf",
+  "digest_format": "structural-v1-canonical-json",
+  "digest_fields": [
+    "id",
+    "number",
+    "name_ja",
+    "name_en",
+    "family",
+    "category",
+    "base_equation",
+    "formula",
+    "epistemic_label",
+    "physical_validity"
+  ],
   "samples": [
     {
       "id": "eq1",

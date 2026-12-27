@@ -64,9 +64,21 @@ CORRECTION_START = 112
 FAMILY_COUNT = 11
 MODES_PER_FAMILY = 1000
 MANIFEST_PATH = Path(__file__).resolve().parent / "equations_11111_manifest.json"
-DIGEST_FORMAT = "portable-v1-structural-plus-10sig"
+DIGEST_FORMAT = "structural-v1-canonical-json"
 DIGEST_SIGNIFICANT_DIGITS = 10
 DIGEST_ZERO_EPS = 1e-12
+STRUCTURAL_DIGEST_FIELDS = (
+    "id",
+    "number",
+    "name_ja",
+    "name_en",
+    "family",
+    "category",
+    "base_equation",
+    "formula",
+    "epistemic_label",
+    "physical_validity",
+)
 
 PHI = (1.0 + math.sqrt(5.0)) / 2.0
 C_BIAS = 1.0 / (6.0 * math.sqrt(3.0))
@@ -513,29 +525,32 @@ def canonical_digest_float(value: Any) -> str:
     return format(number, f".{DIGEST_SIGNIFICANT_DIGITS - 1}e")
 
 
-def catalog_digest(num_points: int = DEFAULT_NUM_POINTS) -> str:
-    """SHA-256 of structural metadata plus portable 10-significant-figure values."""
+def structural_catalog_records() -> list[dict[str, Any]]:
+    """Return the bit-stable structural fields for eq1..eq11111."""
+    records = []
+    for record in list_equations():
+        records.append({field: record[field] for field in STRUCTURAL_DIGEST_FIELDS})
+    return records
+
+
+def catalog_digest(num_points: int | None = None) -> str:
+    """SHA-256 of the canonical structural catalog. Independent of numeric evaluation."""
+    del num_points  # retained for call-site compatibility; structure does not use grids
+    payload = structural_catalog_records()
+    blob = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def runtime_evaluation_digest(num_points: int = DEFAULT_NUM_POINTS) -> str:
+    """Runtime-only SHA-256 of finite evaluations. Not pinned in the git manifest."""
     ctx = _EvalContext(num_points=num_points)
     hasher = hashlib.sha256()
-    header = (
-        f"sakagami-11111-digest-{DIGEST_FORMAT}\n"
-        f"catalog_version={CATALOG_VERSION}\n"
-        f"equation_count={EQUATION_COUNT}\n"
-        f"num_points={ctx.num_points}\n"
-        f"significant_digits={DIGEST_SIGNIFICANT_DIGITS}\n"
-        f"zero_eps={DIGEST_ZERO_EPS:.0e}\n"
-        f"lattice={lattice_spec()['bijection']}\n"
+    hasher.update(
+        f"sakagami-11111-runtime-v{CATALOG_VERSION}-points{ctx.num_points}\n".encode("utf-8")
     )
-    hasher.update(header.encode("utf-8"))
     for number in range(1, EQUATION_COUNT + 1):
-        record = get_equation(number)
         value = evaluate_equation(number, context=ctx)
-        line = (
-            f"{record['id']}|{record['family']}|{record['base_equation']}|"
-            f"{record['epistemic_label']}|{record['formula']}|"
-            f"{canonical_digest_float(value)}\n"
-        )
-        hasher.update(line.encode("utf-8"))
+        hasher.update(f"eq{number}:{canonical_digest_float(value)}\n".encode("utf-8"))
     return hasher.hexdigest()
 
 
@@ -579,15 +594,17 @@ def summarize_catalog(num_points: int = DEFAULT_NUM_POINTS, *, include_digest: b
         "c_bias": "1/(6*sqrt(3))",
         "c_bias_origin": "normalization so that eq8 = 1; geometric origin unconfirmed",
         "digest_format": DIGEST_FORMAT,
-        "digest_significant_digits": DIGEST_SIGNIFICANT_DIGITS,
-        "digest_zero_eps": DIGEST_ZERO_EPS,
+        "digest_fields": list(STRUCTURAL_DIGEST_FIELDS),
         "note": (
             "Distinguish 観測・推論・仮説・比喩. "
             "Hardcoded pass labels and percentage claims are not live measurements."
         ),
     }
     if include_digest:
-        payload["catalog_digest_sha256"] = catalog_digest(num_points=ctx.num_points)
+        payload["catalog_digest_sha256"] = catalog_digest()
+        payload["runtime_evaluation_digest_sha256"] = runtime_evaluation_digest(
+            num_points=ctx.num_points
+        )
     return payload
 
 
@@ -656,11 +673,9 @@ def export_manifest(num_points: int = DEFAULT_NUM_POINTS) -> dict[str, Any]:
         "epistemic_policy": summary["epistemic_policy"],
         "lattice": lattice_spec(),
         "families": _family_manifest_rows(),
-        "catalog_digest_sha256": summary["catalog_digest_sha256"],
+        "catalog_digest_sha256": catalog_digest(),
         "digest_format": DIGEST_FORMAT,
-        "digest_significant_digits": DIGEST_SIGNIFICANT_DIGITS,
-        "digest_zero_eps": DIGEST_ZERO_EPS,
-        "digest_num_points": num_points,
+        "digest_fields": list(STRUCTURAL_DIGEST_FIELDS),
         "samples": representative_samples(num_points=num_points),
         "history": [dict(HISTORY_RECORD)],
         "c_bias": "1/(6*sqrt(3))",
@@ -697,6 +712,7 @@ def export_full_catalog(num_points: int = DEFAULT_NUM_POINTS) -> dict[str, Any]:
             "lattice",
             "families",
             "catalog_digest_sha256",
+            "digest_format",
             "history",
         )},
         "equations": equations,
@@ -769,6 +785,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(f"physical_validity={summary['physical_validity']}")
             print(f"catalog_digest_sha256={summary['catalog_digest_sha256']}")
+            print(f"runtime_evaluation_digest_sha256={summary['runtime_evaluation_digest_sha256']}")
             for family, count in summary["family_breakdown"].items():
                 print(f"  {family}: {count}")
         return 0 if summary["finite_count"] == summary["equation_count"] else 1
