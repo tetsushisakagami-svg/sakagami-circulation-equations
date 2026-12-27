@@ -12,16 +12,17 @@
 
 ## 現在の公開版（main）
 
-**Verification Laboratory:** v2.200  
-**更新日:** 2026-12-26
+**Verification Laboratory:** v2.300  
+**更新日:** 2026-12-27
 
 | モジュール | ファイル | 版 | 役割 | 限界 |
 |---|---|---|---|---|
-| 主要8式 | `sakagami_equations.py` | 2.200 | 第1〜8式の数値実装 | 第8式の 1.0 は `c_bias` 正規化による |
-| 補講式 | `sakagami_equations_extension.py` | 1.01 | 第9〜12式 | 仮説・数値実験 |
+| 主要8式 | `sakagami_equations.py` | 2.300 | 第1〜8式の数値実装 | 第8式の 1.0 は `c_bias` 正規化による |
+| 補講式 | `sakagami_equations_extension.py` | 1.02 | 第9〜12式 | 仮説・数値実験 |
+| 111式カタログ | `sakagami_equations_111.py` | 2.300 | 第1〜111式のカタログと評価器 | 第9〜111式は仮説。物理的妥当性は未検証 |
 | 統合版 | `sakagami_equations_v3_01.py` | 3.02-TetsushiWeb | 第1〜12式 + ガバナンス入力 | 疲労等は入力値。人間の状態は検知しない |
-| 検証付き演算 | `verified_compute.py` | laboratory 2.200 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
-| 既知恒等式照合 | `reference_check.py` | laboratory 2.200 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
+| 検証付き演算 | `verified_compute.py` | laboratory 2.300 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
+| 既知恒等式照合 | `reference_check.py` | laboratory 2.300 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
 | 検証スイート | `sakagami_core_validation_suite.py` | 2.100 | モデル問題の残差実測 | ALL_GREEN 固定表示は廃止。C/OpenMP 未実装 |
 | Valcuria Engine | `valcuria_engine_v1_100.py` | 1.110 | Hardy Z(t) 探索・幾何 | リーマン予想の証明ではない。ファイル名は互換のため維持 |
 | Juno-Val Audit Core | `juno_val_audit_core_v1_200.c` | 1.200 | 文字列指標の監査 | GREEN は設定パターン未検出のみ |
@@ -45,7 +46,8 @@
 
 - `0.81649658 = sqrt(2/3)` は、√3 の検証に √2 を使った入力ミス。状態は `RESOLVED_INPUT_ERROR`。記録は保持する。
 - 2026-11-01: 入力ミスの経緯を README に記録。
-- 旧 README 表記 `Verification Laboratory v2.100` は本版で v2.200 に更新した。
+- 旧 README 表記 `Verification Laboratory v2.100` は v2.200 に更新した。
+- 2026-12-27: 公開研究室版を v2.300 とし、第9〜111式を仮説ラベル付きの111式カタログとして追加した。第1〜12式の既存数値結果は維持する。
 
 ---
 
@@ -79,5 +81,5 @@
 
 MIT License。本文は [LICENSE](LICENSE) を参照してください。
 
-**最終更新日:** 2026-12-26  
+**最終更新日:** 2026-12-27  
 **作者:** 阪上哲史 (Tetsushi Sakagami)

@@ -1,7 +1,7 @@
 # 阪上循環方程式群 (Sakagami Circulation Equations)
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v2.200 — 数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v2.300 — 数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+
 
@@ -88,6 +88,37 @@ PY
 | 第12式 | 統合収束演算 | 第8式から第9〜11式由来の微小補正（≦1e-9）を引く。1.0への収束は構成上の性質 |
 
 実行: `python sakagami_equations_extension.py`
+
+### 111式カタログ（第1〜111式）
+
+Verification Laboratory v2.300 では、主要8式と補講仮説を **111式カタログ** として整理しています。実装は `sakagami_equations_111.py`、機械可読メタデータは `equations_111_catalog.json` です。公開ホームページはこのカタログから第1〜111式を描画できます。
+
+- **第1〜8式**: 既存の `SakagamiEquationsBridge` を参照する数値検算対象（`観測・数値検算対象`）
+- **第9〜111式**: 主要8式とその構成要素から組み立てた補講仮説（`仮説` / `HYPOTHESIS`）
+- 物理的意味、独立再現、査読は未検証です。有限な数値が出ることは物理法則の証明ではありません。
+
+| 範囲 | 族 | 内容 |
+|:---|:---|:---|
+| 第1〜8式 | core | 主要8式。既存の数値結果を維持 |
+| 第9〜12式 | existing_supplement | 既存の補講仮説。後方互換を維持 |
+| 第13〜24式 | fibonacci_golden | フィボナッチ・カッシーニ・黄金比 |
+| 第25〜36式 | harmonic_trig | 調和・三角循環モード |
+| 第37〜48式 | matrix_spectral | 行列・行列式・スペクトル不変量 |
+| 第49〜60式 | bias_normalization | `c_bias = 1/(6√3)` 付近の正規化と感度 |
+| 第61〜72式 | damping_fatigue | 有界減衰・疲労モデル循環。疲労は入力値 |
+| 第73〜84式 | coupled_modes | 多モード結合項 |
+| 第85〜96式 | grid_refinement | 離散格子・細分化診断 |
+| 第97〜108式 | conservation_gap | 可逆性・保存ギャップ診断 |
+| 第109〜111式 | composite_hypothesis | 複合仮説診断 |
+
+```bash
+python sakagami_equations_111.py
+python sakagami_equations_111.py --json
+python - <<'PY'
+from sakagami_equations_111 import evaluate_equation, list_equations
+print(len(list_equations()), evaluate_equation("eq8"), evaluate_equation("eq111"))
+PY
+```
 
 ### 阪上循環方程式群 v3.02
 

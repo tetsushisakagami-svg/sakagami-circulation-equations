@@ -2,7 +2,7 @@
 
 > 阪上循環方程式群（Sakagami Circulation Equations）。Python による公開研究コード。
 > A public research project implementing related equations in Python with numerical checks.
-> Current public laboratory version: 2.200.
+> Current public laboratory version: 2.300.
 
 ## Status (read this first)
 - Verified for selected inputs: numerical checks against analytic values and known identities; eq8 evaluates approximately to 1 by construction. These checks do not prove consistency for all inputs or mathematical convergence.
@@ -10,12 +10,15 @@
 - Constant `c_bias = 1/(6*sqrt(3))` is a normalization chosen so that eq8 = 1; its geometric origin is unconfirmed.
 - Past record 0.81649658 = sqrt(2/3) was an input error (sqrt3 checked as sqrt2); kept as history, status RESOLVED_INPUT_ERROR.
 - Distinguish 観測・推論・仮説・比喩. Hardcoded ALL_GREEN / 111% claims are not live measurements.
+- Catalog: eq1-eq8 are selected-input numerical checks (`観測・数値検算対象`). eq9-eq111 are supplementary hypotheses (`仮説`) derived from the core 8 equations; they are not physically verified laws.
 
 ## Key files
 - [README.md](README.md): overview and limitations
 - [VERSIONS.md](VERSIONS.md): current module versions on main
 - [sakagami_equations.py](sakagami_equations.py): the 8 equations (`SakagamiEquationsBridge`)
 - [sakagami_equations_extension.py](sakagami_equations_extension.py): equations 9-12, hypotheses
+- [sakagami_equations_111.py](sakagami_equations_111.py): 111-equation catalog and evaluators (eq9-eq111 labeled 仮説)
+- [equations_111_catalog.json](equations_111_catalog.json): machine-readable metadata for eq1-eq111
 - [sakagami_equations_v3_01.py](sakagami_equations_v3_01.py): integrated runner, version 3.02-TetsushiWeb
 - [valcuria_engine_v1_100.py](valcuria_engine_v1_100.py): Valcuria Engine 1.110; filename kept for compatibility; not a proof of RH
 - [verified_compute.py](verified_compute.py): checks against analytic values and a finite eq8 grid-refinement comparison; no finer-grid check at MAX_POINTS
@@ -26,3 +29,4 @@
 
 ## Run
 pip install -r requirements.txt && pytest -q
+python sakagami_equations_111.py --json
