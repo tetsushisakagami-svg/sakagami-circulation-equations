@@ -1,0 +1,483 @@
+{
+  "name": "sakagami-circulation-equations-11111",
+  "laboratory_version": "2.400",
+  "catalog_version": "2.400",
+  "equation_count": 11111,
+  "counts": {
+    "core": 8,
+    "base_hypotheses": 103,
+    "correction_hypotheses": 11000,
+    "hypotheses": 11103,
+    "total": 11111,
+    "identity": "11111 = 8 core + 103 base hypotheses + 11000 correction hypotheses"
+  },
+  "physical_validity": "NOT_VERIFIED",
+  "physical_validity_established": false,
+  "independent_replication": false,
+  "peer_reviewed": false,
+  "epistemic_policy": {
+    "eq1_eq8": "観測・数値検算対象",
+    "eq9_eq11111": "仮説",
+    "note": "eq9-eq11111 are exploratory numerical correction hypotheses. They are not established physical laws, proofs, independently replicated results, or peer-reviewed findings."
+  },
+  "lattice": {
+    "bijection": "For N in 112..11111: offset=N-112, family_index=offset//1000, mode=offset%1000, base_number=1+(mode%111)",
+    "family_count": 11,
+    "modes_per_family": 1000,
+    "correction_start": 112,
+    "correction_end": 11111,
+    "correction_count": 11000,
+    "base_cycle": 111
+  },
+  "families": [
+    {
+      "id": "core",
+      "name_ja": "主要8式",
+      "name_en": "Core 8 equations",
+      "range": [
+        1,
+        8
+      ],
+      "count": 8,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "existing_supplement",
+      "name_ja": "既存補講式（第9〜12式）",
+      "name_en": "Existing supplementary hypotheses (eq9-eq12)",
+      "range": [
+        9,
+        12
+      ],
+      "count": 4,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "fibonacci_golden",
+      "name_ja": "フィボナッチ・カッシーニ・黄金比",
+      "name_en": "Fibonacci, Cassini, and golden-ratio identities",
+      "range": [
+        13,
+        24
+      ],
+      "count": 12,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "harmonic_trig",
+      "name_ja": "調和・三角循環モード",
+      "name_en": "Harmonic and trigonometric circulation modes",
+      "range": [
+        25,
+        36
+      ],
+      "count": 12,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "matrix_spectral",
+      "name_ja": "行列・行列式・スペクトル不変量",
+      "name_en": "Matrix, determinant, and spectral invariants",
+      "range": [
+        37,
+        48
+      ],
+      "count": 12,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "bias_normalization",
+      "name_ja": "c_bias 正規化と感度",
+      "name_en": "Normalization and c_bias sensitivity",
+      "range": [
+        49,
+        60
+      ],
+      "count": 12,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "damping_fatigue",
+      "name_ja": "有界減衰・疲労モデル循環",
+      "name_en": "Bounded damping and fatigue-aware circulation",
+      "range": [
+        61,
+        72
+      ],
+      "count": 12,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "coupled_modes",
+      "name_ja": "多モード結合項",
+      "name_en": "Coupled multi-mode interaction terms",
+      "range": [
+        73,
+        84
+      ],
+      "count": 12,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "grid_refinement",
+      "name_ja": "離散格子・細分化診断",
+      "name_en": "Discrete-time and grid-refinement diagnostics",
+      "range": [
+        85,
+        96
+      ],
+      "count": 12,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "conservation_gap",
+      "name_ja": "可逆性・保存ギャップ診断",
+      "name_en": "Reversible and conservation-gap diagnostics",
+      "range": [
+        97,
+        108
+      ],
+      "count": 12,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "composite_hypothesis",
+      "name_ja": "複合仮説診断",
+      "name_en": "Composite hypothesis diagnostics",
+      "range": [
+        109,
+        111
+      ],
+      "count": 3,
+      "layer": "base_catalog"
+    },
+    {
+      "id": "additive_mode",
+      "name_ja": "加算モード補正",
+      "name_en": "Additive mode correction",
+      "range": [
+        112,
+        1111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 0
+    },
+    {
+      "id": "multiplicative_damped",
+      "name_ja": "乗法減衰補正",
+      "name_en": "Multiplicative damped correction",
+      "range": [
+        1112,
+        2111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 1
+    },
+    {
+      "id": "golden_blend",
+      "name_ja": "黄金比ブレンド補正",
+      "name_en": "Golden-ratio blend correction",
+      "range": [
+        2112,
+        3111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 2
+    },
+    {
+      "id": "bias_sensitivity",
+      "name_ja": "c_bias 感度補正",
+      "name_en": "c_bias sensitivity correction",
+      "range": [
+        3112,
+        4111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 3
+    },
+    {
+      "id": "harmonic_mode",
+      "name_ja": "調和モード補正",
+      "name_en": "Harmonic mode correction",
+      "range": [
+        4112,
+        5111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 4
+    },
+    {
+      "id": "eq8_residual",
+      "name_ja": "第8式残差補正",
+      "name_en": "Equation-8 residual correction",
+      "range": [
+        5112,
+        6111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 5
+    },
+    {
+      "id": "phase_rotation",
+      "name_ja": "位相回転補正",
+      "name_en": "Phase-rotation correction",
+      "range": [
+        6112,
+        7111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 6
+    },
+    {
+      "id": "fibonacci_scale",
+      "name_ja": "フィボナッチ尺度補正",
+      "name_en": "Fibonacci-scale correction",
+      "range": [
+        7112,
+        8111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 7
+    },
+    {
+      "id": "core_mix",
+      "name_ja": "主要8式混合補正",
+      "name_en": "Major-8 mixture correction",
+      "range": [
+        8112,
+        9111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 8
+    },
+    {
+      "id": "grid_decay",
+      "name_ja": "格子減衰補正",
+      "name_en": "Grid-decay correction",
+      "range": [
+        9112,
+        10111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 9
+    },
+    {
+      "id": "composite_clip",
+      "name_ja": "複合クリップ補正",
+      "name_en": "Composite clipped correction",
+      "range": [
+        10112,
+        11111
+      ],
+      "count": 1000,
+      "layer": "correction_hypothesis",
+      "family_index": 10
+    }
+  ],
+  "catalog_digest_sha256": "be99f25d9ff0bbd832a812eb27357742102492de248709cd7e019067fa1551d8",
+  "digest_num_points": 2000,
+  "samples": [
+    {
+      "id": "eq1",
+      "number": 1,
+      "name_ja": "偏差0量子整合式",
+      "name_en": "Quantum zero-deviation alignment",
+      "family": "core",
+      "family_ja": "主要8式",
+      "family_en": "Core 8 equations",
+      "category": "core",
+      "base_equation": "eq1",
+      "formula": "\\mathrm{eq}_1=\\max(\\min_\\theta|\\sin\\theta|,\\,\\varepsilon_{\\mathrm{floor}})",
+      "epistemic_label": "観測・数値検算対象",
+      "epistemic_label_en": "SELECTED_INPUT_NUMERICAL_CHECK",
+      "physical_validity": "NOT_VERIFIED",
+      "parameters": [],
+      "source": "sakagami_equations.py",
+      "layer": "core",
+      "value": 1e-09
+    },
+    {
+      "id": "eq8",
+      "number": 8,
+      "name_ja": "全環循環統括式",
+      "name_en": "Holonomic recirculation integral",
+      "family": "core",
+      "family_ja": "主要8式",
+      "family_en": "Core 8 equations",
+      "category": "core",
+      "base_equation": "eq8",
+      "formula": "\\mathrm{eq}_8=\\frac{1}{2\\pi}\\left|\\int_0^{2\\pi}\\Bigl(\\sum_{k=1}^{6}E_k(\\theta)\\Bigr)\\|T_7(\\theta)\\|\\,d\\theta\\right|",
+      "epistemic_label": "観測・数値検算対象",
+      "epistemic_label_en": "SELECTED_INPUT_NUMERICAL_CHECK",
+      "physical_validity": "NOT_VERIFIED",
+      "parameters": [],
+      "source": "sakagami_equations.py",
+      "layer": "core",
+      "value": 1.0
+    },
+    {
+      "id": "eq9",
+      "number": 9,
+      "name_ja": "阪上–Dirac情報結合式",
+      "name_en": "Sakagami-Dirac information coupling",
+      "family": "existing_supplement",
+      "family_ja": "既存補講式（第9〜12式）",
+      "family_en": "Existing supplementary hypotheses (eq9-eq12)",
+      "category": "existing_supplement",
+      "base_equation": "eq9",
+      "formula": "\\mathrm{eq}_9=\\|M(h)\\|\\,\\log(\\|M(h)\\|+1)",
+      "epistemic_label": "仮説",
+      "epistemic_label_en": "HYPOTHESIS",
+      "physical_validity": "NOT_VERIFIED",
+      "parameters": [
+        "input_text"
+      ],
+      "source": "sakagami_equations_extension.py",
+      "layer": "base_hypothesis",
+      "value": 0.20889525031542
+    },
+    {
+      "id": "eq12",
+      "number": 12,
+      "name_ja": "統合収束演算",
+      "name_en": "Integrated convergence operator",
+      "family": "existing_supplement",
+      "family_ja": "既存補講式（第9〜12式）",
+      "family_en": "Existing supplementary hypotheses (eq9-eq12)",
+      "category": "existing_supplement",
+      "base_equation": "eq12",
+      "formula": "\\mathrm{eq}_{12}=\\mathrm{eq}_8-\\delta_{9..11},\\quad |\\delta|\\le\\varepsilon_{\\mathrm{floor}}",
+      "epistemic_label": "仮説",
+      "epistemic_label_en": "HYPOTHESIS",
+      "physical_validity": "NOT_VERIFIED",
+      "parameters": [],
+      "source": "sakagami_equations_extension.py",
+      "layer": "base_hypothesis",
+      "value": 0.9999999999766942
+    },
+    {
+      "id": "eq111",
+      "number": 111,
+      "name_ja": "複合仮説循環指標",
+      "name_en": "Composite hypothesis circulation index",
+      "family": "composite_hypothesis",
+      "family_ja": "複合仮説診断",
+      "family_en": "Composite hypothesis diagnostics",
+      "category": "composite_hypothesis",
+      "base_equation": "eq111",
+      "formula": "\\mathrm{eq}_8-\\min(r_{109}+g_{110},\\varepsilon_{\\mathrm{floor}})",
+      "epistemic_label": "仮説",
+      "epistemic_label_en": "HYPOTHESIS",
+      "physical_validity": "NOT_VERIFIED",
+      "parameters": [],
+      "source": "sakagami_equations_111.py",
+      "layer": "base_hypothesis",
+      "value": 0.9999999999766941
+    },
+    {
+      "id": "eq112",
+      "number": 112,
+      "name_ja": "加算モード補正 モード0（基底 eq1）",
+      "name_en": "Additive mode correction mode 0 of eq1",
+      "family": "additive_mode",
+      "family_ja": "加算モード補正",
+      "family_en": "Additive mode correction",
+      "category": "correction_hypothesis",
+      "base_equation": "eq1",
+      "formula": "\\mathrm{eq}_{112}=b_{1}+\\alpha_{0,0}\\sin(\\theta_{0})\\,c_{\\mathrm{bias}}",
+      "epistemic_label": "仮説",
+      "epistemic_label_en": "HYPOTHESIS",
+      "physical_validity": "NOT_VERIFIED",
+      "parameters": [],
+      "source": "sakagami_equations_11111.py",
+      "layer": "correction_hypothesis",
+      "family_index": 0,
+      "mode": 0,
+      "value": 6.055958099787722e-07
+    },
+    {
+      "id": "eq1111",
+      "number": 1111,
+      "name_ja": "加算モード補正 モード999（基底 eq1）",
+      "name_en": "Additive mode correction mode 999 of eq1",
+      "family": "additive_mode",
+      "family_ja": "加算モード補正",
+      "family_en": "Additive mode correction",
+      "category": "correction_hypothesis",
+      "base_equation": "eq1",
+      "formula": "\\mathrm{eq}_{1111}=b_{1}+\\alpha_{0,999}\\sin(\\theta_{999})\\,c_{\\mathrm{bias}}",
+      "epistemic_label": "仮説",
+      "epistemic_label_en": "HYPOTHESIS",
+      "physical_validity": "NOT_VERIFIED",
+      "parameters": [],
+      "source": "sakagami_equations_11111.py",
+      "layer": "correction_hypothesis",
+      "family_index": 0,
+      "mode": 999,
+      "value": 9.999999999584088e-10
+    },
+    {
+      "id": "eq2111",
+      "number": 2111,
+      "name_ja": "乗法減衰補正 モード999（基底 eq1）",
+      "name_en": "Multiplicative damped correction mode 999 of eq1",
+      "family": "multiplicative_damped",
+      "family_ja": "乗法減衰補正",
+      "family_en": "Multiplicative damped correction",
+      "category": "correction_hypothesis",
+      "base_equation": "eq1",
+      "formula": "\\mathrm{eq}_{2111}=b_{1}\\bigl(1+\\alpha_{1,999}\\cos(\\theta_{999})\\bigr)",
+      "epistemic_label": "仮説",
+      "epistemic_label_en": "HYPOTHESIS",
+      "physical_validity": "NOT_VERIFIED",
+      "parameters": [],
+      "source": "sakagami_equations_11111.py",
+      "layer": "correction_hypothesis",
+      "family_index": 1,
+      "mode": 999,
+      "value": 1.001764705882353e-09
+    },
+    {
+      "id": "eq11111",
+      "number": 11111,
+      "name_ja": "複合クリップ補正 モード999（基底 eq1）",
+      "name_en": "Composite clipped correction mode 999 of eq1",
+      "family": "composite_clip",
+      "family_ja": "複合クリップ補正",
+      "family_en": "Composite clipped correction",
+      "category": "correction_hypothesis",
+      "base_equation": "eq1",
+      "formula": "\\mathrm{eq}_{11111}=b_{1}+\\alpha_{10,999}\\tanh(\\mathrm{eq}_{1}+\\mathrm{eq}_{7}/\\sqrt{3}-1+c_{\\mathrm{bias}}\\sin(\\theta_{999}))",
+      "epistemic_label": "仮説",
+      "epistemic_label_en": "HYPOTHESIS",
+      "physical_validity": "NOT_VERIFIED",
+      "parameters": [],
+      "source": "sakagami_equations_11111.py",
+      "layer": "correction_hypothesis",
+      "family_index": 10,
+      "mode": 999,
+      "value": 1.0017647059867742e-09
+    }
+  ],
+  "history": [
+    {
+      "value": 0.81649658,
+      "status": "RESOLVED_INPUT_ERROR",
+      "note": "sqrt3 was checked as sqrt2; record kept"
+    }
+  ],
+  "c_bias": "1/(6*sqrt(3))",
+  "c_bias_origin": "normalization so that eq8 = 1; geometric origin unconfirmed",
+  "full_catalog_export": "python sakagami_equations_11111.py --export-json /path/to/out.json",
+  "note": "This manifest is compact metadata. The full 11111-entry JSON is generated locally on request and is not stored in git. eq9-eq11111 remain hypotheses."
+}

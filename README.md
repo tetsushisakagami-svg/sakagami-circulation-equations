@@ -1,7 +1,7 @@
 # 阪上循環方程式群 (Sakagami Circulation Equations)
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v2.300 — 数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v2.400 — 数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+
 
@@ -119,6 +119,31 @@ from sakagami_equations_111 import evaluate_equation, list_equations
 print(len(list_equations()), evaluate_equation("eq8"), evaluate_equation("eq111"))
 PY
 ```
+
+### 11111式 仮説補正カタログ（第1〜11111式）
+
+Verification Laboratory v2.400 では、111式カタログを基盤に **11111式** へ拡張しています。実装は `sakagami_equations_11111.py`、機械可読メタデータはコンパクトな `equations_11111_manifest.json` です。完全な 11111 件 JSON はリポジトリに含めず、必要なときだけローカル生成します。
+
+- **第1〜8式**: 既存カタログを参照する数値検算対象（`観測・数値検算対象`）
+- **第9〜111式**: 既存111式カタログの補講仮説（`仮説` / `HYPOTHESIS`）
+- **第112〜11111式**: 11補正族 × 1000モードの決定論的な補正・拡張仮説（`仮説` / `HYPOTHESIS`）
+- 件数は `11111 = 8 + 103 + 11000` です。
+- 物理的意味、独立再現、査読は未検証です（`physical_validity: NOT_VERIFIED`）。有限な数値が出ることは物理法則の証明ではありません。
+- 観測・推論・仮説・比喩を区別します。
+
+```bash
+python sakagami_equations_11111.py
+python sakagami_equations_11111.py --json
+python sakagami_equations_11111.py --equation eq11111
+python sakagami_equations_11111.py --range 112 130
+python sakagami_equations_11111.py --export-json /tmp/equations_11111.json
+python - <<'PY'
+from sakagami_equations_11111 import evaluate_equation, list_equations
+print(len(list_equations()), evaluate_equation("eq8"), evaluate_equation("eq11111"))
+PY
+```
+
+詳細は [docs/equations_11111.md](docs/equations_11111.md) を参照してください。
 
 ### 阪上循環方程式群 v3.02
 
