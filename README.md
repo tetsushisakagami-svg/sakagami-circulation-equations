@@ -207,6 +207,7 @@ PY
 Verification Laboratory v2.700 では、旧 `てっちゃん予想` v1.002 を `tetsushi_conjecture_detector.py`（`VERSION = "2.000"`）へ更新しています。4つの名前付きクラス、未知予想の SHA-256 ハウス割当、常に `1..10000` にクランプする有限ステップガード、軌道診断、4層および `11**111` 格子への遅延結合、Kindrithia 注釈レポートを提供します。
 
 - 名前付きクラスは 4 つです。未知予想ハウスは 5 つです。
+- 専用ハウスクラスは 10 です。命名対象は第1〜111式の基盤カタログ、および 11×100×4 = **4,400** と 11×1000×4 = **44,000** のスライスです。これらは表示名の振付件数であり、未解決問題の個数ではありません。第1〜8式のカタログラベルは `観測・数値検算対象` のままです。44,000 件 JSON は git に置きません。
 - 有限ステップの軌道サンプルは思考実験モデルであり、非終端性・決定不能性・物理法則の証明ではありません。
 - `physical_validity: NOT_VERIFIED`、`mathematical_proof_status: UNPROVEN_THOUGHT_EXPERIMENT`。
 - `11**111` 格子は遅延 BigInt 全単射のまま扱い、全列挙しません。格子指数を予想族へ結ぶことは、未解決問題が `11**111` 個あることの主張ではありません。
@@ -216,6 +217,7 @@ Verification Laboratory v2.700 では、旧 `てっちゃん予想` v1.002 を `
 python3 tetsushi_conjecture_detector.py --steps 8 --json
 python3 tetsushi_conjecture_detector.py --unknown "未命名の折り返し予想"
 python3 tetsushi_conjecture_detector.py --lattice-index 0 --report
+python3 tetsushi_conjecture_detector.py --slice-summary
 python3 kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
 python - <<'PY'
 from tetsushi_conjecture_detector import bind_lattice_conjecture, run_detection
@@ -302,7 +304,7 @@ python verified_compute.py
 pytest -q
 ```
 
-Verification Laboratory v2.700 時点の公開テストは `pytest -q` で 285 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v2.700 時点の公開テストは `pytest -q` で 297 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 

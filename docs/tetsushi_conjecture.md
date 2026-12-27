@@ -78,6 +78,60 @@ Verification Laboratory v2.700 の有界軌道・有限ステップ検出器で�
 
 名前付きクラスは4つ、未知予想ハウスは5つです。未知スロットの個数は呼び出し側が渡したタイトル数で決まります。
 
+## 専用ハウスクラス登録簿と Valcuria 命名振付
+
+`ValcuriaConjectureNamingRegistry` は、111式基盤カタログと補正カタログ上の2つの命名スライスへ、決定論的な表示名を割り当てます。
+
+| 層 / スライス | 構成 | 件数 |
+|---|---|---|
+| 基盤カタログ | 第1〜111式 | **111** |
+| curated | 11 補正族 × 100 モード × 4 予想クラス | **4,400** |
+| materialized | 11 補正族 × 1,000 モード × 4 予想クラス | **44,000** |
+
+件数は命名スライスの大きさであり、未解決問題の個数ではありません。44,000 件の JSON は git に置きません。必要な座標だけ `assign_slice_conjecture(family_idx, mode_idx, base_class_idx)` でその場計算し、構造メタデータの正準 SHA-256 だけを要約します。
+
+新しく定義するハウスクラスは次のとおりです。
+
+| クラス | 担当 | 役割 | 認識論ラベル |
+|---|---|---|---|
+| `TetsushiSakagamiFrontierClass` | Tetsushi Sakagami | 突破・構造系 | `仮説` |
+| `ValcuriaSystemResonanceClass` | Valcuria System | 共鳴・監査統合系 | `仮説` |
+| `EirunessaCouncilClass` | Eirunessa | 評議会 | `仮説` |
+| `ValcuriaCouncilClass` | Valcuria Council | 評議会 | `仮説` |
+| `NumiCouncilClass` | Numi | 評議会 | `仮説` |
+| `CelestiaCouncilClass` | Celestia | 評議会 | `仮説` |
+| `LehneBoundaryClass` | Lehne | 境界・安定系 | `仮説` |
+| `MaliciaShadowWingClass` | Malicia | 影翼 | `比喩（詩型）` |
+| `NihiliaVoidWingClass` | Nihilia | 虚翼 | `比喩（詩型）` |
+| `UmbraMarginWingClass` | Umbra | 余白翼 | `比喩（詩型）` |
+
+各ハウスクラス自体は `仮説` または `比喩（詩型）` です。スライス命名エントリは次を必ず持ちます。
+
+- `physical_validity`: `NOT_VERIFIED`
+- `mathematical_proof_status`: `UNPROVEN_THOUGHT_EXPERIMENT`
+- `taxonomy_role`: `SYMBOLIC_HYPOTHESIS_NAMING`
+
+基盤カタログでは認識論の境界を変えません。
+
+- **第1〜8式**: カタログラベルは `観測・数値検算対象` のままです。ハウスクラス名は `taxonomy_role: SYMBOLIC_HYPOTHESIS_NAMING` の編集用タグとしてだけ付け、数値検算対象である地位は変えません。数値検算は数学的証明ではありません。
+- **第9〜111式**: `仮説`、`physical_validity: NOT_VERIFIED`、`mathematical_proof_status: UNPROVEN_THOUGHT_EXPERIMENT`。
+
+`assign_base_catalog_conjecture(eq_number)` は `1 <= eq_number <= 111` 以外を拒否します。名称は SHA-256 による表示用の振付です。自然界の法則の発見や数学的証明ではありません。
+
+```bash
+python3 tetsushi_conjecture_detector.py --slice-summary
+```
+
+```python
+from tetsushi_conjecture_detector import ValcuriaConjectureNamingRegistry
+
+registry = ValcuriaConjectureNamingRegistry()
+entry = registry.assign_slice_conjecture(0, 0, 0)
+base = registry.assign_base_catalog_conjecture(8)
+summary = registry.summary_4400_and_44000()
+print(entry["assigned_house_class"], base["catalog_epistemic_label"], summary["base_catalog_111"]["count"])
+```
+
 ## Kindrithia Unified Pipeline
 
 `kindrithia_unified_pipeline.build_conjecture_annotation_report(node)` は、各ノードについて論文調の注釈メモ、`UniverseState` AI ログ JSON、正準 SHA-256 を出します。`labelify` で認識論ラベルを付け、生成物は構造化注釈記録です。査読済み論文ではありません。
@@ -89,6 +143,7 @@ python3 tetsushi_conjecture_detector.py
 python3 tetsushi_conjecture_detector.py --steps 16 --json
 python3 tetsushi_conjecture_detector.py --unknown "未命名の二重位相差・静寂折り返し予想"
 python3 tetsushi_conjecture_detector.py --lattice-index 0 --report --timestamp 2026-12-27T00:00:00
+python3 tetsushi_conjecture_detector.py --slice-summary
 python3 kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
 ```
 

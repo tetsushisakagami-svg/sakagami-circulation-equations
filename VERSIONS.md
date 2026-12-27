@@ -23,7 +23,7 @@
 | 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 2.700 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
 | 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 2.700 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
 | Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 2.700 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
-| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.000 / laboratory 2.700 | 有界軌道の有限ステップ思考実験と格子結合 | 非終端性・物理法則の証明ではない |
+| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.000 / laboratory 2.700 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
 | 統合版 | `sakagami_equations_v3_01.py` | 3.02-TetsushiWeb | 第1〜12式 + ガバナンス入力 | 疲労等は入力値。人間の状態は検知しない |
 | 検証付き演算 | `verified_compute.py` | laboratory 2.700 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
 | 既知恒等式照合 | `reference_check.py` | laboratory 2.700 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |

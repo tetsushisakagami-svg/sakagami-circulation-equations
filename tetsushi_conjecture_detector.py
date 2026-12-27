@@ -18,6 +18,7 @@ Run:
     python3 tetsushi_conjecture_detector.py --steps 16 --json
     python3 tetsushi_conjecture_detector.py --unknown "未命名の折り返し予想"
     python3 tetsushi_conjecture_detector.py --lattice-index 0 --report
+    python3 tetsushi_conjecture_detector.py --slice-summary
 """
 
 from __future__ import annotations
@@ -30,6 +31,16 @@ import sys
 from dataclasses import asdict, dataclass
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from sakagami_equations_111 import (
+    CORE_LABEL,
+    HYPOTHESIS_LABEL,
+    get_equation as get_equation_111,
+)
+from sakagami_equations_11111 import (
+    CORRECTION_FAMILIES,
+    FAMILY_COUNT,
+    MODES_PER_FAMILY,
+)
 from sakagami_equations_11_pow_111 import (
     MATERIALIZATION_MODE,
     TOTAL_MODES,
@@ -51,6 +62,13 @@ MATHEMATICAL_PROOF_STATUS = "UNPROVEN_THOUGHT_EXPERIMENT"
 HISTORY_VALUE = 0.81649658
 HISTORY_STATUS = "RESOLVED_INPUT_ERROR"
 AUTHOR = "Tetsushi Sakagami"
+TAXONOMY_ROLE = "SYMBOLIC_HYPOTHESIS_NAMING"
+CURATED_MODES_PER_FAMILY = 100
+CURATED_SLICE_COUNT = FAMILY_COUNT * CURATED_MODES_PER_FAMILY * 4  # 4400
+MATERIALIZED_SLICE_COUNT = FAMILY_COUNT * MODES_PER_FAMILY * 4  # 44000
+BASE_CATALOG_COUNT = 111
+TIER1_NUMERICAL_STATUS = "SELECTED_INPUT_NUMERICAL_CHECK"
+TIER1_PROOF_STATUS = "NUMERICAL_CHECK_IS_NOT_A_PROOF"
 
 NAMED_CLASS_NAMES: Tuple[str, ...] = (
     "ValResonanceDriftConjecture",
@@ -523,6 +541,411 @@ class UnknownConjectureNamingAssigner:
         return unknown_cls.build_node(step_fn=step_fn, x0=x0, max_steps=max_steps)
 
 
+# =============================================================================
+# Dedicated house class registry & Valcuria deterministic naming choreography
+# =============================================================================
+@dataclass(frozen=True)
+class HouseClassSpec:
+    class_name: str
+    patron_name: str
+    role_ja: str
+    role_en: str
+    epistemic_label: str
+    physical_validity: str = PHYSICAL_VALIDITY
+    mathematical_proof_status: str = MATHEMATICAL_PROOF_STATUS
+    taxonomy_role: str = TAXONOMY_ROLE
+
+
+@dataclass(frozen=True)
+class TetsushiSakagamiFrontierClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="TetsushiSakagamiFrontierClass",
+        patron_name="Tetsushi Sakagami",
+        role_ja="突破・構造系",
+        role_en="frontier-structure",
+        epistemic_label="仮説",
+    )
+
+
+@dataclass(frozen=True)
+class ValcuriaSystemResonanceClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="ValcuriaSystemResonanceClass",
+        patron_name="Valcuria System",
+        role_ja="共鳴・監査統合系",
+        role_en="resonance-audit-integration",
+        epistemic_label="仮説",
+    )
+
+
+@dataclass(frozen=True)
+class EirunessaCouncilClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="EirunessaCouncilClass",
+        patron_name="Eirunessa",
+        role_ja="評議会・基層調和系",
+        role_en="council-foundation-harmony",
+        epistemic_label="仮説",
+    )
+
+
+@dataclass(frozen=True)
+class ValcuriaCouncilClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="ValcuriaCouncilClass",
+        patron_name="Valcuria Council",
+        role_ja="評議会・共鳴監査系",
+        role_en="council-resonance-audit",
+        epistemic_label="仮説",
+    )
+
+
+@dataclass(frozen=True)
+class NumiCouncilClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="NumiCouncilClass",
+        patron_name="Numi",
+        role_ja="評議会・数律系",
+        role_en="council-number-rhythm",
+        epistemic_label="仮説",
+    )
+
+
+@dataclass(frozen=True)
+class CelestiaCouncilClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="CelestiaCouncilClass",
+        patron_name="Celestia",
+        role_ja="評議会・天層系",
+        role_en="council-celestial-layer",
+        epistemic_label="仮説",
+    )
+
+
+@dataclass(frozen=True)
+class LehneBoundaryClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="LehneBoundaryClass",
+        patron_name="Lehne",
+        role_ja="境界・安定系",
+        role_en="boundary-stability",
+        epistemic_label="仮説",
+    )
+
+
+@dataclass(frozen=True)
+class MaliciaShadowWingClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="MaliciaShadowWingClass",
+        patron_name="Malicia",
+        role_ja="影翼・反転系",
+        role_en="shadow-wing-inversion",
+        epistemic_label="比喩（詩型）",
+    )
+
+
+@dataclass(frozen=True)
+class NihiliaVoidWingClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="NihiliaVoidWingClass",
+        patron_name="Nihilia",
+        role_ja="虚翼・空白系",
+        role_en="void-wing-blank",
+        epistemic_label="比喩（詩型）",
+    )
+
+
+@dataclass(frozen=True)
+class UmbraMarginWingClass:
+    spec: HouseClassSpec = HouseClassSpec(
+        class_name="UmbraMarginWingClass",
+        patron_name="Umbra",
+        role_ja="余白翼・折り返し系",
+        role_en="margin-wing-refrain",
+        epistemic_label="比喩（詩型）",
+    )
+
+
+HOUSE_CLASS_OBJECTS: Tuple[Any, ...] = (
+    TetsushiSakagamiFrontierClass(),
+    ValcuriaSystemResonanceClass(),
+    EirunessaCouncilClass(),
+    ValcuriaCouncilClass(),
+    NumiCouncilClass(),
+    CelestiaCouncilClass(),
+    LehneBoundaryClass(),
+    MaliciaShadowWingClass(),
+    NihiliaVoidWingClass(),
+    UmbraMarginWingClass(),
+)
+HOUSE_CLASS_SPECS: Tuple[HouseClassSpec, ...] = tuple(item.spec for item in HOUSE_CLASS_OBJECTS)
+HOUSE_CLASS_NAMES: Tuple[str, ...] = tuple(spec.class_name for spec in HOUSE_CLASS_SPECS)
+
+
+def _house_spec_payload(spec: HouseClassSpec) -> Dict[str, Any]:
+    return {
+        "class_name": spec.class_name,
+        "patron_name": spec.patron_name,
+        "role_ja": spec.role_ja,
+        "role_en": spec.role_en,
+        "epistemic_label": spec.epistemic_label,
+        "physical_validity": spec.physical_validity,
+        "mathematical_proof_status": spec.mathematical_proof_status,
+        "taxonomy_role": spec.taxonomy_role,
+    }
+
+
+class ValcuriaConjectureNamingRegistry:
+    """Deterministic SHA-256 naming choreography for the 4,400 / 44,000 slices.
+
+    Entries are computed on demand. The registry never writes a 44,000-row JSON
+    dump and never treats a generated name as a discovered law or a proof.
+    """
+
+    def __init__(self) -> None:
+        if FAMILY_COUNT != 11 or MODES_PER_FAMILY != 1000:
+            raise RuntimeError("slice registry expects 11 families and 1000 modes")
+        if CURATED_SLICE_COUNT != 4400 or MATERIALIZED_SLICE_COUNT != 44000:
+            raise RuntimeError("slice counts must be 4400 and 44000")
+        if len(HOUSE_CLASS_SPECS) != 10:
+            raise RuntimeError("dedicated house class registry must contain 10 classes")
+
+    def list_house_classes(self) -> List[Dict[str, Any]]:
+        return [_house_spec_payload(spec) for spec in HOUSE_CLASS_SPECS]
+
+    def _validate_slice_coords(
+        self,
+        family_idx: Any,
+        mode_idx: Any,
+        base_class_idx: Any,
+        *,
+        slice_id: str,
+    ) -> Tuple[int, int, int]:
+        family = _require_plain_int("family_idx", family_idx)
+        mode = _require_plain_int("mode_idx", mode_idx)
+        base = _require_plain_int("base_class_idx", base_class_idx)
+        if slice_id not in ("curated_4400", "materialized_44000"):
+            raise ValueError("slice_id must be curated_4400 or materialized_44000")
+        mode_limit = CURATED_MODES_PER_FAMILY if slice_id == "curated_4400" else MODES_PER_FAMILY
+        if not 0 <= family < FAMILY_COUNT:
+            raise ValueError("family_idx must satisfy 0 <= family_idx < 11")
+        if not 0 <= mode < mode_limit:
+            raise ValueError(f"mode_idx must satisfy 0 <= mode_idx < {mode_limit} for {slice_id}")
+        if not 0 <= base < 4:
+            raise ValueError("base_class_idx must satisfy 0 <= base_class_idx < 4")
+        return family, mode, base
+
+    def assign_slice_conjecture(
+        self,
+        family_idx: int,
+        mode_idx: int,
+        base_class_idx: int,
+        *,
+        slice_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if slice_id is None:
+            slice_id = "curated_4400" if (
+                isinstance(mode_idx, int) and not isinstance(mode_idx, bool) and 0 <= mode_idx < CURATED_MODES_PER_FAMILY
+            ) else "materialized_44000"
+        family, mode, base = self._validate_slice_coords(
+            family_idx, mode_idx, base_class_idx, slice_id=slice_id
+        )
+        seed = f"{slice_id}|{family}|{mode}|{base}|{NAMED_CLASS_IDS[base]}"
+        digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()
+        house = HOUSE_CLASS_SPECS[int(digest[:8], 16) % len(HOUSE_CLASS_SPECS)]
+        family_meta = CORRECTION_FAMILIES[family]
+        modes_per_family = CURATED_MODES_PER_FAMILY if slice_id == "curated_4400" else MODES_PER_FAMILY
+        slice_index = ((family * modes_per_family) + mode) * 4 + base
+        title_ja = (
+            f"{house.patron_name}命名・{house.role_ja}："
+            f"{family_meta['name_ja']}・モード{mode}・{NAMED_CLASS_IDS[base]}"
+        )
+        title_en = (
+            f"{house.patron_name} {house.role_en}: "
+            f"{family_meta['name_en']} mode {mode} {NAMED_CLASS_IDS[base]}"
+        )
+        payload = {
+            "slice_id": slice_id,
+            "slice_index": slice_index,
+            "family_idx": family,
+            "family_id": family_meta["id"],
+            "mode_idx": mode,
+            "base_class_idx": base,
+            "base_class_id": NAMED_CLASS_IDS[base],
+            "base_class_name": NAMED_CLASS_NAMES[base],
+            "assigned_house_class": house.class_name,
+            "patron_name": house.patron_name,
+            "role_ja": house.role_ja,
+            "role_en": house.role_en,
+            "title_ja": title_ja,
+            "title_en": title_en,
+            "epistemic_label": house.epistemic_label,
+            "physical_validity": PHYSICAL_VALIDITY,
+            "mathematical_proof_status": MATHEMATICAL_PROOF_STATUS,
+            "taxonomy_role": TAXONOMY_ROLE,
+            "physical_validity_established": False,
+            "independent_replication": False,
+            "peer_reviewed": False,
+            "naming_digest_sha256": digest,
+            "in_curated_4400_slice": mode < CURATED_MODES_PER_FAMILY,
+            "disclaimer": (
+                "This name is a symbolic hypothesis label. It is not a discovered "
+                "law of nature, a mathematical proof, or a count of unsolved problems."
+            ),
+        }
+        payload["canonical_sha256"] = hashlib.sha256(
+            _canonical_json({key: payload[key] for key in payload if key != "canonical_sha256"}).encode("utf-8")
+        ).hexdigest()
+        _assert_no_hardcoded_pass_claims(_canonical_json(payload))
+        return payload
+
+    def assign_base_catalog_conjecture(self, eq_number: int) -> Dict[str, Any]:
+        """Attach a house-class name to eq1..eq111 without changing catalog status."""
+        number = _require_plain_int("eq_number", eq_number)
+        if not 1 <= number <= BASE_CATALOG_COUNT:
+            raise ValueError("eq_number must satisfy 1 <= eq_number <= 111")
+        record = get_equation_111(number)
+        seed = f"base_catalog_111|{number}|{record['id']}"
+        digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()
+        house = HOUSE_CLASS_SPECS[int(digest[:8], 16) % len(HOUSE_CLASS_SPECS)]
+        tier = 1 if number <= 8 else 2
+        catalog_label = CORE_LABEL if tier == 1 else HYPOTHESIS_LABEL
+        if record["epistemic_label"] != catalog_label:
+            raise RuntimeError("base catalog epistemic label drifted from the published catalog")
+        title_ja = (
+            f"{house.patron_name}命名・{house.role_ja}："
+            f"{record['name_ja']}（{record['id']}）"
+        )
+        title_en = (
+            f"{house.patron_name} {house.role_en}: "
+            f"{record['name_en']} ({record['id']})"
+        )
+        payload = {
+            "slice_id": "base_catalog_111",
+            "eq_number": number,
+            "equation_id": record["id"],
+            "name_ja": record["name_ja"],
+            "name_en": record["name_en"],
+            "family": record["family"],
+            "catalog_tier": tier,
+            "catalog_epistemic_label": catalog_label,
+            "epistemic_label": catalog_label,
+            "house_epistemic_label": house.epistemic_label,
+            "assigned_house_class": house.class_name,
+            "patron_name": house.patron_name,
+            "role_ja": house.role_ja,
+            "role_en": house.role_en,
+            "title_ja": title_ja,
+            "title_en": title_en,
+            "taxonomy_role": TAXONOMY_ROLE,
+            "physical_validity": PHYSICAL_VALIDITY,
+            "physical_validity_established": False,
+            "independent_replication": False,
+            "peer_reviewed": False,
+            "naming_digest_sha256": digest,
+            "disclaimer": (
+                "The house-class name is a symbolic editorial taxonomy tag. "
+                "It does not change the catalog epistemic label or numerical "
+                "verification status of the equation."
+            ),
+        }
+        if tier == 1:
+            payload["numerical_verification_status"] = TIER1_NUMERICAL_STATUS
+            payload["mathematical_proof_status"] = TIER1_PROOF_STATUS
+            payload["core_numerical_check_target"] = True
+        else:
+            payload["numerical_verification_status"] = "NOT_A_CORE_NUMERICAL_CHECK"
+            payload["mathematical_proof_status"] = MATHEMATICAL_PROOF_STATUS
+            payload["core_numerical_check_target"] = False
+        payload["canonical_sha256"] = hashlib.sha256(
+            _canonical_json({key: payload[key] for key in payload if key != "canonical_sha256"}).encode("utf-8")
+        ).hexdigest()
+        _assert_no_hardcoded_pass_claims(_canonical_json(payload))
+        return payload
+
+    def structural_digest_payload(self) -> Dict[str, Any]:
+        return {
+            "version": VERSION,
+            "laboratory_version": LABORATORY_VERSION,
+            "taxonomy_role": TAXONOMY_ROLE,
+            "physical_validity": PHYSICAL_VALIDITY,
+            "mathematical_proof_status": MATHEMATICAL_PROOF_STATUS,
+            "house_classes": self.list_house_classes(),
+            "base_named_classes": list(NAMED_CLASS_NAMES),
+            "family_ids": [family["id"] for family in CORRECTION_FAMILIES],
+            "curated_slice": {
+                "identity": "11 correction families x 100 modes x 4 conjecture classes",
+                "family_count": FAMILY_COUNT,
+                "modes_per_family": CURATED_MODES_PER_FAMILY,
+                "base_class_count": 4,
+                "count": CURATED_SLICE_COUNT,
+            },
+            "materialized_slice": {
+                "identity": "11 correction families x 1000 modes x 4 conjecture classes",
+                "family_count": FAMILY_COUNT,
+                "modes_per_family": MODES_PER_FAMILY,
+                "base_class_count": 4,
+                "count": MATERIALIZED_SLICE_COUNT,
+            },
+            "base_catalog_111": {
+                "identity": "eq1-eq111 base catalog naming layer",
+                "count": BASE_CATALOG_COUNT,
+                "tier1": {
+                    "range": "eq1-eq8",
+                    "epistemic_label": CORE_LABEL,
+                    "numerical_verification_status": TIER1_NUMERICAL_STATUS,
+                    "taxonomy_role": TAXONOMY_ROLE,
+                },
+                "tier2": {
+                    "range": "eq9-eq111",
+                    "epistemic_label": HYPOTHESIS_LABEL,
+                    "physical_validity": PHYSICAL_VALIDITY,
+                    "mathematical_proof_status": MATHEMATICAL_PROOF_STATUS,
+                    "taxonomy_role": TAXONOMY_ROLE,
+                },
+            },
+            "materialization_mode": "ON_DEMAND_DETERMINISTIC",
+            "history": {"value": HISTORY_VALUE, "status": HISTORY_STATUS},
+            "physical_validity_established": False,
+            "independent_replication": False,
+            "peer_reviewed": False,
+        }
+
+    def structural_digest_sha256(self) -> str:
+        return hashlib.sha256(
+            _canonical_json(self.structural_digest_payload()).encode("utf-8")
+        ).hexdigest()
+
+    def summary_4400_and_44000(self) -> Dict[str, Any]:
+        curated_first = self.assign_slice_conjecture(0, 0, 0, slice_id="curated_4400")
+        curated_last = self.assign_slice_conjecture(10, 99, 3, slice_id="curated_4400")
+        materialized_first = self.assign_slice_conjecture(0, 0, 0, slice_id="materialized_44000")
+        materialized_last = self.assign_slice_conjecture(10, 999, 3, slice_id="materialized_44000")
+        payload = {
+            **self.structural_digest_payload(),
+            "structural_digest_sha256": self.structural_digest_sha256(),
+            "samples": {
+                "curated_first": curated_first,
+                "curated_last": curated_last,
+                "materialized_first": materialized_first,
+                "materialized_last": materialized_last,
+                "base_catalog_eq1": self.assign_base_catalog_conjecture(1),
+                "base_catalog_eq8": self.assign_base_catalog_conjecture(8),
+                "base_catalog_eq9": self.assign_base_catalog_conjecture(9),
+                "base_catalog_eq111": self.assign_base_catalog_conjecture(111),
+            },
+            "note": (
+                "The 4,400 and 44,000 figures are curated/materialized naming-slice "
+                "sizes, not counts of unrecognized unsolved problems. The 111-equation "
+                "base catalog names are symbolic taxonomy tags. eq1-eq8 remain "
+                "観測・数値検算対象. Entries are generated on demand; no 44,000-row "
+                "JSON dump is stored in git."
+            ),
+        }
+        _assert_no_hardcoded_pass_claims(_canonical_json(payload))
+        return payload
+
+
 def resolve_conjecture_class(conjecture_class: Any, *, mode_index: Optional[int] = None) -> str:
     if conjecture_class is None or conjecture_class == "auto":
         if mode_index is None:
@@ -799,10 +1222,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--conjecture-class", type=str, default="auto", help="Named class, TC-CIRC-01..04, or auto")
     parser.add_argument("--report", action="store_true", help="Also emit Kindrithia annotation memos")
     parser.add_argument("--json", action="store_true", help="Print the full JSON payload")
+    parser.add_argument("--slice-summary", action="store_true", help="Print the 111 / 4,400 / 44,000 naming-slice summary")
     parser.add_argument("--timestamp", type=str, default="1970-01-01T00:00:00")
     args = parser.parse_args(argv)
 
     try:
+        if args.slice_summary:
+            summary = ValcuriaConjectureNamingRegistry().summary_4400_and_44000()
+            print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))
+            return 0
         extra_unknowns = None
         if args.unknown:
             extra_unknowns = []

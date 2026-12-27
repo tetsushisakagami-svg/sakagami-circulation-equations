@@ -16,19 +16,24 @@ from kindrithia_unified_pipeline import (
 from sakagami_equations_11_pow_111 import MATERIALIZATION_MODE, TOTAL_MODES
 from tetsushi_conjecture_detector import (
     CLASS_ALIASES,
+    CURATED_SLICE_COUNT,
     DEFAULT_MAX_STEPS,
     GOLDEN_ACCEL,
+    HOUSE_CLASS_NAMES,
+    MATERIALIZED_SLICE_COUNT,
     MATHEMATICAL_PROOF_STATUS,
     MAX_STEPS_HARD_CAP,
     NAMED_CLASS_NAMES,
     PHYSICAL_VALIDITY,
     RESONANCE_HZ,
+    TAXONOMY_ROLE,
     VERSION,
     ConjectureNode,
     CouncilGoldenModuloConjecture,
     NegativeWingMarginRefrainConjecture,
     TetLehneMicroQBalanceConjecture,
     UnknownConjectureNamingAssigner,
+    ValcuriaConjectureNamingRegistry,
     ValResonanceDriftConjecture,
     _BoundedRunner,
     bind_lattice_conjecture,
@@ -386,3 +391,162 @@ def test_cli_steps_unknown_lattice_and_report():
     )
     assert bad.returncode == 1
     assert "ERROR" in bad.stderr
+
+
+def test_dedicated_house_classes_and_epistemic_labels():
+    registry = ValcuriaConjectureNamingRegistry()
+    classes = registry.list_house_classes()
+    assert HOUSE_CLASS_NAMES == (
+        "TetsushiSakagamiFrontierClass",
+        "ValcuriaSystemResonanceClass",
+        "EirunessaCouncilClass",
+        "ValcuriaCouncilClass",
+        "NumiCouncilClass",
+        "CelestiaCouncilClass",
+        "LehneBoundaryClass",
+        "MaliciaShadowWingClass",
+        "NihiliaVoidWingClass",
+        "UmbraMarginWingClass",
+    )
+    assert len(classes) == 10
+    poetic = {"MaliciaShadowWingClass", "NihiliaVoidWingClass", "UmbraMarginWingClass"}
+    for item in classes:
+        assert item["physical_validity"] == PHYSICAL_VALIDITY == "NOT_VERIFIED"
+        assert item["mathematical_proof_status"] == MATHEMATICAL_PROOF_STATUS
+        assert item["taxonomy_role"] == TAXONOMY_ROLE == "SYMBOLIC_HYPOTHESIS_NAMING"
+        if item["class_name"] in poetic:
+            assert item["epistemic_label"] == "比喩（詩型）"
+        else:
+            assert item["epistemic_label"] == "仮説"
+        assert item["epistemic_label"] in ("仮説", "比喩（詩型）")
+
+
+def test_slice_naming_is_deterministic_and_respects_4400_and_44000_bounds():
+    registry = ValcuriaConjectureNamingRegistry()
+    first = registry.assign_slice_conjecture(0, 0, 0)
+    again = registry.assign_slice_conjecture(0, 0, 0)
+    assert first == again
+    assert first["assigned_house_class"] in HOUSE_CLASS_NAMES
+    assert first["title_ja"]
+    assert first["title_en"]
+    assert first["epistemic_label"] in ("仮説", "比喩（詩型）")
+    assert first["physical_validity"] == "NOT_VERIFIED"
+    assert first["taxonomy_role"] == "SYMBOLIC_HYPOTHESIS_NAMING"
+    curated_last = registry.assign_slice_conjecture(10, 99, 3, slice_id="curated_4400")
+    materialized_last = registry.assign_slice_conjecture(10, 999, 3, slice_id="materialized_44000")
+    assert curated_last["slice_index"] == CURATED_SLICE_COUNT - 1 == 4399
+    assert materialized_last["slice_index"] == MATERIALIZED_SLICE_COUNT - 1 == 43999
+    mid = registry.assign_slice_conjecture(5, 150, 2, slice_id="materialized_44000")
+    assert mid["in_curated_4400_slice"] is False
+    with pytest.raises(ValueError):
+        registry.assign_slice_conjecture(0, 100, 0, slice_id="curated_4400")
+    with pytest.raises(ValueError):
+        registry.assign_slice_conjecture(0, 1000, 0, slice_id="materialized_44000")
+    with pytest.raises(ValueError):
+        registry.assign_slice_conjecture(11, 0, 0)
+    with pytest.raises(ValueError):
+        registry.assign_slice_conjecture(0, 0, 4)
+    with pytest.raises((TypeError, ValueError)):
+        registry.assign_slice_conjecture(True, 0, 0)
+
+
+def test_summary_4400_and_44000_is_lazy_and_does_not_commit_a_dump():
+    registry = ValcuriaConjectureNamingRegistry()
+    summary = registry.summary_4400_and_44000()
+    again = registry.summary_4400_and_44000()
+    assert summary["structural_digest_sha256"] == again["structural_digest_sha256"]
+    assert summary["curated_slice"]["count"] == 4400
+    assert summary["materialized_slice"]["count"] == 44000
+    assert summary["curated_slice"]["identity"] == "11 correction families x 100 modes x 4 conjecture classes"
+    assert summary["materialized_slice"]["identity"] == "11 correction families x 1000 modes x 4 conjecture classes"
+    assert summary["materialization_mode"] == "ON_DEMAND_DETERMINISTIC"
+    assert summary["physical_validity"] == "NOT_VERIFIED"
+    assert summary["peer_reviewed"] is False
+    dumped = json.dumps(summary, ensure_ascii=False)
+    assert "ALL_GREEN" not in dumped
+    assert "111%" not in dumped
+    assert "0.81649658" in dumped
+    names = [path.name for path in ROOT.iterdir()]
+    assert not any("44000" in name and name.endswith(".json") for name in names)
+    docs = (ROOT / "docs" / "tetsushi_conjecture.md").read_text(encoding="utf-8")
+    assert "4,400" in docs
+    assert "44,000" in docs
+    assert "SYMBOLIC_HYPOTHESIS_NAMING" in docs
+    cli = subprocess.run(
+        [sys.executable, str(ROOT / "tetsushi_conjecture_detector.py"), "--slice-summary"],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert cli.returncode == 0, cli.stderr
+    payload = json.loads(cli.stdout)
+    assert payload["structural_digest_sha256"] == summary["structural_digest_sha256"]
+    assert summary["base_catalog_111"]["count"] == 111
+    assert payload["samples"]["base_catalog_eq1"]["catalog_epistemic_label"] == "観測・数値検算対象"
+    assert payload["samples"]["base_catalog_eq9"]["catalog_epistemic_label"] == "仮説"
+
+
+def test_base_catalog_assignment_preserves_tier1_and_tier2_boundaries():
+    registry = ValcuriaConjectureNamingRegistry()
+    eq1 = registry.assign_base_catalog_conjecture(1)
+    eq8 = registry.assign_base_catalog_conjecture(8)
+    eq9 = registry.assign_base_catalog_conjecture(9)
+    eq111 = registry.assign_base_catalog_conjecture(111)
+    assert eq1 == registry.assign_base_catalog_conjecture(1)
+    for item in (eq1, eq8):
+        assert item["catalog_tier"] == 1
+        assert item["catalog_epistemic_label"] == "観測・数値検算対象"
+        assert item["epistemic_label"] == "観測・数値検算対象"
+        assert item["numerical_verification_status"] == "SELECTED_INPUT_NUMERICAL_CHECK"
+        assert item["core_numerical_check_target"] is True
+        assert item["taxonomy_role"] == "SYMBOLIC_HYPOTHESIS_NAMING"
+        assert item["physical_validity"] == "NOT_VERIFIED"
+        assert item["assigned_house_class"] in HOUSE_CLASS_NAMES
+        assert item["house_epistemic_label"] in ("仮説", "比喩（詩型）")
+    for item in (eq9, eq111):
+        assert item["catalog_tier"] == 2
+        assert item["catalog_epistemic_label"] == "仮説"
+        assert item["epistemic_label"] == "仮説"
+        assert item["physical_validity"] == "NOT_VERIFIED"
+        assert item["mathematical_proof_status"] == "UNPROVEN_THOUGHT_EXPERIMENT"
+        assert item["core_numerical_check_target"] is False
+        assert item["taxonomy_role"] == "SYMBOLIC_HYPOTHESIS_NAMING"
+    docs = (ROOT / "docs" / "tetsushi_conjecture.md").read_text(encoding="utf-8")
+    assert "assign_base_catalog_conjecture" in docs
+    assert "観測・数値検算対象" in docs
+    assert "第1〜8式" in docs
+    assert "第9〜111式" in docs
+
+
+@pytest.mark.parametrize("bad", [0, 112, -1, True, False, 1.5, "eq1"])
+def test_base_catalog_assignment_rejects_out_of_range(bad):
+    registry = ValcuriaConjectureNamingRegistry()
+    with pytest.raises((TypeError, ValueError)):
+        registry.assign_base_catalog_conjecture(bad)
+
+
+def test_slice_naming_digest_is_independent_of_pythonhashseed():
+    script = (
+        "from tetsushi_conjecture_detector import ValcuriaConjectureNamingRegistry;"
+        "r = ValcuriaConjectureNamingRegistry();"
+        "print(r.structural_digest_sha256());"
+        "print(r.assign_slice_conjecture(10, 999, 3, slice_id='materialized_44000')['canonical_sha256']);"
+        "print(r.assign_slice_conjecture(10, 99, 3, slice_id='curated_4400')['assigned_house_class'])"
+    )
+    outputs = []
+    for seed in ("1", "2"):
+        env = os.environ.copy()
+        env["PYTHONHASHSEED"] = seed
+        run = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        assert run.returncode == 0, run.stderr
+        outputs.append(run.stdout.strip().splitlines())
+    assert outputs[0] == outputs[1]
+    assert len(outputs[0][0]) == 64

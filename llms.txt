@@ -14,7 +14,7 @@
 - Extended catalog: eq112-eq11111 are deterministic numerical correction hypotheses (`仮説` / `HYPOTHESIS`) over the 111-equation foundation. They are the materialized canonical subset of 11 families × 1000 modes. They are not established physical laws, proofs, independently replicated, or peer-reviewed (`physical_validity: NOT_VERIFIED`).
 - Parametric lattice: the `11^{111}` correction lattice (`{0..10}^{111}`) has exact cardinality `11**111 = 39317695287172535490534173386882756704761607664135852855034678556753487133293648186980649622260361388994869790176611` (116 decimal digits, about `3.93 × 10^{115}`). That exceeds the ~`10^{80}` atoms in the observable universe, so exhaustive enumeration is physically impossible. States are addressed by an exact O(111) on-demand BigInt bijection and a bounded closed-form evaluator (`仮説`, `physical_validity: NOT_VERIFIED`, `materialization_mode: LAZY_SYMBOLIC_BIGINT_BIJECTION`).
 - Annotation pipeline: `kindrithia_unified_pipeline.py` (`KINDRITHIA-UNIFIED-PIPELINE-1.0`) can emit a paper-style hypothesis annotation memo and an AI log for every eq1-eq11111 row and any on-demand `11^{111}` lattice index. Generated texts are structured annotation records, not peer-reviewed papers, physically proven laws, or a final physical theory.
-- Tetsushi Conjecture detector: `tetsushi_conjecture_detector.py` (`VERSION = "2.000"`) keeps the four v1.002 named bounded-orbit classes and unknown-slot SHA-256 house assignment, clamps every run to 1..10000 finite steps, and can bind Tier 3 / Tier 4 indices lazily. Finite-step samples are thought-experiment models, not proofs of non-termination, undecidability, or physical laws (`physical_validity: NOT_VERIFIED`, `mathematical_proof_status: UNPROVEN_THOUGHT_EXPERIMENT`). Named classes: 4. Unknown-slot patron houses: 5.
+- Tetsushi Conjecture detector: `tetsushi_conjecture_detector.py` (`VERSION = "2.000"`) keeps the four v1.002 named bounded-orbit classes and unknown-slot SHA-256 house assignment, clamps every run to 1..10000 finite steps, and can bind Tier 3 / Tier 4 indices lazily. Finite-step samples are thought-experiment models, not proofs of non-termination, undecidability, or physical laws (`physical_validity: NOT_VERIFIED`, `mathematical_proof_status: UNPROVEN_THOUGHT_EXPERIMENT`). Named classes: 4. Unknown-slot patron houses: 5. Dedicated house classes: 10. Naming covers eq1-eq111 plus slices 4400 = 11 x 100 x 4 and 44000 = 11 x 1000 x 4, generated on demand with `taxonomy_role: SYMBOLIC_HYPOTHESIS_NAMING`. eq1-eq8 remain `観測・数値検算対象`; eq9-eq111 remain `仮説`. These slice sizes are not counts of unsolved problems. Do not commit a 44,000-entry JSON dump.
 
 ## Key files
 - [README.md](README.md): overview and limitations
@@ -43,11 +43,12 @@
 
 ## Run
 pip install -r requirements.txt && pytest -q
-# v2.700 public test count: 285 collected tests. Count is not a physical-validity metric.
+# v2.700 public test count: 297 collected tests. Count is not a physical-validity metric.
 python sakagami_equations_111.py --json
 python sakagami_equations_11111.py --json
 python sakagami_equations_11_pow_111.py --json
 python3 kindrithia_unified_pipeline.py --eq 1
 python3 kindrithia_unified_pipeline.py --lattice-index 0 --ai-log
 python3 tetsushi_conjecture_detector.py --steps 8 --json
+python3 tetsushi_conjecture_detector.py --slice-summary
 python3 kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --json
