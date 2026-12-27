@@ -1,7 +1,7 @@
 # 阪上循環方程式群 (Sakagami Circulation Equations)
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v2.400 — 数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v2.500 — 数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+
 
@@ -144,6 +144,36 @@ PY
 ```
 
 詳細は [docs/equations_11111.md](docs/equations_11111.md) を参照してください。
+
+### 11^111 遅延記号補正格子
+
+Verification Laboratory v2.500 では、物質化済みの 11 補正族 × 1000 モード（第112〜11111式）を、パラメトリックな `{0..10}^{111}` 格子へ拡張しています。実装は `sakagami_equations_11_pow_111.py`、機械可読メタデータは `equations_11_pow_111_manifest.json` です。
+
+公開カタログの 4 層は次のとおりです。
+
+- **第1〜8式**: 既存の数値検算対象（`観測・数値検算対象`）
+- **第9〜111式**: 111式カタログの補講仮説（`仮説` / `HYPOTHESIS`、`physical_validity: NOT_VERIFIED`）
+- **第112〜11111式**: 物質化済みの正準参照部分集合（`仮説` / `HYPOTHESIS`、`physical_validity: NOT_VERIFIED`）
+- **11^111 格子状態**: 遅延記号 BigInt 全単射（`仮説`、`physical_validity: NOT_VERIFIED`、`materialization_mode: LAZY_SYMBOLIC_BIGINT_BIJECTION`）
+
+厳密な濃度は `11**111 = 39317695287172535490534173386882756704761607664135852855034678556753487133293648186980649622260361388994869790176611`（十進 116 桁、およそ `3.93 × 10^{115}`）です。これは観測可能な宇宙の原子数の目安 `~10^{80}` を大きく上回るため、全状態の列挙は物理的に不可能です。格子は全行を保存せず、`O(111)` の任意精度整数全単射と有界な閉形式評価器として実装しています。
+
+第112〜11111式は、族 `f ∈ {0..10}` を座標 `d_0` に、モード `m ∈ {0..999}` を base-11 の座標 `d_1..d_3` に置き、残り座標を 0 とする単射で格子へ埋め込みます。第1〜11111式の既存数値結果は維持します。
+
+物理的意味、独立再現、査読は未検証です。有限な数値が出ることは物理法則の証明ではありません。
+
+```bash
+python sakagami_equations_11_pow_111.py
+python sakagami_equations_11_pow_111.py --json
+python sakagami_equations_11_pow_111.py --index 0
+python sakagami_equations_11_pow_111.py --eq 11111
+python - <<'PY'
+from sakagami_equations_11_pow_111 import TOTAL_MODES, evaluate_lattice_mode, eq11111_id_to_lattice_index
+print(TOTAL_MODES == 11 ** 111, evaluate_lattice_mode(eq11111_id_to_lattice_index(112))["embedded_eq11111_id"])
+PY
+```
+
+詳細は [docs/equations_11_pow_111.md](docs/equations_11_pow_111.md) を参照してください。
 
 ### 阪上循環方程式群 v3.02
 

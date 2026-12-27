@@ -2,18 +2,21 @@
   "name": "sakagami-circulation-equations",
   "author": "Tetsushi Sakagami",
   "language": "Python 3.10+",
-  "laboratory_version": "2.400",
+  "laboratory_version": "2.500",
   "equations": 8,
   "extended_equations": 12,
   "catalog_equations": 111,
   "catalog_file": "equations_111_catalog.json",
   "catalog_11111_equations": 11111,
   "catalog_11111_file": "equations_11111_manifest.json",
+  "lattice_11_pow_111_modes": "39317695287172535490534173386882756704761607664135852855034678556753487133293648186980649622260361388994869790176611",
+  "lattice_11_pow_111_file": "equations_11_pow_111_manifest.json",
   "modules": {
     "core": {"file": "sakagami_equations.py", "version": "2.300"},
     "extension": {"file": "sakagami_equations_extension.py", "version": "1.02"},
     "catalog_111": {"file": "sakagami_equations_111.py", "version": "2.300"},
     "catalog_11111": {"file": "sakagami_equations_11111.py", "version": "2.400"},
+    "lattice_11_pow_111": {"file": "sakagami_equations_11_pow_111.py", "version": "2.500"},
     "integrated": {"file": "sakagami_equations_v3_01.py", "version": "3.02-TetsushiWeb"},
     "validation_suite": {"file": "sakagami_core_validation_suite.py", "version": "2.100"},
     "valcuria_engine": {"file": "valcuria_engine_v1_100.py", "version": "1.110"},
@@ -30,10 +33,12 @@
     "known_identity_checks": "reference_check.py",
     "catalog_checks": "sakagami_equations_111.py",
     "catalog_11111_checks": "sakagami_equations_11111.py",
+    "lattice_11_pow_111_checks": "sakagami_equations_11_pow_111.py",
     "physical_validity_established": false,
     "independent_replication": false,
     "peer_reviewed": false,
-    "hypothesis_equations": "eq9-eq11111 labeled 仮説 / HYPOTHESIS; not physically verified laws"
+    "hypothesis_equations": "eq9-eq11111 and 11^111 lattice states labeled 仮説 / HYPOTHESIS; not physically verified laws",
+    "lattice_11_pow_111_materialization": "LAZY_SYMBOLIC_BIGINT_BIJECTION"
   },
   "constants": {
     "c_bias": "1/(6*sqrt(3))",
@@ -50,7 +55,8 @@
     "test": "pytest -q",
     "run": "python sakagami_equations.py",
     "catalog": "python sakagami_equations_111.py --json",
-    "catalog_11111": "python sakagami_equations_11111.py --json"
+    "catalog_11111": "python sakagami_equations_11111.py --json",
+    "lattice_11_pow_111": "python sakagami_equations_11_pow_111.py --json"
   },
   "license": "MIT"
 }
