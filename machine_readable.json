@@ -2,7 +2,7 @@
   "name": "sakagami-circulation-equations",
   "author": "Tetsushi Sakagami",
   "language": "Python 3.10+",
-  "laboratory_version": "2.700",
+  "laboratory_version": "2.800",
   "equations": 8,
   "extended_equations": 12,
   "catalog_equations": 111,
@@ -18,7 +18,7 @@
     "catalog_11111": {"file": "sakagami_equations_11111.py", "version": "2.400"},
     "lattice_11_pow_111": {"file": "sakagami_equations_11_pow_111.py", "version": "2.500"},
     "kindrithia_unified_pipeline": {"file": "kindrithia_unified_pipeline.py", "version": "1.0"},
-    "tetsushi_conjecture_detector": {"file": "tetsushi_conjecture_detector.py", "version": "2.000"},
+    "tetsushi_conjecture_detector": {"file": "tetsushi_conjecture_detector.py", "version": "2.100"},
     "integrated": {"file": "sakagami_equations_v3_01.py", "version": "3.02-TetsushiWeb"},
     "validation_suite": {"file": "sakagami_core_validation_suite.py", "version": "2.100"},
     "valcuria_engine": {"file": "valcuria_engine_v1_100.py", "version": "1.110"},
@@ -45,10 +45,16 @@
     "tetsushi_conjecture_curated_slice": 4400,
     "tetsushi_conjecture_materialized_slice": 44000,
     "tetsushi_conjecture_taxonomy_role": "SYMBOLIC_HYPOTHESIS_NAMING",
+    "tetsushi_conjecture_lattice_frontier_classes": 10,
+    "tetsushi_conjecture_lattice_4x_cardinality": "157270781148690141962136693547531026819046430656543411420138714227013948533174592747922598489041445555979479160706444",
+    "tetsushi_conjecture_lattice_4x_taxonomy_role": "SYMBOLIC_LATTICE_HYPOTHESIS_NAMING",
+    "tetsushi_conjecture_lattice_4x_epistemic_label": "仮説",
+    "tetsushi_conjecture_lattice_4x_materialization": "LAZY_SYMBOLIC_BIGINT_BIJECTION",
+    "tetsushi_conjecture_lattice_4x_exhaustive_materialization": false,
     "physical_validity_established": false,
     "independent_replication": false,
     "peer_reviewed": false,
-    "hypothesis_equations": "eq9-eq11111 and 11^111 lattice states labeled 仮説 / HYPOTHESIS; not physically verified laws",
+    "hypothesis_equations": "eq9-eq11111, 11^111 lattice states, and 4 * 11**111 lattice-frontier names labeled 仮説 / HYPOTHESIS; not physically verified laws",
     "lattice_11_pow_111_materialization": "LAZY_SYMBOLIC_BIGINT_BIJECTION"
   },
   "constants": {
@@ -64,14 +70,15 @@
   ],
   "entrypoints": {
     "test": "pytest -q",
-    "test_count": 297,
+    "test_count": 323,
     "run": "python sakagami_equations.py",
     "catalog": "python sakagami_equations_111.py --json",
     "catalog_11111": "python sakagami_equations_11111.py --json",
     "lattice_11_pow_111": "python sakagami_equations_11_pow_111.py --json",
     "annotation_report": "python3 kindrithia_unified_pipeline.py --eq 1",
     "annotation_lattice": "python3 kindrithia_unified_pipeline.py --lattice-index 0 --ai-log",
-    "tetsushi_conjecture": "python3 tetsushi_conjecture_detector.py --steps 8 --json"
+    "tetsushi_conjecture": "python3 tetsushi_conjecture_detector.py --steps 8 --json",
+    "tetsushi_conjecture_lattice_4x": "python3 tetsushi_conjecture_detector.py --lattice-4x-index 0 --json"
   },
   "license": "MIT"
 }

@@ -51,7 +51,10 @@ jobs:
           python kindrithia_unified_pipeline.py --lattice-index 0 --ai-log --timestamp 2026-12-27T00:00:00 --json
           python tetsushi_conjecture_detector.py --steps 8 --json
           python tetsushi_conjecture_detector.py --slice-summary
+          python tetsushi_conjecture_detector.py --lattice-4x-index 0 --json
+          python tetsushi_conjecture_detector.py --lattice-mode 0 --base-class 0 --json
           python kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
+          python kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json
           python sakagami_equations_v3_01.py --json
           python valcuria_engine_v1_100.py --t-max 40 --n-points 100 --dps 20 --monte-carlo-runs 5 --output /tmp/ve.json
           python verified_compute.py

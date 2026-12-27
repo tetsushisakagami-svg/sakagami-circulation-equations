@@ -20,7 +20,7 @@ def test_license_and_history_records_exist():
     )
     assert "0.81649658" in combined
     assert "RESOLVED_INPUT_ERROR" in combined
-    assert "2.700" in combined
+    assert "2.800" in combined
     assert "tetsushi_conjecture_detector.py" in combined
     assert "2.500" in combined
     assert "11111" in combined
@@ -30,7 +30,7 @@ def test_license_and_history_records_exist():
 
 def test_machine_readable_matches_runtime_versions():
     data = json.loads((ROOT / "machine_readable.json").read_text(encoding="utf-8"))
-    assert data["laboratory_version"] == "2.700"
+    assert data["laboratory_version"] == "2.800"
     assert data["catalog_equations"] == 111
     assert data["catalog_11111_equations"] == 11111
     assert data["modules"]["catalog_111"]["file"] == "sakagami_equations_111.py"
@@ -41,7 +41,11 @@ def test_machine_readable_matches_runtime_versions():
     assert data["modules"]["kindrithia_unified_pipeline"]["file"] == "kindrithia_unified_pipeline.py"
     assert data["modules"]["kindrithia_unified_pipeline"]["version"] == "1.0"
     assert data["modules"]["tetsushi_conjecture_detector"]["file"] == "tetsushi_conjecture_detector.py"
-    assert data["modules"]["tetsushi_conjecture_detector"]["version"] == "2.000"
+    assert data["modules"]["tetsushi_conjecture_detector"]["version"] == "2.100"
+    assert data["verification"]["tetsushi_conjecture_lattice_frontier_classes"] == 10
+    assert data["verification"]["tetsushi_conjecture_lattice_4x_cardinality"] == str(4 * (11 ** 111))
+    assert data["verification"]["tetsushi_conjecture_lattice_4x_epistemic_label"] == "仮説"
+    assert data["verification"]["tetsushi_conjecture_lattice_4x_exhaustive_materialization"] is False
     assert data["lattice_11_pow_111_modes"] == str(11 ** 111)
     assert data["modules"]["core"]["version"] == CORE_VERSION
     assert data["modules"]["extension"]["version"] == EXTENSION_VERSION

@@ -12,7 +12,7 @@
 
 ## 現在の公開版（main）
 
-**Verification Laboratory:** v2.700  
+**Verification Laboratory:** v2.800  
 **更新日:** 2026-12-27
 
 | モジュール | ファイル | 版 | 役割 | 限界 |
@@ -20,13 +20,13 @@
 | 主要8式 | `sakagami_equations.py` | 2.300 | 第1〜8式の数値実装 | 第8式の 1.0 は `c_bias` 正規化による |
 | 補講式 | `sakagami_equations_extension.py` | 1.02 | 第9〜12式 | 仮説・数値実験 |
 | 111式カタログ | `sakagami_equations_111.py` | 2.300 | 第1〜111式のカタログと評価器 | 第9〜111式は仮説。物理的妥当性は未検証 |
-| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 2.700 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
-| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 2.700 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
-| Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 2.700 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
-| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.000 / laboratory 2.700 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
+| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 2.800 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
+| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 2.800 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
+| Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 2.800 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
+| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.100 / laboratory 2.800 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス、4×11^111 格子フロンティア命名 | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
 | 統合版 | `sakagami_equations_v3_01.py` | 3.02-TetsushiWeb | 第1〜12式 + ガバナンス入力 | 疲労等は入力値。人間の状態は検知しない |
-| 検証付き演算 | `verified_compute.py` | laboratory 2.700 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
-| 既知恒等式照合 | `reference_check.py` | laboratory 2.700 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
+| 検証付き演算 | `verified_compute.py` | laboratory 2.800 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
+| 既知恒等式照合 | `reference_check.py` | laboratory 2.800 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
 | 検証スイート | `sakagami_core_validation_suite.py` | 2.100 | モデル問題の残差実測 | ALL_GREEN 固定表示は廃止。C/OpenMP 未実装 |
 | Valcuria Engine | `valcuria_engine_v1_100.py` | 1.110 | Hardy Z(t) 探索・幾何 | リーマン予想の証明ではない。ファイル名は互換のため維持 |
 | Juno-Val Audit Core | `juno_val_audit_core_v1_200.c` | 1.200 | 文字列指標の監査 | GREEN は設定パターン未検出のみ |
@@ -38,7 +38,7 @@
 | Status report | `kindrithia_system_status_report_v1_0.py` | 1.1 | ファイル有無の報告 | ハードコードの合格件数は使わない |
 | 宇宙論モデル | `tetsushi_cosmology_v3_00.py` | 3.00 | 仮説シミュレーション | 観測結果ではない |
 | Gemini bridge | `sakagami_gemini_bridge.py` | 1.000 | 任意の実験用送信 | 既定はドライラン |
-| てっちゃん予想（互換） | `てっちゃん予想` | 1.002 | 有限サンプル | 数学的証明ではない。現行検出器は v2.000 |
+| てっちゃん予想（互換） | `てっちゃん予想` | 1.002 | 有限サンプル | 数学的証明ではない。現行検出器は v2.100 |
 | Casimir simulator | `sakagami_repulsive_gradient_casimir_simulator.py` | 1.001 | 仮説シミュレーション | 旧名の U+2060 を除去 |
 | Warp gap note | `実際問題ワープに足りないアレコレ` | 1.006 | C 診断コード | 物理的肯定ではない |
 
@@ -58,6 +58,7 @@
 - 2026-12-27: 公開研究室版を v2.500 とし、物質化済み第112〜11111式を `{0..10}^{111}` の遅延 BigInt 補正格子へ埋め込んだ。`11**111` は観測可能な宇宙の原子数規模を超えるため全列挙せず、第1〜11111式の既存数値結果は維持する。
 - 2026-12-27: 公開研究室版を v2.600 とし、Kindrithia Unified Pipeline v1.0 により第1〜11111式と任意の 11^111 格子状態へ論文調の仮説注釈レポートと AI ログを付与できるようにした。生成物は構造化注釈記録であり、査読・物理的証明・最終理論ではない。
 - 2026-12-27: 公開研究室版を v2.700 とし、てっちゃん予想 v2.000 の有限ステップ有界軌道検出器を4層カタログと Kindrithia Unified Pipeline に接続した。有限サンプルは思考実験であり、非終端性・物理法則・査読の証明ではない。
+- 2026-12-27: 公開研究室版を v2.800 とし、てっちゃん予想 v2.100 で 4×11^111 記号仮説空間の格子フロンティア・ハウスクラス10種と Valcuria 決定論的命名を追加した。全エントリは `仮説` / `NOT_VERIFIED` であり、空間の全列挙や完全ダンプは行わない。
 
 ---
 
