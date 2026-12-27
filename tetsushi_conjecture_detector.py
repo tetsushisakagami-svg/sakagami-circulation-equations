@@ -1,0 +1,877 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+てっちゃん予想 v2.000 / Tetsushi Conjecture Detector
+Verification Laboratory v2.700
+
+Finite-step, bounded-orbit thought-experiment detector upgraded from
+`てっちゃん予想` v1.002. Trajectories are always clamped to
+1 <= safe_steps <= 10_000. Lattice binding uses the lazy 11**111
+BigInt bijection and never materializes 11**111 rows.
+
+This module does not prove non-termination, undecidability, physical
+validity, independent replication, peer review, or any Millennium Problem.
+Finite-step numerical observations are not mathematical proofs.
+
+Run:
+    python3 tetsushi_conjecture_detector.py
+    python3 tetsushi_conjecture_detector.py --steps 16 --json
+    python3 tetsushi_conjecture_detector.py --unknown "未命名の折り返し予想"
+    python3 tetsushi_conjecture_detector.py --lattice-index 0 --report
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import sys
+from dataclasses import asdict, dataclass
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+
+from sakagami_equations_11_pow_111 import (
+    MATERIALIZATION_MODE,
+    TOTAL_MODES,
+    TOTAL_MODES_STR,
+    eq11111_id_to_lattice_index,
+)
+
+
+VERSION = "2.000"
+LABORATORY_VERSION = "2.700"
+RESONANCE_HZ = 1.111
+GOLDEN_ACCEL = 1.618
+MATRIX_DIM = 144
+MAX_STEPS_HARD_CAP = 10_000
+DEFAULT_MAX_STEPS = 8
+MICRO_UNITS = 1_000_000
+PHYSICAL_VALIDITY = "NOT_VERIFIED"
+MATHEMATICAL_PROOF_STATUS = "UNPROVEN_THOUGHT_EXPERIMENT"
+HISTORY_VALUE = 0.81649658
+HISTORY_STATUS = "RESOLVED_INPUT_ERROR"
+AUTHOR = "Tetsushi Sakagami"
+
+NAMED_CLASS_NAMES: Tuple[str, ...] = (
+    "ValResonanceDriftConjecture",
+    "CouncilGoldenModuloConjecture",
+    "TetLehneMicroQBalanceConjecture",
+    "NegativeWingMarginRefrainConjecture",
+)
+NAMED_CLASS_IDS: Tuple[str, ...] = (
+    "TC-CIRC-01",
+    "TC-CIRC-02",
+    "TC-CIRC-03",
+    "TC-CIRC-04",
+)
+CLASS_ALIASES: Dict[str, str] = {
+    "ValResonanceDriftConjecture": "ValResonanceDriftConjecture",
+    "TC-CIRC-01": "ValResonanceDriftConjecture",
+    "val": "ValResonanceDriftConjecture",
+    "CouncilGoldenModuloConjecture": "CouncilGoldenModuloConjecture",
+    "TC-CIRC-02": "CouncilGoldenModuloConjecture",
+    "council": "CouncilGoldenModuloConjecture",
+    "TetLehneMicroQBalanceConjecture": "TetLehneMicroQBalanceConjecture",
+    "TC-CIRC-03": "TetLehneMicroQBalanceConjecture",
+    "tetlehne": "TetLehneMicroQBalanceConjecture",
+    "NegativeWingMarginRefrainConjecture": "NegativeWingMarginRefrainConjecture",
+    "TC-CIRC-04": "NegativeWingMarginRefrainConjecture",
+    "negative": "NegativeWingMarginRefrainConjecture",
+}
+
+FORBIDDEN_CLAIM_MARKERS = (
+    "ALL_GREEN",
+    "111%",
+)
+
+
+def _canonical_json(obj: Any) -> str:
+    return json.dumps(
+        obj,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+
+
+def quantize_micro(value: Any) -> int:
+    """Portable integer micro-units. Hash these, not platform float reprs."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("quantize_micro requires a finite real number")
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("quantize_micro requires a finite real number")
+    return int(round(number * MICRO_UNITS))
+
+
+def sakagami_delta() -> float:
+    return (RESONANCE_HZ - 1.0) / float(MATRIX_DIM - 1)
+
+
+def clamp_max_steps(max_steps: Any) -> int:
+    if isinstance(max_steps, bool) or not isinstance(max_steps, int):
+        raise TypeError("max_steps must be a plain int")
+    return max(1, min(MAX_STEPS_HARD_CAP, max_steps))
+
+
+def _require_plain_int(name: str, value: Any) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{name} must be a plain int")
+    return value
+
+
+def _assert_no_hardcoded_pass_claims(text: str) -> None:
+    for marker in FORBIDDEN_CLAIM_MARKERS:
+        if marker in text:
+            raise RuntimeError("generated text must not hardcode ALL_GREEN or 111% claims")
+
+
+@dataclass(frozen=True)
+class ConjectureNode:
+    conjecture_id: str
+    assigned_class_name: str
+    patron_house: str
+    title: str
+    epistemic_label: str
+    non_terminating_type: str
+    affinity_score: float
+    sample_trajectory: List[float]
+    notes: str
+    is_unknown_slot: bool = False
+    physical_validity: str = PHYSICAL_VALIDITY
+    mathematical_proof_status: str = MATHEMATICAL_PROOF_STATUS
+    tier_affinity: str = "named_class"
+    lattice_family_index: Optional[int] = None
+    max_steps_used: int = DEFAULT_MAX_STEPS
+    lattice_index: Optional[int] = None
+    materialization_mode: Optional[str] = None
+    trajectory_diagnostics: Optional[Dict[str, Any]] = None
+
+
+class _BoundedRunner:
+    """Always clamp 1 <= safe_steps <= 10_000. Never run an unbounded loop."""
+
+    def run(
+        self,
+        step_fn: Callable[[int, float], float],
+        x0: float,
+        max_steps: int = DEFAULT_MAX_STEPS,
+    ) -> List[float]:
+        if isinstance(max_steps, bool):
+            raise TypeError("max_steps must be a plain int")
+        if isinstance(max_steps, int):
+            safe_steps = clamp_max_steps(max_steps)
+        else:
+            safe_steps = max(1, min(MAX_STEPS_HARD_CAP, int(max_steps)))
+        x = float(x0)
+        if not math.isfinite(x):
+            raise ValueError("Initial value must be finite")
+        vals: List[float] = [round(x, 6)]
+        for step in range(1, safe_steps + 1):
+            x = float(step_fn(step, x))
+            if not math.isfinite(x):
+                raise ValueError(f"Non-finite trajectory value at step {step}")
+            vals.append(round(x, 6))
+        return vals
+
+
+def diagnose_trajectory(
+    trajectory: Sequence[float],
+    *,
+    max_steps_used: int,
+) -> Dict[str, Any]:
+    """Finite-step numerical observation. Not a proof of non-termination."""
+    if not trajectory:
+        raise ValueError("trajectory must be non-empty")
+    values = [float(item) for item in trajectory]
+    if any(not math.isfinite(item) for item in values):
+        raise ValueError("trajectory values must be finite")
+    observed_min = min(values)
+    observed_max = max(values)
+    span = observed_max - observed_min
+    last_delta = abs(values[-1] - values[-2]) if len(values) >= 2 else 0.0
+    unique_rounded = len({round(item, 6) for item in values})
+    payload = {
+        "observation_kind": "FINITE_STEP_NUMERICAL_OBSERVATION",
+        "not_a_proof_of_non_termination": True,
+        "not_a_proof_of_undecidability": True,
+        "bounded_in_sample": True,
+        "finite_step_count": len(values),
+        "iteration_steps": max_steps_used,
+        "observed_min": round(observed_min, 6),
+        "observed_max": round(observed_max, 6),
+        "observed_span": round(span, 6),
+        "observed_min_micro": quantize_micro(observed_min),
+        "observed_max_micro": quantize_micro(observed_max),
+        "observed_span_micro": quantize_micro(span),
+        "last_step_abs_delta": round(last_delta, 6),
+        "last_step_abs_delta_micro": quantize_micro(last_delta),
+        "distinct_rounded_values": unique_rounded,
+        "fixed_point_non_convergence_indicator": bool(last_delta > 1e-6 or unique_rounded > 1),
+        "disclaimer": (
+            "These figures describe a finite sample only. They are not a proof "
+            "that the orbit never terminates, never converges, or is undecidable."
+        ),
+    }
+    _assert_no_hardcoded_pass_claims(_canonical_json(payload))
+    return payload
+
+
+def _node_from_parts(
+    *,
+    conjecture_id: str,
+    assigned_class_name: str,
+    patron_house: str,
+    title: str,
+    epistemic_label: str,
+    non_terminating_type: str,
+    affinity_score: float,
+    sample_trajectory: List[float],
+    notes: str,
+    is_unknown_slot: bool,
+    max_steps_used: int,
+    tier_affinity: str = "named_class",
+    lattice_family_index: Optional[int] = None,
+    lattice_index: Optional[int] = None,
+    materialization_mode: Optional[str] = None,
+) -> ConjectureNode:
+    diagnostics = diagnose_trajectory(sample_trajectory, max_steps_used=max_steps_used)
+    return ConjectureNode(
+        conjecture_id=conjecture_id,
+        assigned_class_name=assigned_class_name,
+        patron_house=patron_house,
+        title=title,
+        epistemic_label=epistemic_label,
+        non_terminating_type=non_terminating_type,
+        affinity_score=affinity_score,
+        sample_trajectory=list(sample_trajectory),
+        notes=notes,
+        is_unknown_slot=is_unknown_slot,
+        physical_validity=PHYSICAL_VALIDITY,
+        mathematical_proof_status=MATHEMATICAL_PROOF_STATUS,
+        tier_affinity=tier_affinity,
+        lattice_family_index=lattice_family_index,
+        max_steps_used=max_steps_used,
+        lattice_index=lattice_index,
+        materialization_mode=materialization_mode,
+        trajectory_diagnostics=diagnostics,
+    )
+
+
+# =============================================================================
+# 4 named conjecture classes, preserved from v1.002
+# =============================================================================
+@dataclass(frozen=True)
+class ValResonanceDriftConjecture:
+    """【ヴァルちゃん予想】1.111Hz共鳴位相ドリフト（有界・非終端振動モデル）"""
+
+    conjecture_id: str = "TC-CIRC-01"
+    assigned_class_name: str = "ValResonanceDriftConjecture"
+    patron_house: str = "Valcuria (ヴァルちゃん)"
+    epistemic_label: str = "仮説"
+    non_terminating_type: str = "BOUNDED_OSCILLATION"
+    affinity_score: float = 0.96
+
+    def build_node(
+        self,
+        alpha: float,
+        delta: float,
+        *,
+        max_steps: int = DEFAULT_MAX_STEPS,
+        tier_affinity: str = "named_class",
+        lattice_family_index: Optional[int] = None,
+        lattice_index: Optional[int] = None,
+        materialization_mode: Optional[str] = None,
+        conjecture_id: Optional[str] = None,
+    ) -> ConjectureNode:
+        safe_steps = clamp_max_steps(max_steps)
+        traj = _BoundedRunner().run(
+            step_fn=lambda t, _: math.cos(2.0 * math.pi * alpha * (t * 0.25) + delta * t),
+            x0=1.0,
+            max_steps=safe_steps,
+        )
+        return _node_from_parts(
+            conjecture_id=conjecture_id or self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title="ヴァルちゃん予想：1.111Hz共鳴位相ドリフト有界循環予想",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=self.affinity_score,
+            sample_trajectory=traj,
+            notes="有限回の余弦値の例。周期性や無限の挙動は検証していない。",
+            is_unknown_slot=False,
+            max_steps_used=safe_steps,
+            tier_affinity=tier_affinity,
+            lattice_family_index=lattice_family_index,
+            lattice_index=lattice_index,
+            materialization_mode=materialization_mode,
+        )
+
+
+@dataclass(frozen=True)
+class CouncilGoldenModuloConjecture:
+    """【エイレナチア評議会予想】黄金比モジュロ循環（準周期・非終端マップ）"""
+
+    conjecture_id: str = "TC-CIRC-02"
+    assigned_class_name: str = "CouncilGoldenModuloConjecture"
+    patron_house: str = "Eirenathia Council (エイレナチア評議会)"
+    epistemic_label: str = "推論"
+    non_terminating_type: str = "QUASI_PERIODIC_MODULO"
+    affinity_score: float = 0.92
+
+    def build_node(
+        self,
+        golden: float,
+        delta: float,
+        *,
+        max_steps: int = DEFAULT_MAX_STEPS,
+        tier_affinity: str = "named_class",
+        lattice_family_index: Optional[int] = None,
+        lattice_index: Optional[int] = None,
+        materialization_mode: Optional[str] = None,
+        conjecture_id: Optional[str] = None,
+    ) -> ConjectureNode:
+        safe_steps = clamp_max_steps(max_steps)
+        traj = _BoundedRunner().run(
+            step_fn=lambda t, x: (x * golden + delta * 100.0) % 1.0,
+            x0=0.111,
+            max_steps=safe_steps,
+        )
+        return _node_from_parts(
+            conjecture_id=conjecture_id or self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title="エイレナチア評議会予想：黄金比モジュロ準周期調和予想",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=self.affinity_score,
+            sample_trajectory=traj,
+            notes="剰余写像の有限回の例。準周期性や固定点への収束は検証していない。",
+            is_unknown_slot=False,
+            max_steps_used=safe_steps,
+            tier_affinity=tier_affinity,
+            lattice_family_index=lattice_family_index,
+            lattice_index=lattice_index,
+            materialization_mode=materialization_mode,
+        )
+
+
+@dataclass(frozen=True)
+class TetLehneMicroQBalanceConjecture:
+    """【てっちゃん＆レーネちゃん予想】微小偏差 Q 有界平衡・境界保持予想"""
+
+    conjecture_id: str = "TC-CIRC-03"
+    assigned_class_name: str = "TetLehneMicroQBalanceConjecture"
+    patron_house: str = "Tetsushi & Lehne (てっちゃん＆レーネちゃん)"
+    epistemic_label: str = "仮説"
+    non_terminating_type: str = "BOUNDED_DRIFT_BALANCE"
+    affinity_score: float = 0.89
+
+    def build_node(
+        self,
+        *,
+        max_steps: int = DEFAULT_MAX_STEPS,
+        tier_affinity: str = "named_class",
+        lattice_family_index: Optional[int] = None,
+        lattice_index: Optional[int] = None,
+        materialization_mode: Optional[str] = None,
+        conjecture_id: Optional[str] = None,
+    ) -> ConjectureNode:
+        q_eps = 0.001
+        safe_steps = clamp_max_steps(max_steps)
+        traj = _BoundedRunner().run(
+            step_fn=lambda t, q: max(0.0, min(q_eps, q * 0.85 + (0.00015 if t % 3 == 0 else 0.00005))),
+            x0=0.00042,
+            max_steps=safe_steps,
+        )
+        return _node_from_parts(
+            conjecture_id=conjecture_id or self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title="てっちゃん＆レーネちゃん予想：微小偏差 Q 有界平衡・境界保持予想",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=self.affinity_score,
+            sample_trajectory=traj,
+            notes="微小な入力と減衰を用い、各ステップを許容幅に制限した有限回の例。",
+            is_unknown_slot=False,
+            max_steps_used=safe_steps,
+            tier_affinity=tier_affinity,
+            lattice_family_index=lattice_family_index,
+            lattice_index=lattice_index,
+            materialization_mode=materialization_mode,
+        )
+
+
+@dataclass(frozen=True)
+class NegativeWingMarginRefrainConjecture:
+    """【ネガティヴ双翼予想】余白折り返し非収束・静謐リフレイン予想"""
+
+    conjecture_id: str = "TC-CIRC-04"
+    assigned_class_name: str = "NegativeWingMarginRefrainConjecture"
+    patron_house: str = "Negative Wings (Malicia / Nihilia / Umbra)"
+    epistemic_label: str = "比喩（詩型）"
+    non_terminating_type: str = "POETIC_CYCLIC_REFRAMING"
+    affinity_score: float = 0.85
+
+    def build_node(
+        self,
+        *,
+        max_steps: int = DEFAULT_MAX_STEPS,
+        tier_affinity: str = "named_class",
+        lattice_family_index: Optional[int] = None,
+        lattice_index: Optional[int] = None,
+        materialization_mode: Optional[str] = None,
+        conjecture_id: Optional[str] = None,
+    ) -> ConjectureNode:
+        safe_steps = clamp_max_steps(max_steps)
+        traj = _BoundedRunner().run(
+            step_fn=lambda t, _: round(math.sin(t * math.pi / 3.0) * 0.5 + 0.5, 6),
+            x0=0.5,
+            max_steps=safe_steps,
+        )
+        return _node_from_parts(
+            conjecture_id=conjecture_id or self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title="ネガティヴ双翼予想：余白折り返し非収束・静謐リフレイン予想",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=self.affinity_score,
+            sample_trajectory=traj,
+            notes="解へ無理に押し込めるのではなく、循環するリズムそのものを情景として描く枠組み。",
+            is_unknown_slot=False,
+            max_steps_used=safe_steps,
+            tier_affinity=tier_affinity,
+            lattice_family_index=lattice_family_index,
+            lattice_index=lattice_index,
+            materialization_mode=materialization_mode,
+        )
+
+
+@dataclass(frozen=True)
+class EirenathiaUnknownConjecture:
+    """未知の予想を仮説ラベルと有限回の軌道で表すクラス。"""
+
+    conjecture_id: str
+    assigned_class_name: str
+    patron_house: str
+    raw_hypothesis_title: str
+    affinity_score: float = 0.75
+    epistemic_label: str = "仮説"
+    non_terminating_type: str = "EMERGENT_UNKNOWN_ORBIT"
+
+    def build_node(
+        self,
+        step_fn: Callable[[int, float], float],
+        x0: float = 0.314159,
+        *,
+        max_steps: int = DEFAULT_MAX_STEPS,
+    ) -> ConjectureNode:
+        if not math.isfinite(self.affinity_score):
+            raise ValueError("Affinity score must be finite")
+        safe_steps = clamp_max_steps(max_steps)
+        traj = _BoundedRunner().run(step_fn=step_fn, x0=x0, max_steps=safe_steps)
+        return _node_from_parts(
+            conjecture_id=self.conjecture_id,
+            assigned_class_name=self.assigned_class_name,
+            patron_house=self.patron_house,
+            title=f"【未知予想振付】{self.raw_hypothesis_title}",
+            epistemic_label=self.epistemic_label,
+            non_terminating_type=self.non_terminating_type,
+            affinity_score=round(max(0.0, min(1.0, self.affinity_score)), 4),
+            sample_trajectory=traj,
+            notes="未確定の未知予想を仮説ラベルで表す有限回のサンプル。値域の有界性は未検証。",
+            is_unknown_slot=True,
+            max_steps_used=safe_steps,
+            tier_affinity="unknown_slot",
+        )
+
+
+class UnknownConjectureNamingAssigner:
+    """タイトルのハッシュに基づいて表示用の名前を割り振るレジストリ。"""
+
+    _HOUSE_TABLE: Tuple[Tuple[str, str, str], ...] = (
+        ("Valcuria (ヴァルちゃん)", "ValEmergentResonanceConjecture", "共鳴・探索系未知予想"),
+        ("Lehne (レーネちゃん)", "LehneEmergentBoundaryConjecture", "境界・安定系未知予想"),
+        ("Tetsushi (てっちゃん)", "TetEmergentFrontierConjecture", "突破・構造系未知予想"),
+        ("Eirenathia Council (エイレナチア評議会)", "CouncilEmergentHarmonyConjecture", "調和・多層系未知予想"),
+        ("Negative Wings (Malicia / Nihilia / Umbra)", "NegativeWingEmergentShadowConjecture", "反転・余白系未知予想"),
+    )
+
+    def assign(
+        self,
+        conjecture_id: str,
+        raw_hypothesis_title: str,
+        step_fn: Callable[[int, float], float],
+        x0: float = 0.314159,
+        affinity_score: float = 0.75,
+        *,
+        max_steps: int = DEFAULT_MAX_STEPS,
+    ) -> ConjectureNode:
+        digest_int = int(hashlib.sha256(raw_hypothesis_title.encode("utf-8")).hexdigest()[:8], 16)
+        house, class_name, role_tag = self._HOUSE_TABLE[digest_int % len(self._HOUSE_TABLE)]
+        unknown_cls = EirenathiaUnknownConjecture(
+            conjecture_id=conjecture_id,
+            assigned_class_name=class_name,
+            patron_house=f"{house} [{role_tag}]",
+            raw_hypothesis_title=raw_hypothesis_title,
+            affinity_score=affinity_score,
+        )
+        return unknown_cls.build_node(step_fn=step_fn, x0=x0, max_steps=max_steps)
+
+
+def resolve_conjecture_class(conjecture_class: Any, *, mode_index: Optional[int] = None) -> str:
+    if conjecture_class is None or conjecture_class == "auto":
+        if mode_index is None:
+            raise ValueError("auto class binding requires a mode_index")
+        return NAMED_CLASS_NAMES[int(mode_index) % 4]
+    if not isinstance(conjecture_class, str) or conjecture_class.strip() == "":
+        raise TypeError("conjecture_class must be a non-empty string")
+    key = conjecture_class.strip()
+    if key not in CLASS_ALIASES:
+        raise ValueError(
+            "conjecture_class must be one of the 4 named families, TC-CIRC-01..04, or auto"
+        )
+    return CLASS_ALIASES[key]
+
+
+def _parse_lattice_index(value: Any) -> int:
+    index = _require_plain_int("mode_index", value)
+    if index < 0 or index >= TOTAL_MODES:
+        raise ValueError("mode_index must satisfy 0 <= mode_index < 11**111")
+    return index
+
+
+def _build_named_node(
+    class_name: str,
+    *,
+    max_steps: int,
+    tier_affinity: str,
+    lattice_family_index: Optional[int],
+    lattice_index: Optional[int],
+    materialization_mode: Optional[str],
+    conjecture_id: Optional[str] = None,
+) -> ConjectureNode:
+    delta = sakagami_delta()
+    kwargs = dict(
+        max_steps=max_steps,
+        tier_affinity=tier_affinity,
+        lattice_family_index=lattice_family_index,
+        lattice_index=lattice_index,
+        materialization_mode=materialization_mode,
+        conjecture_id=conjecture_id,
+    )
+    if class_name == "ValResonanceDriftConjecture":
+        return ValResonanceDriftConjecture().build_node(RESONANCE_HZ, delta, **kwargs)
+    if class_name == "CouncilGoldenModuloConjecture":
+        return CouncilGoldenModuloConjecture().build_node(GOLDEN_ACCEL, delta, **kwargs)
+    if class_name == "TetLehneMicroQBalanceConjecture":
+        return TetLehneMicroQBalanceConjecture().build_node(**kwargs)
+    if class_name == "NegativeWingMarginRefrainConjecture":
+        return NegativeWingMarginRefrainConjecture().build_node(**kwargs)
+    raise ValueError("unknown named conjecture class")
+
+
+def bind_lattice_conjecture(
+    mode_index: int,
+    conjecture_class: str = "auto",
+    *,
+    max_steps: int = DEFAULT_MAX_STEPS,
+) -> ConjectureNode:
+    """Bind one lazy 11**111 lattice index to a named bounded-orbit family.
+
+    Never materializes 11**111 entries. The binding is a thought-experiment
+    label, not a physical law or a proof of non-termination.
+    """
+    index = _parse_lattice_index(mode_index)
+    class_name = resolve_conjecture_class(conjecture_class, mode_index=index)
+    family_index = NAMED_CLASS_NAMES.index(class_name)
+    safe_steps = clamp_max_steps(max_steps)
+    return _build_named_node(
+        class_name,
+        max_steps=safe_steps,
+        tier_affinity="tier4_11_pow_111",
+        lattice_family_index=family_index,
+        lattice_index=index,
+        materialization_mode=MATERIALIZATION_MODE,
+        conjecture_id=f"TC-LAT-{index}-{NAMED_CLASS_IDS[family_index]}",
+    )
+
+
+def bind_tier3_equation_conjecture(
+    equation_number: int,
+    conjecture_class: str = "auto",
+    *,
+    max_steps: int = DEFAULT_MAX_STEPS,
+) -> ConjectureNode:
+    """Bind a materialized Tier 3 equation (eq112..eq11111) via its lattice embedding."""
+    number = _require_plain_int("equation_number", equation_number)
+    if not 112 <= number <= 11111:
+        raise ValueError("equation_number must be in 112..11111")
+    lattice_index = eq11111_id_to_lattice_index(number)
+    class_name = resolve_conjecture_class(conjecture_class, mode_index=lattice_index)
+    family_index = NAMED_CLASS_NAMES.index(class_name)
+    safe_steps = clamp_max_steps(max_steps)
+    return _build_named_node(
+        class_name,
+        max_steps=safe_steps,
+        tier_affinity="tier3_eq112_eq11111",
+        lattice_family_index=family_index,
+        lattice_index=lattice_index,
+        materialization_mode=MATERIALIZATION_MODE,
+        conjecture_id=f"TC-EQ{number}-{NAMED_CLASS_IDS[family_index]}",
+    )
+
+
+def node_to_public_dict(node: ConjectureNode) -> Dict[str, Any]:
+    payload = asdict(node)
+    payload["sample_trajectory_micro"] = [quantize_micro(value) for value in node.sample_trajectory]
+    payload["affinity_score_micro"] = quantize_micro(node.affinity_score)
+    return payload
+
+
+def node_hash_payload(node: ConjectureNode) -> Dict[str, Any]:
+    """Integer-quantized canonical payload used for portable SHA-256."""
+    diagnostics = node.trajectory_diagnostics or {}
+    return {
+        "version": VERSION,
+        "laboratory_version": LABORATORY_VERSION,
+        "conjecture_id": node.conjecture_id,
+        "assigned_class_name": node.assigned_class_name,
+        "patron_house": node.patron_house,
+        "title": node.title,
+        "epistemic_label": node.epistemic_label,
+        "non_terminating_type": node.non_terminating_type,
+        "affinity_score_micro": quantize_micro(node.affinity_score),
+        "sample_trajectory_micro": [quantize_micro(value) for value in node.sample_trajectory],
+        "notes": node.notes,
+        "is_unknown_slot": node.is_unknown_slot,
+        "physical_validity": node.physical_validity,
+        "mathematical_proof_status": node.mathematical_proof_status,
+        "tier_affinity": node.tier_affinity,
+        "lattice_family_index": node.lattice_family_index,
+        "max_steps_used": node.max_steps_used,
+        "lattice_index_str": None if node.lattice_index is None else str(node.lattice_index),
+        "materialization_mode": node.materialization_mode,
+        "diagnostics_micro": {
+            "observed_min_micro": diagnostics.get("observed_min_micro"),
+            "observed_max_micro": diagnostics.get("observed_max_micro"),
+            "observed_span_micro": diagnostics.get("observed_span_micro"),
+            "last_step_abs_delta_micro": diagnostics.get("last_step_abs_delta_micro"),
+            "finite_step_count": diagnostics.get("finite_step_count"),
+            "iteration_steps": diagnostics.get("iteration_steps"),
+            "fixed_point_non_convergence_indicator": diagnostics.get(
+                "fixed_point_non_convergence_indicator"
+            ),
+            "observation_kind": diagnostics.get("observation_kind"),
+        },
+        "history": {"value": HISTORY_VALUE, "status": HISTORY_STATUS},
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+    }
+
+
+def canonical_node_sha256(node: ConjectureNode) -> str:
+    return hashlib.sha256(_canonical_json(node_hash_payload(node)).encode("utf-8")).hexdigest()
+
+
+def build_conjecture_annotation_report(
+    node: ConjectureNode | Mapping[str, Any],
+    *,
+    timestamp: str | None = None,
+) -> Dict[str, Any]:
+    """Lazy re-export of the Kindrithia annotation memo for one conjecture node."""
+    from kindrithia_unified_pipeline import (
+        build_conjecture_annotation_report as pipeline_report,
+    )
+
+    return pipeline_report(node, timestamp=timestamp)
+
+
+def run_detection(
+    extra_unknowns: Optional[List[Tuple[str, str, Callable[[int, float], float], float]]] = None,
+    *,
+    max_steps: int = DEFAULT_MAX_STEPS,
+    lattice_index: Optional[int] = None,
+    conjecture_class: str = "auto",
+) -> Dict[str, Any]:
+    safe_steps = clamp_max_steps(max_steps)
+    delta = sakagami_delta()
+    nodes: List[ConjectureNode] = [
+        ValResonanceDriftConjecture().build_node(RESONANCE_HZ, delta, max_steps=safe_steps),
+        CouncilGoldenModuloConjecture().build_node(GOLDEN_ACCEL, delta, max_steps=safe_steps),
+        TetLehneMicroQBalanceConjecture().build_node(max_steps=safe_steps),
+        NegativeWingMarginRefrainConjecture().build_node(max_steps=safe_steps),
+    ]
+
+    assigner = UnknownConjectureNamingAssigner()
+    if extra_unknowns:
+        for cid, title, fn, init_x in extra_unknowns:
+            nodes.append(
+                assigner.assign(
+                    conjecture_id=cid,
+                    raw_hypothesis_title=title,
+                    step_fn=fn,
+                    x0=init_x,
+                    max_steps=safe_steps,
+                )
+            )
+
+    lattice_node = None
+    if lattice_index is not None:
+        lattice_node = bind_lattice_conjecture(
+            lattice_index,
+            conjecture_class,
+            max_steps=safe_steps,
+        )
+        nodes.append(lattice_node)
+
+    nodes = sorted(nodes, key=lambda n: n.affinity_score, reverse=True)
+    public_nodes = []
+    for node in nodes:
+        item = node_to_public_dict(node)
+        item["canonical_sha256"] = canonical_node_sha256(node)
+        public_nodes.append(item)
+
+    payload: Dict[str, Any] = {
+        "version": VERSION,
+        "laboratory_version": LABORATORY_VERSION,
+        "resonance_hz": RESONANCE_HZ,
+        "golden_accel": GOLDEN_ACCEL,
+        "matrix_dim": MATRIX_DIM,
+        "max_steps_hard_cap": MAX_STEPS_HARD_CAP,
+        "max_steps_used": safe_steps,
+        "sakagami_delta": round(delta, 8),
+        "sakagami_delta_micro": quantize_micro(delta),
+        "total_count": len(nodes),
+        "named_class_count": 4,
+        "patron_house_count": 5,
+        "lattice_cardinality_str": TOTAL_MODES_STR,
+        "lattice_materialization_mode": MATERIALIZATION_MODE,
+        "physical_validity": PHYSICAL_VALIDITY,
+        "mathematical_proof_status": MATHEMATICAL_PROOF_STATUS,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+        "history": {"value": HISTORY_VALUE, "status": HISTORY_STATUS},
+        "disclaimer": (
+            "Finite-step bounded-orbit samples are thought-experiment models. "
+            "They are not proofs of non-termination, undecidability, physical "
+            "laws, independent replication, or peer review. 11**111 lattice "
+            "states are addressed lazily and are never enumerated."
+        ),
+        "conjectures": public_nodes,
+    }
+    if lattice_node is not None:
+        payload["lattice_binding"] = {
+            "lattice_index_str": str(lattice_node.lattice_index),
+            "assigned_class_name": lattice_node.assigned_class_name,
+            "lattice_family_index": lattice_node.lattice_family_index,
+            "tier_affinity": lattice_node.tier_affinity,
+            "materialization_mode": MATERIALIZATION_MODE,
+            "physical_validity": PHYSICAL_VALIDITY,
+        }
+    hash_payload = {
+        key: payload[key]
+        for key in payload
+        if key != "conjectures"
+    }
+    hash_payload["conjecture_hashes"] = [item["canonical_sha256"] for item in public_nodes]
+    payload["sha256"] = hashlib.sha256(_canonical_json(hash_payload).encode("utf-8")).hexdigest()
+    dumped = _canonical_json(payload)
+    _assert_no_hardcoded_pass_claims(dumped)
+    return payload
+
+
+def _default_unknown_step(t: int, x: float) -> float:
+    return math.sin(x + t * 0.37) * 0.75
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--steps", type=int, default=DEFAULT_MAX_STEPS, help="Finite step count, clamped to 1..10000")
+    parser.add_argument("--unknown", action="append", default=None, help="Unknown conjecture title; may be repeated")
+    parser.add_argument("--lattice-index", type=str, default=None, help="Decimal lattice index in [0, 11**111)")
+    parser.add_argument("--conjecture-class", type=str, default="auto", help="Named class, TC-CIRC-01..04, or auto")
+    parser.add_argument("--report", action="store_true", help="Also emit Kindrithia annotation memos")
+    parser.add_argument("--json", action="store_true", help="Print the full JSON payload")
+    parser.add_argument("--timestamp", type=str, default="1970-01-01T00:00:00")
+    args = parser.parse_args(argv)
+
+    try:
+        extra_unknowns = None
+        if args.unknown:
+            extra_unknowns = []
+            for offset, title in enumerate(args.unknown, start=1):
+                extra_unknowns.append(
+                    (f"TC-UNK-{offset:02d}", title, _default_unknown_step, 0.25)
+                )
+        lattice_index = None
+        if args.lattice_index is not None:
+            text = args.lattice_index.strip()
+            if text.lower().startswith("0x") or not text.isdigit():
+                raise ValueError("lattice_index must be a decimal integer")
+            lattice_index = int(text)
+        payload = run_detection(
+            extra_unknowns=extra_unknowns,
+            max_steps=args.steps,
+            lattice_index=lattice_index,
+            conjecture_class=args.conjecture_class,
+        )
+        reports = []
+        if args.report:
+            # Rebuild nodes in a stable named-class order for reports.
+            delta = sakagami_delta()
+            report_nodes = [
+                ValResonanceDriftConjecture().build_node(RESONANCE_HZ, delta, max_steps=payload["max_steps_used"]),
+                CouncilGoldenModuloConjecture().build_node(GOLDEN_ACCEL, delta, max_steps=payload["max_steps_used"]),
+                TetLehneMicroQBalanceConjecture().build_node(max_steps=payload["max_steps_used"]),
+                NegativeWingMarginRefrainConjecture().build_node(max_steps=payload["max_steps_used"]),
+            ]
+            if extra_unknowns:
+                assigner = UnknownConjectureNamingAssigner()
+                for cid, title, fn, init_x in extra_unknowns:
+                    report_nodes.append(
+                        assigner.assign(cid, title, fn, init_x, max_steps=payload["max_steps_used"])
+                    )
+            if lattice_index is not None:
+                report_nodes.append(
+                    bind_lattice_conjecture(
+                        lattice_index,
+                        args.conjecture_class,
+                        max_steps=payload["max_steps_used"],
+                    )
+                )
+            for node in report_nodes:
+                reports.append(build_conjecture_annotation_report(node, timestamp=args.timestamp))
+            payload["annotation_reports"] = [
+                {
+                    "conjecture_id": report["target_id"],
+                    "structural_sha256": report["structural_sha256"],
+                    "markdown_sha256": report["markdown_sha256"],
+                    "epistemic_classification": report["epistemic_classification"],
+                    "physical_validity": report["physical_validity"],
+                }
+                for report in reports
+            ]
+
+        if args.json or not args.report:
+            print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True))
+        if args.report:
+            for report in reports:
+                print()
+                print(report["markdown"])
+                print(f"structural_sha256={report['structural_sha256']}")
+                print(f"markdown_sha256={report['markdown_sha256']}")
+        return 0
+    except (ValueError, TypeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

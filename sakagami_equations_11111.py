@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-阪上循環方程式群 11111式 仮説補正カタログ（Verification Laboratory v2.600）
+阪上循環方程式群 11111式 仮説補正カタログ（Verification Laboratory v2.700）
 
 eq1–eq8     : 主要8式。選択した入力についての数値検算対象。
 eq9–eq111   : 111式カタログの補講仮説。仮説 / HYPOTHESIS。
@@ -52,7 +52,7 @@ from sakagami_equations_111 import (
 )
 from sakagami_equations_extension import EXTENSION_VERSION
 
-LABORATORY_VERSION = "2.600"
+LABORATORY_VERSION = "2.700"
 CATALOG_VERSION = "2.400"
 EQUATION_COUNT = 11111
 BASE_EQUATION_COUNT = 111

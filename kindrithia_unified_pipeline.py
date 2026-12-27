@@ -3,7 +3,7 @@
 """
 Kindrithia Unified Pipeline v1.0
 KINDRITHIA-UNIFIED-PIPELINE-1.0
-Verification Laboratory v2.600
+Verification Laboratory v2.700
 
 Three-layer package for deterministic, paper-style hypothesis annotation
 reports and machine-readable AI logs over the four public catalog tiers:
@@ -28,6 +28,7 @@ Run:
     python3 kindrithia_unified_pipeline.py --eq 112 --ai-log
     python3 kindrithia_unified_pipeline.py --lattice-index 0
     python3 kindrithia_unified_pipeline.py --eq 9 --timestamp 2026-12-27T00:00:00 --json
+    python3 kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
 """
 
 from __future__ import annotations
@@ -69,7 +70,7 @@ from sakagami_equations_11_pow_111 import (
 PACKAGE_ID = "KINDRITHIA-UNIFIED-PIPELINE-1.0"
 AI_LOG_PACKAGE_ID = "KINDRITHIA-AI-LOG-TRANSLATOR-1.0"
 PIPELINE_VERSION = "1.0"
-LABORATORY_VERSION = "2.600"
+LABORATORY_VERSION = "2.700"
 AUTHOR = "Tetsushi Sakagami"
 ANNOTATION_BANNER = (
     "[Kindrithia Unified Pipeline — Structured Annotation Record; "
@@ -1044,6 +1045,310 @@ def generate_equation_annotation_report(
     return report
 
 
+def _coerce_conjecture_node(node: Any) -> Any:
+    from tetsushi_conjecture_detector import ConjectureNode
+
+    if isinstance(node, ConjectureNode):
+        return node
+    if not isinstance(node, Mapping) and hasattr(node, "conjecture_id") and hasattr(node, "sample_trajectory"):
+        node = {
+            "conjecture_id": node.conjecture_id,
+            "assigned_class_name": node.assigned_class_name,
+            "patron_house": node.patron_house,
+            "title": node.title,
+            "epistemic_label": node.epistemic_label,
+            "non_terminating_type": node.non_terminating_type,
+            "affinity_score": node.affinity_score,
+            "sample_trajectory": list(node.sample_trajectory),
+            "notes": node.notes,
+            "is_unknown_slot": getattr(node, "is_unknown_slot", False),
+            "physical_validity": getattr(node, "physical_validity", PHYSICAL_VALIDITY),
+            "mathematical_proof_status": getattr(
+                node, "mathematical_proof_status", "UNPROVEN_THOUGHT_EXPERIMENT"
+            ),
+            "tier_affinity": getattr(node, "tier_affinity", "named_class"),
+            "lattice_family_index": getattr(node, "lattice_family_index", None),
+            "max_steps_used": getattr(node, "max_steps_used", 8),
+            "lattice_index": getattr(node, "lattice_index", None),
+            "materialization_mode": getattr(node, "materialization_mode", None),
+            "trajectory_diagnostics": getattr(node, "trajectory_diagnostics", None),
+        }
+    if isinstance(node, Mapping):
+        required = (
+            "conjecture_id",
+            "assigned_class_name",
+            "patron_house",
+            "title",
+            "epistemic_label",
+            "non_terminating_type",
+            "affinity_score",
+            "sample_trajectory",
+            "notes",
+        )
+        missing = [key for key in required if key not in node]
+        if missing:
+            raise ValueError(f"conjecture node missing fields: {', '.join(missing)}")
+        return ConjectureNode(
+            conjecture_id=str(node["conjecture_id"]),
+            assigned_class_name=str(node["assigned_class_name"]),
+            patron_house=str(node["patron_house"]),
+            title=str(node["title"]),
+            epistemic_label=str(node["epistemic_label"]),
+            non_terminating_type=str(node["non_terminating_type"]),
+            affinity_score=float(node["affinity_score"]),
+            sample_trajectory=[float(value) for value in node["sample_trajectory"]],
+            notes=str(node["notes"]),
+            is_unknown_slot=bool(node.get("is_unknown_slot", False)),
+            physical_validity=str(node.get("physical_validity", PHYSICAL_VALIDITY)),
+            mathematical_proof_status=str(
+                node.get("mathematical_proof_status", "UNPROVEN_THOUGHT_EXPERIMENT")
+            ),
+            tier_affinity=str(node.get("tier_affinity", "named_class")),
+            lattice_family_index=node.get("lattice_family_index"),
+            max_steps_used=int(node.get("max_steps_used", 8)),
+            lattice_index=node.get("lattice_index"),
+            materialization_mode=node.get("materialization_mode"),
+            trajectory_diagnostics=node.get("trajectory_diagnostics"),
+        )
+    raise TypeError("node must be a ConjectureNode or mapping")
+
+
+def _conjecture_label(epistemic_label: str) -> Label:
+    if epistemic_label in VALID_LABELS:
+        return epistemic_label  # type: ignore[return-value]
+    if epistemic_label == TIER1_EPISTEMIC:
+        return "観測"
+    return "仮説"
+
+
+def conjecture_to_universe_state(node: Any) -> UniverseState:
+    resolved = _coerce_conjecture_node(node)
+    from tetsushi_conjecture_detector import canonical_node_sha256, quantize_micro
+
+    tensor_hash = canonical_node_sha256(resolved)
+    trajectory = list(resolved.sample_trajectory)
+    last_value = float(trajectory[-1]) if trajectory else 0.0
+    epoch = int(quantize_micro(resolved.affinity_score))
+    phase = float(resolved.max_steps_used) / 10_000.0
+    note_payload = {
+        "target_id": resolved.conjecture_id,
+        "assigned_class_name": resolved.assigned_class_name,
+        "epistemic_label": resolved.epistemic_label,
+        "physical_validity": PHYSICAL_VALIDITY,
+        "mathematical_proof_status": resolved.mathematical_proof_status,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+        "tier_affinity": resolved.tier_affinity,
+        "lattice_index_str": None if resolved.lattice_index is None else str(resolved.lattice_index),
+        "materialization_mode": resolved.materialization_mode,
+        "max_steps_used": resolved.max_steps_used,
+        "laboratory_version": LABORATORY_VERSION,
+        "package_id": PACKAGE_ID,
+        "history": {"value": HISTORY_VALUE, "status": HISTORY_STATUS},
+        "disclaimer": (
+            "Finite-step bounded-orbit samples are thought-experiment models. "
+            "They are not proofs of non-termination, physical validity, or peer review."
+        ),
+    }
+    return UniverseState(
+        epoch=epoch,
+        phase=phase,
+        state="bounded_orbit_thought_experiment",
+        tensor_hash=tensor_hash,
+        resonance=resolved.non_terminating_type,
+        deviation_Q=abs(last_value),
+        note=canonical_json(note_payload),
+    )
+
+
+def build_conjecture_annotation_report(
+    node: Any,
+    *,
+    timestamp: str | None = None,
+) -> dict[str, Any]:
+    """Structured annotation memo for one Tetsushi Conjecture v2.000 node."""
+    from tetsushi_conjecture_detector import (
+        MATHEMATICAL_PROOF_STATUS,
+        VERSION as CONJECTURE_VERSION,
+        canonical_node_sha256,
+        node_hash_payload,
+        node_to_public_dict,
+        quantize_micro,
+    )
+
+    resolved = _coerce_conjecture_node(node)
+    if resolved.physical_validity != PHYSICAL_VALIDITY:
+        raise ValueError("conjecture physical_validity must be NOT_VERIFIED")
+    if resolved.mathematical_proof_status != MATHEMATICAL_PROOF_STATUS:
+        raise ValueError("conjecture mathematical_proof_status must be UNPROVEN_THOUGHT_EXPERIMENT")
+    if resolved.epistemic_label not in VALID_LABELS:
+        raise ValueError("conjecture epistemic_label must be one of 観測, 推論, 仮説, 比喩（詩型）")
+
+    stamp = _now_timestamp(timestamp) if timestamp is not None else DEFAULT_TIMESTAMP
+    structural = node_hash_payload(resolved)
+    structural_sha256 = canonical_node_sha256(resolved)
+    tag = _conjecture_label(resolved.epistemic_label)
+    diagnostics = resolved.trajectory_diagnostics or {}
+    labels = [
+        labelify(
+            f"{resolved.conjecture_id} の認識論分類は {resolved.epistemic_label} である。",
+            tag,
+            note=resolved.assigned_class_name,
+        ),
+        labelify(
+            "有限ステップの軌道サンプルが得られた。これは計算結果の記録である。",
+            "推論",
+            note="finite-step observation is not a proof of non-termination",
+        ),
+        labelify(
+            "物理的意味・独立再現・査読・非終端性の数学的証明は未検証である。",
+            "仮説",
+            note="physical_validity: NOT_VERIFIED",
+        ),
+        labelify(
+            "循環・共鳴・余白といった語は作業用語または詩型比喩であり、測定値ではない。",
+            "比喩（詩型）",
+            note="metaphor is not a measurement",
+        ),
+    ]
+    lattice_lines = []
+    if resolved.lattice_index is not None:
+        lattice_lines = [
+            f"- Lattice index: `{resolved.lattice_index}`",
+            f"- Lattice family index: {resolved.lattice_family_index}",
+            f"- materialization_mode: `{resolved.materialization_mode}`",
+            f"- Lattice cardinality: `{TOTAL_MODES_STR}`",
+        ]
+    markdown = f"""# {resolved.title} — 構造化仮説注釈メモ
+Author: {AUTHOR}
+Date: {stamp}
+Version: v{LABORATORY_VERSION}
+Package ID: {PACKAGE_ID}
+Conjecture detector: tetsushi_conjecture_detector.py v{CONJECTURE_VERSION}
+Epistemic Classification: {resolved.epistemic_label}
+physical_validity: NOT_VERIFIED
+mathematical_proof_status: {resolved.mathematical_proof_status}
+
+{ANNOTATION_BANNER}
+
+---
+
+## Abstract
+{resolved.title} は、てっちゃん予想 v{CONJECTURE_VERSION} の有界軌道思考実験モデルです。
+担当は {resolved.patron_house}、型は `{resolved.non_terminating_type}` です。
+有限回の数値サンプルは、非終端性・決定不能性・物理法則・査読の証明ではありません。
+
+本記録は、物理的妥当性の確立、独立した第三者再現、査読、
+リーマン予想などミレニアム問題の証明、最終的な物理理論であることを主張しません。
+過去記録 {HISTORY_VALUE} は入力ミスとして {HISTORY_STATUS} のまま保持します。
+SHA-256 は改変検出用のチェックサムであり、署名や本人確認ではありません。
+
+## Plain-Language Overview
+この文書は、有限ステップで打ち切った軌道サンプルについて
+「何を計算しているか」と「何を主張していないか」を区別するための注釈メモです。
+査読済み論文ではなく、最終的な物理理論でもありません。
+11**111 格子へ結合する場合も、遅延 BigInt 全単射で1状態だけを扱い、全列挙はしません。
+
+## Mathematical Formulation and Structural Coordinates
+- Conjecture ID: `{resolved.conjecture_id}`
+- Class: `{resolved.assigned_class_name}`
+- Patron house: {resolved.patron_house}
+- Non-terminating type label: `{resolved.non_terminating_type}`
+- Affinity score (fixed or input, not a measured probability): {resolved.affinity_score}
+- Max steps used: {resolved.max_steps_used}
+- Trajectory length: {len(resolved.sample_trajectory)}
+- Canonical trajectory micro-units: `{[quantize_micro(v) for v in resolved.sample_trajectory]}`
+- Tier affinity: `{resolved.tier_affinity}`
+- Notes: {resolved.notes}
+{chr(10).join(lattice_lines)}
+
+## Finite-Step Trajectory Diagnostics
+- Observation kind: `{diagnostics.get("observation_kind")}`
+- Finite step count: {diagnostics.get("finite_step_count")}
+- Observed min / max / span: {diagnostics.get("observed_min")} / {diagnostics.get("observed_max")} / {diagnostics.get("observed_span")}
+- Fixed-point non-convergence indicator: {diagnostics.get("fixed_point_non_convergence_indicator")}
+- Disclaimer: {diagnostics.get("disclaimer")}
+
+## Epistemic Labeling Breakdown
+{chr(10).join(f"- {item}" for item in labels)}
+
+## Verification Boundary, Falsifiability, and Reproducibility
+- 公開コードで同じ識別子とステップ数を再実行し、有限な軌道が得られること。
+- 認識論ラベルと physical_validity が本記録と一致すること。
+- 構造 SHA-256 が整数マイクロ単位の正準ペイロードから再計算できること。
+- 有限サンプルを非終端性や物理法則の証明として提示していないこと。
+- 11**111 状態の全列挙や完全ダンプを行っていないこと。
+
+- Portable structural SHA-256: `{structural_sha256}`
+- Digest policy: hash canonical JSON of integer-quantized structural metadata; do not hash platform-dependent raw float reprs.
+- History retained: {HISTORY_VALUE} / {HISTORY_STATUS}
+
+---
+[Certified by Kindrithia Unified Pipeline as a structured annotation record]
+[Not a peer-reviewed publication; not a physically proven final theory]
+"""
+    markdown = normalize(markdown)
+    _assert_no_hardcoded_pass_claims(markdown)
+    markdown_sha256 = sha256_hex(markdown)
+    universe = conjecture_to_universe_state(resolved)
+    ai_log = build_ai_log(universe, timestamp=stamp)
+    ai_markdown = build_ai_markdown(ai_log)
+    public_node = node_to_public_dict(resolved)
+    ledger = {
+        "title": f"{resolved.title} — 構造化仮説注釈メモ",
+        "target_id": resolved.conjecture_id,
+        "hash": structural_sha256,
+        "markdown_sha256": markdown_sha256,
+        "author": AUTHOR,
+        "timestamp": stamp,
+        "package_id": PACKAGE_ID,
+        "laboratory_version": LABORATORY_VERSION,
+        "epistemic_label": resolved.epistemic_label,
+        "physical_validity": PHYSICAL_VALIDITY,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+        "banner": ANNOTATION_BANNER,
+        "history": {"value": HISTORY_VALUE, "status": HISTORY_STATUS},
+        "conjecture_detector_version": CONJECTURE_VERSION,
+    }
+    report = {
+        "title": ledger["title"],
+        "author": AUTHOR,
+        "version": f"v{LABORATORY_VERSION}",
+        "package_id": PACKAGE_ID,
+        "timestamp": stamp,
+        "target_id": resolved.conjecture_id,
+        "kind": "tetsushi_conjecture",
+        "epistemic_classification": resolved.epistemic_label,
+        "physical_validity": PHYSICAL_VALIDITY,
+        "mathematical_proof_status": resolved.mathematical_proof_status,
+        "banner": ANNOTATION_BANNER,
+        "record": public_node,
+        "structural_payload": structural,
+        "markdown": markdown,
+        "structural_sha256": structural_sha256,
+        "markdown_sha256": markdown_sha256,
+        "ledger": ledger,
+        "universe_state": asdict(universe),
+        "ai_log": ai_log,
+        "ai_markdown": ai_markdown,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+        "disclaimer": (
+            "Finite-step bounded-orbit samples are thought-experiment models, "
+            "not proofs of non-termination, physical laws, or peer review."
+        ),
+    }
+    dumped = json.dumps(report, ensure_ascii=False, allow_nan=False, default=str)
+    _assert_no_hardcoded_pass_claims(dumped)
+    if ANNOTATION_BANNER not in markdown:
+        raise RuntimeError("annotation report must carry the structured-record banner")
+    return report
+
+
 # ============================================================
 # Unified Pipeline: A〜D 全包含
 # ============================================================
@@ -1109,6 +1414,14 @@ class KindrithiaPipeline:
             num_points=num_points,
         )
 
+    def build_conjecture_annotation_report(
+        self,
+        node: Any,
+        *,
+        timestamp: str | None = None,
+    ) -> dict[str, Any]:
+        return build_conjecture_annotation_report(node, timestamp=timestamp)
+
 
 def _cli_timestamp(value: str | None) -> str | None:
     if value is None:
@@ -1120,30 +1433,70 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--eq", type=str, default=None, help="Equation id such as 1, eq8, or 11111")
     parser.add_argument("--lattice-index", type=str, default=None, help="Decimal lattice index in [0, 11**111)")
+    parser.add_argument("--conjecture", type=str, default=None, help="Named conjecture id such as TC-CIRC-01")
     parser.add_argument("--ai-log", action="store_true", help="Also emit the translated AI log")
     parser.add_argument("--json", action="store_true", help="Print the full JSON report")
     parser.add_argument("--timestamp", type=str, default=None, help="Deterministic timestamp for reproducible hashes")
     parser.add_argument("--points", type=int, default=DEFAULT_NUM_POINTS)
+    parser.add_argument("--steps", type=int, default=8, help="Finite conjecture steps, clamped to 1..10000")
     parser.add_argument("--outdir", type=str, default=None, help="Optional directory for Markdown/JSON artifacts")
     parser.add_argument("--formula", type=str, default=None, help="Optional baseline-pattern check string")
     args = parser.parse_args(argv)
 
     try:
-        if args.eq is None and args.lattice_index is None and args.formula is None:
+        if (
+            args.eq is None
+            and args.lattice_index is None
+            and args.formula is None
+            and args.conjecture is None
+        ):
             parser.print_help()
             return 0
 
-        if args.formula is not None and args.eq is None and args.lattice_index is None:
+        if args.formula is not None and args.eq is None and args.lattice_index is None and args.conjecture is None:
             ok = KindrithiaLogic().verify(args.formula)
             return 0 if ok else 1
 
         timestamp = _cli_timestamp(args.timestamp)
-        report = generate_equation_annotation_report(
-            args.eq,
-            timestamp=timestamp,
-            lattice_index=args.lattice_index,
-            num_points=args.points,
-        )
+        if args.conjecture is not None:
+            if args.eq is not None or args.lattice_index is not None:
+                raise ValueError("pass --conjecture separately from --eq or --lattice-index")
+            from tetsushi_conjecture_detector import (
+                CouncilGoldenModuloConjecture,
+                GOLDEN_ACCEL,
+                NegativeWingMarginRefrainConjecture,
+                RESONANCE_HZ,
+                TetLehneMicroQBalanceConjecture,
+                ValResonanceDriftConjecture,
+                bind_lattice_conjecture,
+                sakagami_delta,
+            )
+
+            named = {
+                "TC-CIRC-01": lambda: ValResonanceDriftConjecture().build_node(
+                    RESONANCE_HZ, sakagami_delta(), max_steps=args.steps
+                ),
+                "TC-CIRC-02": lambda: CouncilGoldenModuloConjecture().build_node(
+                    GOLDEN_ACCEL, sakagami_delta(), max_steps=args.steps
+                ),
+                "TC-CIRC-03": lambda: TetLehneMicroQBalanceConjecture().build_node(max_steps=args.steps),
+                "TC-CIRC-04": lambda: NegativeWingMarginRefrainConjecture().build_node(max_steps=args.steps),
+            }
+            key = args.conjecture.strip()
+            if key in named:
+                node = named[key]()
+            elif key.startswith("lattice:"):
+                node = bind_lattice_conjecture(int(key.split(":", 1)[1]), max_steps=args.steps)
+            else:
+                raise ValueError("conjecture must be TC-CIRC-01..04 or lattice:<index>")
+            report = build_conjecture_annotation_report(node, timestamp=timestamp)
+        else:
+            report = generate_equation_annotation_report(
+                args.eq,
+                timestamp=timestamp,
+                lattice_index=args.lattice_index,
+                num_points=args.points,
+            )
 
         if args.outdir:
             out = Path(args.outdir)

@@ -1,6 +1,6 @@
 # Kindrithia Unified Pipeline v1.0
 
-Verification Laboratory v2.600 の注釈・翻訳パイプライン説明です。実装は `kindrithia_unified_pipeline.py`、パッケージ ID は `KINDRITHIA-UNIFIED-PIPELINE-1.0` です。
+Verification Laboratory v2.700 の注釈・翻訳パイプライン説明です。実装は `kindrithia_unified_pipeline.py`、パッケージ ID は `KINDRITHIA-UNIFIED-PIPELINE-1.0` です。
 
 ## 位置づけ
 
@@ -38,6 +38,7 @@ python3 kindrithia_unified_pipeline.py --eq 1
 python3 kindrithia_unified_pipeline.py --eq 112 --ai-log
 python3 kindrithia_unified_pipeline.py --lattice-index 0 --json
 python3 kindrithia_unified_pipeline.py --eq 9 --timestamp 2026-12-27T00:00:00 --json
+python3 kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
 ```
 
 ```python
@@ -57,3 +58,5 @@ print(lattice["ai_log"]["body_hash"])
 `--timestamp` を固定すると、同じ入力から同じ構造ハッシュを再計算できます。11^111 件の JSON ダンプは作成しません。格子状態は `--lattice-index` で必要なときだけ評価します。
 
 第9式以降および格子状態を物理法則として提示しないでください。
+
+てっちゃん予想 v2.000 のノードは `build_conjecture_annotation_report(node)` で同じ注釈形式にできます。有限ステップの軌道は非終端性の証明ではありません。詳細は [tetsushi_conjecture.md](tetsushi_conjecture.md) を参照してください。
