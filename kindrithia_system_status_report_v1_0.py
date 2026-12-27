@@ -35,6 +35,8 @@ PUBLIC_FILES = (
     "sakagami_equations.py",
     "sakagami_equations_111.py",
     "equations_111_catalog.json",
+    "sakagami_equations_11111.py",
+    "equations_11111_manifest.json",
     "valcuria_engine_v1_100.py",
     "kindrithia_charter_practical_v1_003.py",
     "KINDRITHIA_CHARTER_PRACTICAL_1_003.txt",
@@ -86,7 +88,7 @@ def generate_status_report() -> dict:
         "project": {
             "name": "Sakagami Circulation Equations",
             "repository": "tetsushisakagami-svg/sakagami-circulation-equations",
-            "laboratory_version": "2.300",
+            "laboratory_version": "2.400",
             "language_composition": {
                 "python": "主実装 + 検証フレームワーク",
                 "c": "Juno-Val Audit Core および補助診断コード",
