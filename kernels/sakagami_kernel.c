@@ -1,6 +1,6 @@
 /*
  * Pure-C99 reference kernel for Sakagami 1L special-bridge formulas.
- * Verification Laboratory v3.400
+ * Verification Laboratory v3.500
  *
  * Numerical evaluations only. Matching IEEE-754 binary64 results is a
  * local parity observation (観測 / LOCAL_BENCHMARK_ONLY). It is not a
@@ -211,14 +211,13 @@ static const char *bridge_id(int index)
     }
 }
 
-static void print_verify_json(void)
+static void print_verify_json(double lam)
 {
     int i;
-    double lam = DEFAULT_LAMBDA;
     printf("{\n");
     printf("  \"kernel\": \"sakagami_kernel\",\n");
     printf("  \"language\": \"C99\",\n");
-    printf("  \"laboratory_version\": \"3.400\",\n");
+    printf("  \"laboratory_version\": \"3.500\",\n");
     printf("  \"epistemic_label\": \"仮説\",\n");
     printf("  \"observation_label\": \"観測\",\n");
     printf("  \"audit_scope\": \"NUMERICAL_PRECISION_AUDIT\",\n");
@@ -289,7 +288,7 @@ static void print_bench_json(long n)
     printf("{\n");
     printf("  \"kernel\": \"sakagami_kernel\",\n");
     printf("  \"language\": \"C99\",\n");
-    printf("  \"laboratory_version\": \"3.400\",\n");
+    printf("  \"laboratory_version\": \"3.500\",\n");
     printf("  \"benchmark_scope\": \"LOCAL_BENCHMARK_ONLY\",\n");
     printf("  \"physical_validity\": \"NOT_VERIFIED\",\n");
     printf("  \"n\": %ld,\n", n);
@@ -301,21 +300,45 @@ static void print_bench_json(long n)
     printf("}\n");
 }
 
+static int parse_nonnegative_double(const char *text, double *out)
+{
+    char *end = NULL;
+    double value;
+    if (text == NULL || out == NULL) {
+        return 0;
+    }
+    value = strtod(text, &end);
+    if (end == text || *end != '\0' || !isfinite(value) || value < 0.0) {
+        return 0;
+    }
+    *out = value;
+    return 1;
+}
+
 static void print_usage(const char *argv0)
 {
-    fprintf(stderr, "Usage: %s --verify | --bench <N>\n", argv0);
+    fprintf(stderr, "Usage: %s --verify [--lambda <value>] | --bench <N>\n", argv0);
 }
 
 int main(int argc, char **argv)
 {
     long n = 0;
+    double lam = DEFAULT_LAMBDA;
     if (argc < 2) {
         print_usage(argv[0]);
         return 1;
     }
     if (str_eq(argv[1], "--verify")) {
-        print_verify_json();
-        return 0;
+        if (argc == 2) {
+            print_verify_json(lam);
+            return 0;
+        }
+        if (argc == 4 && str_eq(argv[2], "--lambda") && parse_nonnegative_double(argv[3], &lam)) {
+            print_verify_json(lam);
+            return 0;
+        }
+        print_usage(argv[0]);
+        return 1;
     }
     if (str_eq(argv[1], "--bench")) {
         if (argc < 3 || !parse_positive_long(argv[2], &n)) {

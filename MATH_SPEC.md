@@ -1,6 +1,6 @@
 # Mathematical Specification
 
-Verification Laboratory v3.400  
+Verification Laboratory v3.500  
 Package: `sakagami-circulation-equations`  
 Author: Tetsushi Sakagami
 
@@ -197,7 +197,7 @@ The CLI `python3 falsification_benchmark.py --verify --json` emits deterministic
 
 ## 6. Arbitrary-precision, interval enclosures, and the C99 reference kernel
 
-Implementation: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "3.400"`) and `kernels/sakagami_kernel.c`.  
+Implementation: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "3.500"`) and `kernels/sakagami_kernel.c`.  
 Scope labels: `観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`.  
 Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
 
@@ -243,7 +243,7 @@ The CLI `python3 precision_and_interval_audit.py --verify --json` emits determin
 
 These checks apply to the written code and selected inputs. They are not physical proofs.
 
-1. **Numeric unit tests** (`pytest`): selected-input comparisons against analytic values and known identities for the core equations; catalog, lattice-address, bridge, HPC, and metadata regression tests.
+1. **Numeric unit tests** (`pytest`): selected-input comparisons against analytic values and known identities for the core equations; catalog, lattice-address, bridge, HPC, and metadata regression tests. Laboratory v3.500 adds a parametrized matrix over all 111 catalog equations, the 9 special bridges across coupling regimes, and lazy `4 × 11^111` boundary samples. Those tests check written invariants, numerical error bounds, and epistemic labels. They are not physical proofs. Test counts are not a physical-validity metric.
 2. **Numeric `λ = 0` recovery** (`earth_1l_special_bridge.py --verify`): each of the 9 bridges recovers its standard 1L evaluator on default open-domain inputs, within the implemented floating-point tolerances. Boundary guards for `λ > 0` return finite values on the listed singular inputs.
 3. **Symbolic `λ → 0` algebraic limits** (`symbolic_verification.py --verify`, extra `symbolic`): SymPy checks `lim_{λ→0} f_λ(x) = f_std(x)` for the 9 written bridge formulas, first-order `O(λ)` series about `λ = 0`, dimensional equality of each standard/bridged pair, and numeric agreement with the floating-point implementation at representative `λ` with relative error `< 10⁻¹²`. Scope label: `ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`. Limit identities are recorded as `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas. Bridge entries remain `仮説`.
 4. **Deterministic SHA-256 HPC sharding** (`hpc_supercomputer_bridge.py --verify`): local multi-shard execution, merge of shards `0..num_shards-1`, rejection of missing/duplicate/tampered shards, digest comparison, `λ = 0` recovery inside sweeps, and lazy lattice sampling. Status: `LOCAL_VERIFIED_READY_FOR_EXTERNAL_HPC`.
@@ -300,7 +300,7 @@ Passing these commands confirms that the selected computational checks ran. It d
 
 ## 9. 日本語要約
 
-本仕様書は、Verification Laboratory v3.400 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
+本仕様書は、Verification Laboratory v3.500 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
 
 - `c_bias = 1/(6√3)` は第8式を 1 にするための正規化であり、幾何学的由来は未確認である。
 - 過去記録 `0.81649658 = sqrt(2/3)` は入力ミスであり、状態は `RESOLVED_INPUT_ERROR` として保持する。

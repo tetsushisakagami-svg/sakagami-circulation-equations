@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sakagami-circulation-equations"
-version = "3.400"
+version = "3.500"
 description = "Public research code for Sakagami Circulation Equations numerical checks and labeled hypotheses."
 readme = "README.md"
 license = { text = "MIT" }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Verification Laboratory v3.400 — Supercomputer & HPC Compatibility
+Verification Laboratory v3.500 — Supercomputer & HPC Compatibility
 HPC / Supercomputer Bridge (standard library only)
 
 Deterministic sharded runner for:
@@ -65,7 +65,7 @@ from earth_1l_special_bridge import (
 )
 
 
-LABORATORY_VERSION = "3.400"
+LABORATORY_VERSION = "3.500"
 PACKAGE_VERSION = "3.000"
 PACKAGE_ID = "HPC-SUPERCOMPUTER-BRIDGE-3.000"
 AUTHOR = "Tetsushi Sakagami"

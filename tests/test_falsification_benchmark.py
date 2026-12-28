@@ -124,7 +124,7 @@ def test_verify_report_keeps_strict_epistemic_labels():
     assert "111%" not in dumped
     assert report["all_checks_passed"] is True
     assert report["passed_checks"] == report["total_checks"]
-    assert report["laboratory_version"] == LABORATORY_VERSION == "3.400"
+    assert report["laboratory_version"] == LABORATORY_VERSION == "3.500"
     assert report["package_version"] == PACKAGE_VERSION == "3.300"
     assert report["epistemic_label"] == HYPOTHESIS_LABEL == "仮説"
     assert report["physical_validity"] == PHYSICAL_VALIDITY == "NOT_VERIFIED"
