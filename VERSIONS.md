@@ -4,7 +4,8 @@
 著者：阪上哲史 (Tetsushi Sakagami)  
 GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)  
 公開リポジトリ: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)  
-公式ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
+公式ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
+GitHub Pages 案内: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
 
 この文書は **main ブランチに実際に存在する公開コード** の版を記録します。
 物理的意味、独立再現、査読は未検証です。数値検算は選択した入力に対する確認であり、全入力の無矛盾性や自然界の法則を証明しません。観測・推論・仮説・比喩を区別します。
@@ -27,7 +28,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 | 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 2.800 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
 | Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 2.800 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
 | てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.100 / laboratory 2.800 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス、4×11^111 格子フロンティア命名 | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
-| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.000 / laboratory 2.800 | SEO-01〜SEO-07 の手引きとローカル点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
+| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.100 / laboratory 2.800 | SEO-01〜SEO-07 の手引きとローカル点検。GitHub Pages 案内・robots・sitemap を点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
 | 統合版 | `sakagami_equations_v3_01.py` | 3.02-TetsushiWeb | 第1〜12式 + ガバナンス入力 | 疲労等は入力値。人間の状態は検知しない |
 | 検証付き演算 | `verified_compute.py` | laboratory 2.800 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
 | 既知恒等式照合 | `reference_check.py` | laboratory 2.800 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
@@ -64,6 +65,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 - 2026-12-27: 公開研究室版を v2.700 とし、てっちゃん予想 v2.000 の有限ステップ有界軌道検出器を4層カタログと Kindrithia Unified Pipeline に接続した。有限サンプルは思考実験であり、非終端性・物理法則・査読の証明ではない。
 - 2026-12-27: 公開研究室版を v2.800 とし、てっちゃん予想 v2.100 で 4×11^111 記号仮説空間の格子フロンティア・ハウスクラス10種と Valcuria 決定論的命名を追加した。全エントリは `仮説` / `NOT_VERIFIED` であり、空間の全列挙や完全ダンプは行わない。
 - 2026-12-27: 公開研究室版 v2.800 のまま、`search_discoverability_playbook.py` と公式ホームページ https://circulation-equations.apps.grok.bot への正準リンク、`docs/discoverability.html` を追加した。検索用メタデータは引用の手がかりであり、物理的意味・独立再現・査読の証明ではない。
+- 2026-12-28: 公開研究室版 v2.800 のまま、検索向け GitHub Pages 案内 `docs/index.html`、`docs/robots.txt`、`docs/sitemap.xml` を追加した。正規 URL は https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/ 。対話型ホームページ https://circulation-equations.apps.grok.bot は残す。Pages 公開設定は Settings → Pages → Deploy from a branch → `main` → `/docs`。検索用メタデータは引用の手がかりであり、物理的意味・独立再現・査読の証明ではない。
 
 ---
 
@@ -97,5 +99,5 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 
 MIT License。本文は [LICENSE](LICENSE) を参照してください。
 
-**最終更新日:** 2026-12-27  
+**最終更新日:** 2026-12-28  
 **作者:** 阪上哲史 (Tetsushi Sakagami)

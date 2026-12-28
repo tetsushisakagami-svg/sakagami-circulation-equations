@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>阪上循環方程式群 / Sakagami Circulation Equations — Verification Laboratory v2.800</title>
+  <meta name="description" content="阪上循環方程式群（Sakagami Circulation Equations）の検索向け公開案内。著者 tetsushisakagami-svg。Verification Laboratory v2.800。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Tetsushi Sakagami">
+  <link rel="canonical" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
+  <link rel="alternate" hreflang="ja" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
+  <link rel="alternate" hreflang="en" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="阪上循環方程式群 / Sakagami Circulation Equations">
+  <meta property="og:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v2.800">
+  <meta property="og:description" content="公開研究コードの検索向け案内。数値検算は選択した入力に対する確認であり、物理法則・独立再現・査読の証明ではない。">
+  <meta property="og:url" content="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v2.800">
+  <meta name="twitter:description" content="公開研究コードの検索向け案内。物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/#website",
+        "name": "阪上循環方程式群 (Sakagami Circulation Equations)",
+        "alternateName": [
+          "sakagami-circulation-equations",
+          "Sakagami Circulation Equations"
+        ],
+        "url": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/",
+        "inLanguage": ["ja", "en"],
+        "description": "Search-indexable landing page for the public research repository. Physical meaning, independent replication, and peer review are unverified.",
+        "publisher": {
+          "@type": "Person",
+          "name": "Tetsushi Sakagami",
+          "alternateName": "阪上哲史",
+          "url": "https://github.com/tetsushisakagami-svg"
+        }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/#software",
+        "name": "阪上循環方程式群 (Sakagami Circulation Equations)",
+        "alternateName": "sakagami-circulation-equations",
+        "url": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/",
+        "codeRepository": "https://github.com/tetsushisakagami-svg/sakagami-circulation-equations",
+        "programmingLanguage": "Python",
+        "runtimePlatform": "Python 3.10+",
+        "license": "https://opensource.org/licenses/MIT",
+        "version": "2.800",
+        "dateCreated": "2026-08-05",
+        "author": {
+          "@type": "Person",
+          "name": "Tetsushi Sakagami",
+          "alternateName": "阪上哲史",
+          "url": "https://github.com/tetsushisakagami-svg"
+        },
+        "isAccessibleForFree": true,
+        "description": "Public research code for selected-input numerical checks. Laboratory version 2.800. eq1-eq8 are selected-input numerical checks. eq9-eq11111, 11^111 lattice states, and 4 * 11**111 lattice-frontier names are hypotheses (仮説) with physical_validity NOT_VERIFIED. Physical meaning, independent replication, and peer review are unverified.",
+        "sameAs": [
+          "https://github.com/tetsushisakagami-svg/sakagami-circulation-equations",
+          "https://circulation-equations.apps.grok.bot/"
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f4ee;
+      --card: #fffdf8;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #ddd4c4;
+      --accent: #0b57d0;
+      --note: #f3efe4;
+      --warn: #6b3f12;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+      line-height: 1.7;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    a { color: var(--accent); overflow-wrap: anywhere; }
+    header, main, footer {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem;
+    }
+    header { padding-top: 2rem; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.3; margin: 0 0 0.75rem; }
+    h2 { font-size: 1.2rem; margin-top: 2rem; }
+    h3 { font-size: 1.05rem; margin-top: 1.25rem; }
+    .kicker { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.5rem; }
+    .lead { font-size: 1.05rem; }
+    .card, .note, .links {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      padding: 1rem 1.1rem;
+    }
+    .note { background: var(--note); color: var(--warn); }
+    .links ul, .plain { padding-left: 1.2rem; }
+    .grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+    @media (min-width: 40rem) {
+      .grid.two { grid-template-columns: 1fr 1fr; }
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: var(--card);
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.5rem 0.6rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #efe8da; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    pre {
+      overflow-x: auto;
+      max-width: 100%;
+      white-space: pre-wrap;
+      background: #1c1915;
+      color: #f7f4ee;
+      padding: 0.9rem 1rem;
+      border-radius: 0.6rem;
+    }
+    footer { color: var(--muted); font-size: 0.92rem; padding-bottom: 2.5rem; }
+    .lang { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="kicker">Verification Laboratory v2.800 · 研究・検証中 · MIT License</p>
+    <h1>阪上循環方程式群<br>Sakagami Circulation Equations</h1>
+    <p class="lead">
+      GitHub アカウント <code>tetsushisakagami-svg</code> が公開する数値検算・仮説整理の研究コードです。
+      このページは検索エンジンが読める静的案内です。観測・推論・仮説・比喩（詩型）を区別し、
+      物理的意味・独立再現・査読は未検証です（<code>physical_validity: NOT_VERIFIED</code>）。
+    </p>
+    <p class="lang">
+      This is the search-indexable public landing page for the Sakagami Circulation Equations.
+      Selected-input numerical checks are available. Physical meaning, independent replication,
+      and peer review remain unverified.
+    </p>
+  </header>
+
+  <main>
+    <section class="links" aria-labelledby="primary-links">
+      <h2 id="primary-links">一次情報 / Primary links</h2>
+      <ul>
+        <li>
+          対話型ホームページ / Interactive homepage:
+          <a href="https://circulation-equations.apps.grok.bot/">https://circulation-equations.apps.grok.bot/</a>
+        </li>
+        <li>
+          公開リポジトリ / GitHub repository:
+          <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations">https://github.com/tetsushisakagami-svg/sakagami-circulation-equations</a>
+        </li>
+        <li>
+          機械可読要約 / Machine-readable:
+          <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/blob/main/llms.txt">llms.txt</a>,
+          <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/blob/main/machine_readable.json">machine_readable.json</a>,
+          <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/blob/main/VERSIONS.md">VERSIONS.md</a>
+        </li>
+        <li>
+          静的要約 / Static summary:
+          <a href="discoverability.html">discoverability.html</a>
+        </li>
+      </ul>
+    </section>
+
+    <p class="note">
+      対話型ホームページは公開案内として残します。検索向けの正規 URL はこの GitHub Pages です。
+      数値検算は選択した入力に対する確認であり、全入力の無矛盾性、数学的収束、自然界の法則を証明しません。
+      過去の値 <code>0.81649658 = sqrt(2/3)</code> は入力ミスの記録で、状態は <code>RESOLVED_INPUT_ERROR</code> です。
+    </p>
+
+    <section class="card">
+      <h2>概要 / Overview</h2>
+      <p>
+        阪上循環方程式群は、黄金比・フィボナッチ数列・カッシーニの恒等式・三角関数などを組み合わせた
+        数理モデルを、Python で検算できる形にした公開研究プロジェクトです。
+        第1〜8式は選択した入力についての数値検算対象（<code>観測・数値検算対象</code>）です。
+        第9式以降、11^111 格子状態、4 × 11^111 格子フロンティア命名は仮説（<code>仮説</code>）です。
+      </p>
+      <p class="lang">
+        The repository publishes Python implementations and numerical checks.
+        Equations 1–8 are selected-input numerical checks. Equations 9 onward, the 11^111 lattice,
+        and 4 × 11^111 lattice-frontier names are hypotheses, not physically verified laws.
+      </p>
+      <div class="grid two">
+        <div>
+          <h3>確認できること</h3>
+          <ul class="plain">
+            <li>選択した入力について、解析値や既知の恒等式と数値照合できる</li>
+            <li>公開コードを使って検算手順を試せる</li>
+            <li>過去の入力ミスとその経緯を記録として読める</li>
+          </ul>
+        </div>
+        <div>
+          <h3>まだ言えないこと</h3>
+          <ul class="plain">
+            <li>物理的意味の確立</li>
+            <li>独立した第三者による再現</li>
+            <li>査読、数学的証明、リーマン予想の証明</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4つの層 / Four layers</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>範囲</th>
+            <th>ラベル</th>
+            <th>内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>第1〜8式</td>
+            <td><code>観測・数値検算対象</code></td>
+            <td>主要8式。選択した入力の数値検算。物理法則の確認ではない。</td>
+          </tr>
+          <tr>
+            <td>第9〜111式</td>
+            <td><code>仮説</code> / <code>NOT_VERIFIED</code></td>
+            <td>主要8式から組み立てた補講仮説。研究・検証中。</td>
+          </tr>
+          <tr>
+            <td>第112〜11111式</td>
+            <td><code>仮説</code> / <code>NOT_VERIFIED</code></td>
+            <td>11補正族 × 1000モードの物質化済みスライス。研究・検証中。</td>
+          </tr>
+          <tr>
+            <td>11^111 格子 / 4 × 11^111 命名</td>
+            <td><code>仮説</code> / <code>NOT_VERIFIED</code></td>
+            <td>遅延 BigInt 全単射。全列挙は行わない。命名は記号的仮説ラベル。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>認識ラベル / Epistemic labels</h2>
+      <ul>
+        <li><strong>観測</strong>: 選択した入力について、解析値や既知の恒等式と数値照合できる。</li>
+        <li><strong>推論</strong>: 第8式がおよそ 1 になるのは <code>c_bias = 1/(6*sqrt(3))</code> 正規化による構成上の結果。</li>
+        <li><strong>仮説</strong>: 第9式以降、格子状態、てっちゃん予想、4 × 11^111 命名、および物理的解釈。研究・検証中。</li>
+        <li><strong>比喩（詩型）</strong>: 「循環」「共鳴」などの名称は実装上の呼び名であり、物理法則の主張ではない。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>用語 / Glossary</h2>
+      <ul>
+        <li><strong>観測・数値検算対象</strong>: 選んだ入力で計算と照合ができる、という意味。物理法則だと確認された、という意味ではない。</li>
+        <li><strong>仮説 / HYPOTHESIS</strong>: 第9式以降と格子状態に付くラベル。<code>physical_validity: NOT_VERIFIED</code>。</li>
+        <li><strong>c_bias</strong>: 第8式が 1 になるように選んだ正規化定数。幾何学的起源は未確認。</li>
+        <li><strong>RESOLVED_INPUT_ERROR</strong>: 過去の値 <code>0.81649658</code> は √3 の検証に √2 を使った入力ミス。記録は残す。</li>
+        <li><strong>てっちゃん予想 v2.100</strong>: 有限ステップの有界軌道サンプル。非終端性・決定不能性・物理法則の証明ではない。</li>
+        <li><strong>Valcuria Engine 1.110</strong>: Hardy Z(t) の数値探索。リーマン予想などミレニアム問題の証明ではない。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>再現手順 / Reproduction</h2>
+      <pre><code>git clone https://github.com/tetsushisakagami-svg/sakagami-circulation-equations.git
+cd sakagami-circulation-equations
+pip install -r requirements.txt
+pytest -q
+python3 search_discoverability_playbook.py --repo-dir . --json</code></pre>
+      <p>
+        公開テスト件数や検索用メタデータ、ローカル点検スコアは、数学的証明・物理的妥当性・独立再現・査読の指標ではありません。
+        要約するときは <code>llms.txt</code> の Status 節を引用してください。
+        引用: Tetsushi Sakagami, sakagami-circulation-equations (GitHub).
+      </p>
+    </section>
+
+    <section>
+      <h2>限界 / Limitations</h2>
+      <ul>
+        <li>物理的意味、独立再現、査読は未検証です。</li>
+        <li>第8式の 1 は正規化による構成上の結果であり、1 が素数であることの証明ではありません。</li>
+        <li>Kindrithia Unified Pipeline の生成物は構造化された仮説注釈メモであり、査読済み論文ではありません。</li>
+        <li><code>11**111</code> および <code>4 * 11**111</code> は観測可能な宇宙の原子数規模を超えるため、全列挙しません。</li>
+        <li>この GitHub Pages は引用と検索のための案内であり、対話型ホームページや GitHub 一次ソースの代替証明ではありません。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      著者: 阪上哲史（Tetsushi Sakagami） ·
+      <a href="https://github.com/tetsushisakagami-svg">tetsushisakagami-svg</a> ·
+      公開リポジトリ作成日: 2026-08-05
+    </p>
+    <p>
+      Search metadata is a citation aid, not a physical-validity claim.
+      Status details: <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/blob/main/llms.txt">llms.txt</a>.
+    </p>
+  </footer>
+</body>
+</html>
