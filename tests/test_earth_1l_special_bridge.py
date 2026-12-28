@@ -163,7 +163,7 @@ def test_package_rejects_forbidden_claims_and_keeps_history():
     assert summary["physical_validity_established"] is False
     assert summary["independent_replication"] is False
     assert summary["peer_reviewed"] is False
-    assert summary["laboratory_version"] == LABORATORY_VERSION == "2.900"
+    assert summary["laboratory_version"] == LABORATORY_VERSION == "3.000"
     assert report["all_checks_passed"] is True
     assert report["passed_checks"] == report["total_checks"]
     assert report["physical_validity"] == "NOT_VERIFIED"

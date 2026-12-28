@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N sakagami-hpc-v3000
+#PBS -J 0-3
+#PBS -l select=1:ncpus=1
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#
+# PBS Pro / Torque array-job template. Ready for external HPC deployment.
+# This file is not a record that the job has already run on any external
+# supercomputer. The array is 0-based so shard ids match 0..num_shards-1.
+#
+# Submit from the repository root:
+#   mkdir -p hpc-shards
+#   qsub hpc/pbs_array.pbs
+# After the array finishes:
+#   python3 hpc_supercomputer_bridge.py --merge-shards hpc-shards --json
+
+set -euo pipefail
+
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+
+REPO_ROOT="${PBS_O_WORKDIR:-$(pwd)}"
+cd "${REPO_ROOT}"
+mkdir -p hpc-shards
+
+# Rely on Python auto-detection of PBS_ARRAY_INDEX / PBS_ARRAY_SIZE.
+# Templates use a 0-based array. The runner also accepts a 1-based index
+# equal to PBS_ARRAY_SIZE by converting it to num_shards-1.
+python3 hpc_supercomputer_bridge.py \
+  --mode all \
+  --seed 11111 \
+  --samples-per-shard 8 \
+  --workers 1 \
+  --json > "hpc-shards/pbs_${PBS_ARRAY_INDEX:-0}.json"
+
+# Canonical shard filename uses the resolved 0-based shard id from JSON.
+python3 - <<'PY'
+import json
+from pathlib import Path
+import os
+raw = os.environ.get("PBS_ARRAY_INDEX") or os.environ.get("PBS_ARRAYID") or "0"
+src = Path("hpc-shards") / f"pbs_{raw}.json"
+payload = json.loads(src.read_text(encoding="utf-8"))
+dst = Path("hpc-shards") / f"shard_{int(payload['shard_id']):04d}.json"
+dst.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+if src != dst:
+    src.unlink()
+PY
