@@ -1,8 +1,9 @@
 # Notes for AI agents
 
-- Setup: `pip install -r requirements.txt`; test: `pytest -q` (NumPy 2.x supported; `np.trapz` is replaced by a fallback).
+- Setup: `pip install -r requirements.txt` and optionally `pip install -e .`; test: `pytest -q` (NumPy 2.x supported; `np.trapz` is replaced by a fallback). Packaging metadata lives in `pyproject.toml` (`version = "3.200"`, zero mandatory runtime dependencies).
 - Main code: `sakagami_equations.py`. Verification: `verified_compute.py`, `reference_check.py`.
-- Public laboratory version: 3.100. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
+- Public laboratory version: 3.200. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
+- Packaging: `pyproject.toml` and `MATH_SPEC.md`. Keep mandatory runtime dependencies empty. Console scripts are `sakagami-bridge`, `sakagami-hpc`, and `sakagami-symbolic`. The math spec is a notation and verification-bound document, not a physical-validity claim.
 - 1L Earth-Sphere special bridge: `earth_1l_special_bridge.py`. Every bridge entry is a hypothesis (`仮説`, `verification_status: HYPOTHESIS_BRIDGE`, `physical_validity: NOT_VERIFIED`). λ=0 recovers the standard 1L formula on the open domain; this is not a refutation of established physics.
 - SymPy symbolic verification: `symbolic_verification.py`. Algebraic λ→0 identities are `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas only. Keep `physical_validity: NOT_VERIFIED`, `epistemic_label: 仮説`, and `symbolic_scope: ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`.
 - HPC / supercomputer bridge: `hpc_supercomputer_bridge.py` and `hpc/`. Standard-library sharded runners and templates are verified locally and ready for external HPC deployment. Do not claim that this code has already been executed on Fugaku or any external supercomputer. Hypothesis / lattice outputs remain `仮説`, `NOT_VERIFIED`, `UNPROVEN_THOUGHT_EXPERIMENT`.

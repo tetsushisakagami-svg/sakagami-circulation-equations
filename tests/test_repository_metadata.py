@@ -20,7 +20,7 @@ def test_license_and_history_records_exist():
     )
     assert "0.81649658" in combined
     assert "RESOLVED_INPUT_ERROR" in combined
-    assert "3.100" in combined
+    assert "3.200" in combined
     assert "hpc_supercomputer_bridge.py" in combined
     assert "symbolic_verification.py" in combined
     assert "earth_1l_special_bridge.py" in combined
@@ -33,7 +33,7 @@ def test_license_and_history_records_exist():
 
 def test_machine_readable_matches_runtime_versions():
     data = json.loads((ROOT / "machine_readable.json").read_text(encoding="utf-8"))
-    assert data["laboratory_version"] == "3.100"
+    assert data["laboratory_version"] == "3.200"
     assert data["modules"]["earth_1l_special_bridge"]["file"] == "earth_1l_special_bridge.py"
     assert data["modules"]["earth_1l_special_bridge"]["version"] == "2.900"
     assert data["modules"]["symbolic_verification"]["file"] == "symbolic_verification.py"

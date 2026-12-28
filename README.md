@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v3.100 — SymPy Symbolic Verification。数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v3.200 — Standard Packaging & Mathematical Specification。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -300,6 +300,27 @@ python3 symbolic_verification.py --verify --json
 
 詳細は [docs/symbolic_verification.md](docs/symbolic_verification.md) を参照してください。
 
+### Verification Laboratory v3.200 — Standard Packaging & Mathematical Specification
+
+Verification Laboratory v3.200 では、PEP 621 の `pyproject.toml` と、比喩を排した数学仕様 `MATH_SPEC.md` を追加しています。
+
+- 配布名は `sakagami-circulation-equations`、版は `3.200`、ライセンスは MIT、対応 Python は 3.10 以上です
+- 必須ランタイム依存は空です。1L ブリッジと HPC 実行器は標準ライブラリのみでオフライン動作できます
+- 任意 extras: `symbolic`（`sympy>=1.12`）、`precision`（`mpmath>=1.3`）、`dev`（`pytest>=8.0` と `sympy>=1.12`）
+- CLI: `sakagami-bridge`、`sakagami-hpc`、`sakagami-symbolic`
+- `MATH_SPEC.md` は記号、SI 単位、9 ブリッジ、検証済み範囲と未検証範囲を記します。物理的意味・独立再現・査読の証明ではありません
+- 観測・推論・仮説・比喩（詩型）を区別します。`c_bias` の幾何学的由来は未確認です。過去記録 `0.81649658` は `RESOLVED_INPUT_ERROR` として残します
+
+```bash
+pip install -e .
+pip install -e ".[dev,symbolic,precision]"
+sakagami-bridge --verify --json
+sakagami-hpc --verify --json
+sakagami-symbolic --verify --json
+```
+
+詳細は [MATH_SPEC.md](MATH_SPEC.md) を参照してください。
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -367,6 +388,7 @@ Linux / Python 3.12 で確認した依存関係は `requirements-py312-linux.txt
 git clone https://github.com/tetsushisakagami-svg/sakagami-circulation-equations.git
 cd sakagami-circulation-equations
 pip install -r requirements.txt
+pip install -e .
 ```
 
 ### 3. 数値検算とテストを実行
@@ -381,7 +403,7 @@ pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v3.100 時点の公開テストは `pytest -q` で 431 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v3.200 時点の公開テストは `pytest -q` で 435 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
@@ -432,6 +454,7 @@ Verification Laboratory v3.100 時点の公開テストは `pytest -q` で 431 �
 - 検索向け GitHub Pages 案内: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
 - 公開 GitHub: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
 - 機械可読要約: [llms.txt](llms.txt)、[machine_readable.json](machine_readable.json)、[VERSIONS.md](VERSIONS.md)
+- パッケージングと数学仕様: [pyproject.toml](pyproject.toml)、[MATH_SPEC.md](MATH_SPEC.md)
 - 静的ランディングページ: [docs/index.html](docs/index.html)（正規 URL は GitHub Pages）
 - 静的案内ページ: [docs/discoverability.html](docs/discoverability.html)
 - クローラ向け: [docs/robots.txt](docs/robots.txt)、[docs/sitemap.xml](docs/sitemap.xml)

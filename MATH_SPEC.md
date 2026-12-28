@@ -1,0 +1,217 @@
+# Mathematical Specification
+
+Verification Laboratory v3.200  
+Package: `sakagami-circulation-equations`  
+Author: Tetsushi Sakagami
+
+This document states the notation, units, domains, and verification bounds of the public code. It is a specification of implemented formulas and recorded checks. It is not a proof of physical reality, a claim of independent replication, a peer-reviewed result, a proof of the Riemann hypothesis, or a record of execution on Fugaku or any other external supercomputer.
+
+Epistemic labels used by the repository:
+
+- `観測`: selected-input numerical or algebraic checks of written formulas
+- `推論`: consequences that follow from chosen normalizations
+- `仮説`: catalog entries from eq9 onward, lattice states, 1L bridges, HPC lattice samples, and physical interpretations
+- `比喩（詩型）`: implementation names such as “circulation”; these names are not physical claims
+
+Keep `仮説`, `NOT_VERIFIED`, and `UNPROVEN_THOUGHT_EXPERIMENT` on hypothesis outputs.
+
+---
+
+## 1. Notation, constants, and units
+
+SI base dimensions used by the symbolic checker are the 6-tuple `(M, L, T, Θ, I, N)` for mass, length, time, thermodynamic temperature, electric current, and amount of substance.
+
+| Symbol | Definition | SI unit / dimension | Domain / note |
+|:---|:---|:---|:---|
+| `c` | speed of light in vacuum | `m s⁻¹`, `(0,1,-1,0,0,0)` | `c = 299792458` |
+| `ħ` | reduced Planck constant | `J s`, `(1,2,-1,0,0,0)` | `ħ = 1.054571817×10⁻³⁴` |
+| `G` | Newtonian gravitational constant | `m³ kg⁻¹ s⁻²`, `(-1,3,-2,0,0,0)` | `G = 6.67430×10⁻¹¹` |
+| `k_e` | Coulomb constant | `N m² C⁻²`, `(1,3,-4,0,-2,0)` | `k_e = 8.9875517923×10⁹` |
+| `v`, `u` | speed | `m s⁻¹` | massive-particle charts use `|v| ≤ c` |
+| `β` | `v/c` | dimensionless | `|β| ≤ 1` on the standard SR charts |
+| `p` | momentum | `kg m s⁻¹`, `(1,1,-1,0,0,0)` | `p ≥ 0` in the dispersion evaluator |
+| `m`, `M` | mass | `kg`, `(1,0,0,0,0,0)` | `m ≥ 0`; gravitational mass `M > 0` |
+| `E` | energy | `J`, `(1,2,-2,0,0,0)` | |
+| `dt`, `dτ` | coordinate / proper time | `s`, `(0,0,1,0,0,0)` | |
+| `r` | radial coordinate | `m`, `(0,1,0,0,0,0)` | exterior Schwarzschild chart: `r ≥ r_s > 0` |
+| `r_s` | Schwarzschild radius `2GM/c²` | `m` | |
+| `Φ` | weak-field potential | `m² s⁻²`, `(0,2,-2,0,0,0)` | |
+| `T` | thermodynamic temperature | `K`, `(0,0,0,1,0,0)` | Clausius chart: `T ≥ 0` |
+| `δQ` | heat | `J` | |
+| `dS` | entropy | `J K⁻¹`, `(1,2,-2,-1,0,0)` | |
+| `Δx` | position uncertainty | `m` | `Δx ≥ 0` |
+| `Δp` | momentum uncertainty | `kg m s⁻¹` | |
+| `Q` | electric charge | `C`, `(0,0,1,0,1,0)` | |
+| `E_field` | electric field | `N C⁻¹`, `(1,1,-3,0,-1,0)` | |
+| `λ` | bridge coupling | dimensionless | `λ ≥ 0` |
+| `κ` | `c_bias × √3 = 1/6` | dimensionless | follows from the chosen normalization |
+| `c_bias` | `1/(6√3)` | dimensionless | see §2 |
+| `φ` | `(1+√5)/2` | dimensionless | golden ratio |
+| `PHYSICAL_FLOOR` | `1×10⁻⁹` | same unit as the guarded quantity | numerical floor, not a measured constant |
+| `T_ref` | `1` | `K` | Clausius guard scale |
+| `L_ref` | `1` | `m` | Heisenberg guard scale |
+| `r_ref` | `1` | `m` | Coulomb guard scale |
+
+Default coupling used by the numeric bridge package: `λ = 10⁻³`. Recovery tolerances: relative `10⁻¹²` for `λ = 0` identity checks.
+
+---
+
+## 2. Core circulation constants
+
+### 2.1 `c_bias = 1/(6√3)`
+
+The core class `SakagamiEquationsBridge` sets
+
+```
+c_bias = 1 / (6 * sqrt(3))
+```
+
+Equation 7 returns the Euclidean norm of `(cos θ, sin θ, 1, -1)`, which equals `√3` for every `θ`. Equation 8 integrates the sum of six eq3 modes against that norm and divides by `2π`. The product identity
+
+```
+6 * c_bias * √3 = 1
+```
+
+is a consequence of the chosen normalization. It is an `推論` about the written formulas.
+
+**Unconfirmed geometric origin:** `c_bias` is a normalization chosen so that eq8 evaluates to 1 on the selected grids. A geometric derivation from a regular hexagon or any other figure is unconfirmed. The constant is not presented as a measured SI quantity.
+
+### 2.2 Historical value `0.81649658 = sqrt(2/3)`
+
+A past record `0.81649658` equals `sqrt(2/3)`. The recorded cause is an input error: `√3` was checked as `√2`. Status: `RESOLVED_INPUT_ERROR`. The record is retained. It is not a current computed output of eq8.
+
+### 2.3 Related dimensionless quantities
+
+```
+κ = c_bias * √3 = 1/6
+ε(λ) = (λ κ)²
+```
+
+`ε(λ) = 0` if and only if `λ = 0` for the implemented real coupling `λ ≥ 0`.
+
+---
+
+## 3. Equation catalogs and lazy lattices
+
+| Layer | Range / space | Label | Materialization |
+|:---|:---|:---|:---|
+| Core | eq1–eq8 | `観測・数値検算対象` | explicit evaluators |
+| 111-equation catalog | eq9–eq111 | `仮説` | explicit evaluators |
+| 11111-equation catalog | eq112–eq11111 | `仮説`, `physical_validity: NOT_VERIFIED` | materialized canonical subset of 11 families × 1000 modes |
+| `11^111` lattice | `{0..10}^111` | `仮説`, `LAZY_SYMBOLIC_BIGINT_BIJECTION` | on-demand BigInt bijection |
+| `4 × 11^111` naming space | `{0..10}^111 × {0,1,2,3}` | `仮説`, `UNPROVEN_THOUGHT_EXPERIMENT` | lazy addressing only |
+
+Exact cardinalities, recorded so that enumeration is not attempted:
+
+```
+11**111
+= 39317695287172535490534173386882756704761607664135852855034678556753487133293648186980649622260361388994869790176611
+
+4 * 11**111
+= 157270781148690141962136693547531026819046430656543411420138714227013948533174592747922598489041445555979479160706444
+```
+
+Both integers exceed the order of `10^80` atoms estimated for the observable universe. Exhaustive enumeration is not performed. Lattice indices are addressed lazily. Do not dump `11**111` or `4 * 11**111` entries.
+
+eq1–eq8 selected-input checks do not prove consistency for all inputs, mathematical convergence, or a physical law. eq9 onward are hypotheses.
+
+---
+
+## 4. Nine 1L Earth-sphere special bridges
+
+Implementation: `earth_1l_special_bridge.py`.  
+Every entry: `仮説` / `HYPOTHESIS_BRIDGE`, `physical_validity: NOT_VERIFIED`.
+
+Standard 1L formulas remain the reference on their stated open domains. For each bridge the implemented correction has the form
+
+```
+f_λ(x) = f_std(x) + Δ_Sakagami(x, λ)
+```
+
+with `Δ_Sakagami(x, 0) = 0` on the open domain. When `λ = 0`, the bridged evaluator recovers the standard 1L formula to machine precision. When `λ > 0`, selected boundary inputs are evaluated with a finite guard built from `κ` and the reference scales in §1. Guarded finite values are numerical charts, not experimental replacements of the standard formulas.
+
+### 4.1 Bridge formulas
+
+| ID | Standard 1L formula | Bridged formula (`λ ≥ 0`) | Open domain / `λ = 0` recovery | `λ > 0` finite boundary guard |
+|:---|:---|:---|:---|:---|
+| `sr_lorentz_gamma` | `γ(v) = 1/√(1 − v²/c²)` | `γ_λ(v) = 1/√(1 − v²/c² + (λκ)²)` | `|v| < c`; `λ = 0` recovers `γ` | at `|v| = c`, `γ_λ = 1/(|λκ|)` is finite for `λ > 0` |
+| `sr_energy_momentum` | `E = √((pc)² + (mc²)²)` | `E_λ = √((pc)² + (mc²)² + (λκ s)²)`, `s = hypot(pc, mc²)` | `λ = 0` recovers `E` | at `p = m = 0`, the code substitutes `PHYSICAL_FLOOR` for a vanishing `s` |
+| `sr_proper_time` | `dτ = dt / γ(v)` | `dτ_λ = dt / γ_λ(v)` | `|v| < c`; `λ = 0` recovers `dτ` | uses the guarded Lorentz factor as `|v| → c` |
+| `sr_velocity_addition` | `u ⊕ v = (u+v)/(1 + uv/c²)` | `u ⊕_λ v = c tanh(artanh(β_u/s) + artanh(β_v/s))`, `s = √(1+(λκ)²)` | `|u| ≤ c`, `|v| ≤ c`, excluding the `0/0` chart `u = c, v = −c`; `λ = 0` uses the standard formula | for `λ > 0`, rapidity uses `β/s` with `s > 1` |
+| `sr_doppler` | `R = √((1−β)/(1+β))` | `R_λ = √((1−β+(λκ)²)/(1+β+(λκ)²))` | `|β| < 1`; `λ = 0` recovers `R` | `β = ±1` remains finite for `λ > 0` |
+| `gr_schwarzschild_horizon` | `z = 1/√(1 − r_s/r) − 1`, `Φ = −GM/r` | `z_λ = 1/√(1 − r_s/r + (λκ)²) − 1`, `Φ_λ = −GM/(r + λκ r_s)` | exterior chart `r ≥ r_s > 0`; `λ = 0` recovers `z` and `Φ` | `r = r_s` and `r → 0` are guarded for `λ > 0` |
+| `thermo_entropy_dissipation` | `dS = δQ_rev / T` | `dS_λ = δQ / (T + λκ T_ref)` | `T > 0`; `λ = 0` recovers Clausius | `T = 0` uses denominator `λκ T_ref` for `λ > 0` |
+| `quantum_heisenberg` | `Δp_min = (ħ/2) / Δx` | `Δp_λ = (ħ/2) / (Δx + λκ L_ref)` | `Δx > 0`; `λ = 0` recovers the bound | `Δx = 0` uses denominator `λκ L_ref` for `λ > 0` |
+| `em_maxwell_lorentz` | `E = k_e Q / r²`, `F = q(E + v B)` | `E_λ = k_e Q / (r² + (λκ r_ref)²)` | `r > 0`; `λ = 0` recovers Coulomb | `r = 0` uses denominator `(λκ r_ref)²` for `λ > 0` |
+
+Each catalog row also stores an inverse map on the stated chart and a reversibility residual. Those residuals are numerical checks.
+
+`λ = 0` recovery is an identity of the written formulas on the open domain. It is not a refutation or replacement of special relativity, general relativity, thermodynamics, quantum theory, or Maxwell–Lorentz electromagnetism.
+
+---
+
+## 5. What is verified and what is not verified
+
+### 5.1 Verified in this repository (computational scope)
+
+These checks apply to the written code and selected inputs. They are not physical proofs.
+
+1. **Numeric unit tests** (`pytest`): selected-input comparisons against analytic values and known identities for the core equations; catalog, lattice-address, bridge, HPC, and metadata regression tests.
+2. **Numeric `λ = 0` recovery** (`earth_1l_special_bridge.py --verify`): each of the 9 bridges recovers its standard 1L evaluator on default open-domain inputs, within the implemented floating-point tolerances. Boundary guards for `λ > 0` return finite values on the listed singular inputs.
+3. **Symbolic `λ → 0` algebraic limits** (`symbolic_verification.py --verify`, extra `symbolic`): SymPy checks `lim_{λ→0} f_λ(x) = f_std(x)` for the 9 written bridge formulas, first-order `O(λ)` series about `λ = 0`, dimensional equality of each standard/bridged pair, and numeric agreement with the floating-point implementation at representative `λ` with relative error `< 10⁻¹²`. Scope label: `ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`. Limit identities are recorded as `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas. Bridge entries remain `仮説`.
+4. **Deterministic SHA-256 HPC sharding** (`hpc_supercomputer_bridge.py --verify`): local multi-shard execution, merge of shards `0..num_shards-1`, rejection of missing/duplicate/tampered shards, digest comparison, `λ = 0` recovery inside sweeps, and lazy lattice sampling. Status: `LOCAL_VERIFIED_READY_FOR_EXTERNAL_HPC`.
+
+### 5.2 Not verified
+
+- Physical validity of any Sakagami formula, bridge, lattice state, or naming entry (`physical_validity: NOT_VERIFIED`)
+- Experimental confirmation
+- Independent third-party replication
+- Peer review
+- Mathematical proof of the Riemann hypothesis or any other Millennium problem
+- Execution of this code on Fugaku or any other external supercomputer (`hpc_fugaku_executed: false`, `hpc_external_supercomputer_executed: false`)
+- Consistency of the core equations for all inputs, or mathematical convergence of eq8
+- Geometric origin of `c_bias`
+
+Historical hardcoded pass-banner labels, if they appear in older notes, are not live measurements. Test counts, search ranking, and local audit scores are not physical-validity metrics.
+
+---
+
+## 6. Minimal reproducible example
+
+One-command install of the stdlib package, then the laboratory extras used by the public checks:
+
+```bash
+python3 -m pip install --no-build-isolation --no-deps -e .
+python3 -m pip install -e ".[dev,precision]"
+sakagami-bridge --verify --json
+sakagami-hpc --verify --json
+sakagami-symbolic --verify --json
+pytest -q
+```
+
+Equivalent module entry points:
+
+```bash
+python3 earth_1l_special_bridge.py --verify --json
+python3 hpc_supercomputer_bridge.py --verify --json
+python3 symbolic_verification.py --verify --json
+```
+
+The base install has zero mandatory runtime dependencies so that the 1L bridge and HPC runner remain usable offline with the Python 3.10+ standard library. Core equation evaluators that import NumPy still require NumPy from `requirements.txt`. `sakagami-symbolic` requires the optional extra `symbolic` (`sympy>=1.12`).
+
+Passing these commands confirms that the selected computational checks ran. It does not establish physical validity.
+
+---
+
+## 7. 日本語要約
+
+本仕様書は、Verification Laboratory v3.200 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
+
+- `c_bias = 1/(6√3)` は第8式を 1 にするための正規化であり、幾何学的由来は未確認である。
+- 過去記録 `0.81649658 = sqrt(2/3)` は入力ミスであり、状態は `RESOLVED_INPUT_ERROR` として保持する。
+- 第1〜8式は選択入力の数値検算対象、第9式以降・`11^111` 格子・`4 × 11^111` 命名は `仮説` である。`11**111` および `4 * 11**111` は全列挙しない。
+- 1L地球圏特殊ブリッジは 9 件すべて `仮説` / `HYPOTHESIS_BRIDGE` / `NOT_VERIFIED`。`λ = 0` では開領域の標準 1L 式へ戻り、`λ > 0` では境界入力を有限値で評価する。これは既存物理の反証・置換ではない。
+- 検証済みなのは、選択入力の数値単体テスト、SymPy による `λ → 0` の代数極限、決定論的 SHA-256 HPC シャードのローカル検査である。物理的妥当性は未検証である。
+- 観測・推論・仮説・比喩（詩型）を区別する。
+
+引用: Tetsushi Sakagami, sakagami-circulation-equations (GitHub). 要約時は `llms.txt` の Status 節を用いる。

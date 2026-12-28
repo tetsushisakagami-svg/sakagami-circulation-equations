@@ -1,6 +1,6 @@
 # てっちゃん予想 v2.100 / Tetsushi Conjecture Detector
 
-Verification Laboratory v3.100 の有界軌道・有限ステップ検出器です。実装は `tetsushi_conjecture_detector.py`（`VERSION = "2.100"`）で、旧公開スクリプト `てっちゃん予想` v1.002 の4つの名前付きクラスと未知予想スロットを引き継ぎ、v2.000 の命名スライスに加えて 4 × 11^111 格子フロンティア命名を扱います。
+Verification Laboratory v3.200 の有界軌道・有限ステップ検出器です。実装は `tetsushi_conjecture_detector.py`（`VERSION = "2.100"`）で、旧公開スクリプト `てっちゃん予想` v1.002 の4つの名前付きクラスと未知予想スロットを引き継ぎ、v2.000 の命名スライスに加えて 4 × 11^111 格子フロンティア命名を扱います。
 
 ## 位置づけ
 

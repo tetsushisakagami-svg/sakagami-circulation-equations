@@ -1,6 +1,10 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+*.egg-info/
+.eggs/
+dist/
+build/
 .kindrithia_repair_backup/
 kindrithia_charter_output/
 kindrithia_repair_report.json
