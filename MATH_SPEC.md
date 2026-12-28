@@ -1,6 +1,6 @@
 # Mathematical Specification
 
-Verification Laboratory v3.200  
+Verification Laboratory v3.300  
 Package: `sakagami-circulation-equations`  
 Author: Tetsushi Sakagami
 
@@ -23,10 +23,15 @@ SI base dimensions used by the symbolic checker are the 6-tuple `(M, L, T, Θ, I
 
 | Symbol | Definition | SI unit / dimension | Domain / note |
 |:---|:---|:---|:---|
-| `c` | speed of light in vacuum | `m s⁻¹`, `(0,1,-1,0,0,0)` | `c = 299792458` |
-| `ħ` | reduced Planck constant | `J s`, `(1,2,-1,0,0,0)` | `ħ = 1.054571817×10⁻³⁴` |
-| `G` | Newtonian gravitational constant | `m³ kg⁻¹ s⁻²`, `(-1,3,-2,0,0,0)` | `G = 6.67430×10⁻¹¹` |
-| `k_e` | Coulomb constant | `N m² C⁻²`, `(1,3,-4,0,-2,0)` | `k_e = 8.9875517923×10⁹` |
+| `c` | speed of light in vacuum | `m s⁻¹`, `(0,1,-1,0,0,0)` | CODATA 2022 / SI exact: `c = 299792458` |
+| `h` | Planck constant | `J Hz⁻¹`, `(1,2,-1,0,0,0)` | CODATA 2022 / SI exact: `h = 6.62607015×10⁻³⁴` |
+| `ħ` | reduced Planck constant | `J s`, `(1,2,-1,0,0,0)` | `ħ = h/(2π)` from the exact Planck constant |
+| `k_B` | Boltzmann constant | `J K⁻¹`, `(1,2,-2,-1,0,0)` | CODATA 2022 / SI exact: `k_B = 1.380649×10⁻²³` |
+| `e` | elementary charge | `C`, `(0,0,1,0,1,0)` | CODATA 2022 / SI exact: `e = 1.602176634×10⁻¹⁹` |
+| `G` | Newtonian gravitational constant | `m³ kg⁻¹ s⁻²`, `(-1,3,-2,0,0,0)` | CODATA 2022: `G = 6.67430×10⁻¹¹`, `u_r = 2.2×10⁻⁵` |
+| `ε₀` | vacuum electric permittivity | `F m⁻¹`, `(-1,-3,4,0,2,0)` | CODATA 2022: `ε₀ = 8.8541878188×10⁻¹²`, `u_r = 1.6×10⁻¹⁰` |
+| `m_e` | electron mass | `kg`, `(1,0,0,0,0,0)` | CODATA 2022: `m_e = 9.1093837139×10⁻³¹`, `u_r = 3.1×10⁻¹⁰` |
+| `k_e` | Coulomb constant `1/(4π ε₀)` | `N m² C⁻²`, `(1,3,-4,0,-2,0)` | derived from CODATA 2022 `ε₀` |
 | `v`, `u` | speed | `m s⁻¹` | massive-particle charts use `|v| ≤ c` |
 | `β` | `v/c` | dimensionless | `|β| ≤ 1` on the standard SR charts |
 | `p` | momentum | `kg m s⁻¹`, `(1,1,-1,0,0,0)` | `p ≥ 0` in the dispersion evaluator |
@@ -150,9 +155,49 @@ Each catalog row also stores an inverse map on the stated chart and a reversibil
 
 ---
 
-## 5. What is verified and what is not verified
+## 5. CODATA 2022 constants and falsification exclusion zones
 
-### 5.1 Verified in this repository (computational scope)
+Implementation: `falsification_benchmark.py` (`PACKAGE_VERSION = "3.300"`).  
+The module is standard-library only and offline-compatible.
+
+The benchmark embeds the CODATA 2022 recommended SI values listed in §1, with source citation and relative standard uncertainty metadata. Exact SI defining constants (`c`, `h`, `k_B`, `e`) carry `relative_standard_uncertainty = 0`. Derived quantities include `ħ = h/(2π)` and `k_e = 1/(4π ε₀)`.
+
+Each of the 9 bridges is evaluated at a physically concrete CODATA-anchored test point:
+
+| Bridge | Chart | Reference tolerance `tol` |
+|:---|:---|:---|
+| `sr_lorentz_gamma` | electron `β = 0.1` | `1×10⁻⁸` |
+| `sr_energy_momentum` | electron `p = m_e c` | `1×10⁻⁸` |
+| `sr_proper_time` | `dt = 1 s` at electron `β = 0.1` | `1×10⁻⁸` |
+| `sr_velocity_addition` | `0.3c ⊕ 0.4c` | `1×10⁻⁸` |
+| `sr_doppler` | electron `β = 0.1` | `1×10⁻⁸` |
+| `gr_schwarzschild_horizon` | Earth-surface redshift | `1×10⁻⁴` |
+| `thermo_entropy_dissipation` | `T = 298.15 K`, `δQ = k_B T` | `1×10⁻⁴` |
+| `quantum_heisenberg` | electron reduced Compton wavelength | `1×10⁻³` |
+| `em_maxwell_lorentz` | elementary charge at the Bohr radius | `1×10⁻⁶` |
+
+These tolerances are documented reference bounds used as falsification criteria. They are not experimental confirmations produced by this repository.
+
+For each bridge the module computes:
+
+1. **Empirical convergence order** `p_est` from relative deviations at `λ = 10⁻²`, `10⁻⁴`, and `10⁻⁶`. The implemented corrections recover the standard 1L value as `O(λ)` for the Clausius and Heisenberg charts and as `O(λ²)` for the even-powered SR / GR / Coulomb charts.
+2. **Falsification exclusion threshold** `λ_max`, located by deterministic log-space bisection: the smallest `λ > 0` at which `|f_λ − f_std| / |f_std|` exceeds `tol`.
+3. **Explicit classification**: a sample `λ > λ_max` is `EXCLUDED_AT_REFERENCE_TOLERANCE`; a sample `λ < λ_max` is `NOT_EXCLUDED_AT_REFERENCE_TOLERANCE`.
+
+Epistemic reading of the bound (`反証基準` / `FALSIFICATION_BOUND`):
+
+- `λ > λ_max` would deviate from the standard 1L prediction beyond the stated reference tolerance and is therefore falsified / excluded under that bound.
+- `λ < λ_max` is only not yet excluded at that tolerance.
+- Neither flag is `PROVEN`, a physical-validity claim, or an experimental confirmation.
+- Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
+
+The CLI `python3 falsification_benchmark.py --verify --json` emits deterministic JSON with a SHA-256 digest, check counts, per-bridge CODATA constants, convergence order, `λ_max`, and the epistemic guardrails above.
+
+---
+
+## 6. What is verified and what is not verified
+
+### 6.1 Verified in this repository (computational scope)
 
 These checks apply to the written code and selected inputs. They are not physical proofs.
 
@@ -160,8 +205,9 @@ These checks apply to the written code and selected inputs. They are not physica
 2. **Numeric `λ = 0` recovery** (`earth_1l_special_bridge.py --verify`): each of the 9 bridges recovers its standard 1L evaluator on default open-domain inputs, within the implemented floating-point tolerances. Boundary guards for `λ > 0` return finite values on the listed singular inputs.
 3. **Symbolic `λ → 0` algebraic limits** (`symbolic_verification.py --verify`, extra `symbolic`): SymPy checks `lim_{λ→0} f_λ(x) = f_std(x)` for the 9 written bridge formulas, first-order `O(λ)` series about `λ = 0`, dimensional equality of each standard/bridged pair, and numeric agreement with the floating-point implementation at representative `λ` with relative error `< 10⁻¹²`. Scope label: `ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`. Limit identities are recorded as `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas. Bridge entries remain `仮説`.
 4. **Deterministic SHA-256 HPC sharding** (`hpc_supercomputer_bridge.py --verify`): local multi-shard execution, merge of shards `0..num_shards-1`, rejection of missing/duplicate/tampered shards, digest comparison, `λ = 0` recovery inside sweeps, and lazy lattice sampling. Status: `LOCAL_VERIFIED_READY_FOR_EXTERNAL_HPC`.
+5. **CODATA 2022 falsification exclusion-zone benchmark** (`falsification_benchmark.py --verify`): exact and recommended CODATA 2022 constants, empirical convergence order of the 9 bridges, deterministic `λ_max` bisection, and the above/below classification against documented reference tolerances. Scope label: `FALSIFICATION_BOUND` / `反証基準`. A coupling below `λ_max` is not a proof of physical validity.
 
-### 5.2 Not verified
+### 6.2 Not verified
 
 - Physical validity of any Sakagami formula, bridge, lattice state, or naming entry (`physical_validity: NOT_VERIFIED`)
 - Experimental confirmation
@@ -176,7 +222,7 @@ Historical hardcoded pass-banner labels, if they appear in older notes, are not 
 
 ---
 
-## 6. Minimal reproducible example
+## 7. Minimal reproducible example
 
 One-command install of the stdlib package, then the laboratory extras used by the public checks:
 
@@ -186,6 +232,7 @@ python3 -m pip install -e ".[dev,precision]"
 sakagami-bridge --verify --json
 sakagami-hpc --verify --json
 sakagami-symbolic --verify --json
+sakagami-falsification --verify --json
 pytest -q
 ```
 
@@ -195,6 +242,7 @@ Equivalent module entry points:
 python3 earth_1l_special_bridge.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
 python3 symbolic_verification.py --verify --json
+python3 falsification_benchmark.py --verify --json
 ```
 
 The base install has zero mandatory runtime dependencies so that the 1L bridge and HPC runner remain usable offline with the Python 3.10+ standard library. Core equation evaluators that import NumPy still require NumPy from `requirements.txt`. `sakagami-symbolic` requires the optional extra `symbolic` (`sympy>=1.12`).
@@ -203,15 +251,16 @@ Passing these commands confirms that the selected computational checks ran. It d
 
 ---
 
-## 7. 日本語要約
+## 8. 日本語要約
 
-本仕様書は、Verification Laboratory v3.200 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
+本仕様書は、Verification Laboratory v3.300 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
 
 - `c_bias = 1/(6√3)` は第8式を 1 にするための正規化であり、幾何学的由来は未確認である。
 - 過去記録 `0.81649658 = sqrt(2/3)` は入力ミスであり、状態は `RESOLVED_INPUT_ERROR` として保持する。
 - 第1〜8式は選択入力の数値検算対象、第9式以降・`11^111` 格子・`4 × 11^111` 命名は `仮説` である。`11**111` および `4 * 11**111` は全列挙しない。
 - 1L地球圏特殊ブリッジは 9 件すべて `仮説` / `HYPOTHESIS_BRIDGE` / `NOT_VERIFIED`。`λ = 0` では開領域の標準 1L 式へ戻り、`λ > 0` では境界入力を有限値で評価する。これは既存物理の反証・置換ではない。
-- 検証済みなのは、選択入力の数値単体テスト、SymPy による `λ → 0` の代数極限、決定論的 SHA-256 HPC シャードのローカル検査である。物理的妥当性は未検証である。
+- 検証済みなのは、選択入力の数値単体テスト、SymPy による `λ → 0` の代数極限、決定論的 SHA-256 HPC シャードのローカル検査、および CODATA 2022 定数を錨にした反証基準ベンチマークである。物理的妥当性は未検証である。
+- `λ_max` を超える `λ` は、当該参照許容差のもとで標準 1L 予測から外れるため除外される。`λ_max` 未満は、その許容差ではまだ除外されていないだけであり、物理的に証明されたことにはならない。
 - 観測・推論・仮説・比喩（詩型）を区別する。
 
 引用: Tetsushi Sakagami, sakagami-circulation-equations (GitHub). 要約時は `llms.txt` の Status 節を用いる。

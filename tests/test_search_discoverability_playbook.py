@@ -100,9 +100,10 @@ def test_public_metadata_keeps_version_and_canonical_urls():
     }
     combined = "\n".join(texts.values())
     for name, text in texts.items():
-        assert "3.200" in text, name
+        assert "3.300" in text, name
         assert "hpc_supercomputer_bridge.py" in text, name
         assert "symbolic_verification.py" in text, name
+        assert "falsification_benchmark.py" in text, name
         assert "earth_1l_special_bridge.py" in text, name
         assert "tetsushi_conjecture_detector.py" in text, name
         assert "2.100" in text, name
@@ -128,7 +129,7 @@ def test_public_metadata_keeps_version_and_canonical_urls():
     assert "/docs" in readme
 
     data = json.loads(texts["machine_readable.json"])
-    assert data["laboratory_version"] == "3.200"
+    assert data["laboratory_version"] == "3.300"
     assert data["github_owner"] == "tetsushisakagami-svg"
     assert data["repository_url"] == GITHUB_URL
     assert data["homepage_url"] == HOMEPAGE_URL
@@ -174,11 +175,12 @@ def test_github_pages_landing_page_has_search_metadata():
     assert 'property="og:url"' in html
     assert 'name="twitter:card"' in html
     assert "application/ld+json" in html
-    assert '"version": "3.200"' in html
-    assert "Verification Laboratory v3.200" in html
+    assert '"version": "3.300"' in html
+    assert "Verification Laboratory v3.300" in html
     assert "earth_1l_special_bridge.py" in html
     assert "hpc_supercomputer_bridge.py" in html
     assert "symbolic_verification.py" in html
+    assert "falsification_benchmark.py" in html
     assert "66/66" in html
     assert "32/32" in html
     assert "HYPOTHESIS_BRIDGE" in html
