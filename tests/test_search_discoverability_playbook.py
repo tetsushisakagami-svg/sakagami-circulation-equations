@@ -85,7 +85,8 @@ def test_public_metadata_keeps_version_and_canonical_urls():
     }
     combined = "\n".join(texts.values())
     for name, text in texts.items():
-        assert "2.800" in text, name
+        assert "2.900" in text, name
+        assert "earth_1l_special_bridge.py" in text, name
         assert "tetsushi_conjecture_detector.py" in text, name
         assert "2.100" in text, name
         assert "search_discoverability_playbook.py" in text, name
@@ -107,7 +108,7 @@ def test_public_metadata_keeps_version_and_canonical_urls():
     assert "search_discoverability_playbook.py" in readme
 
     data = json.loads(texts["machine_readable.json"])
-    assert data["laboratory_version"] == "2.800"
+    assert data["laboratory_version"] == "2.900"
     assert data["github_owner"] == "tetsushisakagami-svg"
     assert data["repository_url"] == GITHUB_URL
     assert data["homepage_url"] == HOMEPAGE_URL
