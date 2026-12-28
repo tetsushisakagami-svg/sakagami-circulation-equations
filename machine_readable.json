@@ -11,7 +11,7 @@
   "github_pages_source": "docs/",
   "github_pages_enablement": "Settings -> Pages -> Deploy from a branch -> main -> /docs",
   "language": "Python 3.10+",
-  "laboratory_version": "3.500",
+  "laboratory_version": "3.600",
   "equations": 8,
   "extended_equations": 12,
   "catalog_equations": 111,
@@ -33,10 +33,11 @@
     "hpc_supercomputer_bridge": {"file": "hpc_supercomputer_bridge.py", "version": "3.000"},
     "symbolic_verification": {"file": "symbolic_verification.py", "version": "3.100"},
     "falsification_benchmark": {"file": "falsification_benchmark.py", "version": "3.300"},
-    "precision_and_interval_audit": {"file": "precision_and_interval_audit.py", "version": "3.500"},
-    "sakagami_kernel": {"file": "kernels/sakagami_kernel.c", "version": "3.500"},
-    "packaging": {"file": "pyproject.toml", "version": "3.500"},
-    "math_spec": {"file": "MATH_SPEC.md", "version": "3.500"},
+    "precision_and_interval_audit": {"file": "precision_and_interval_audit.py", "version": "3.600"},
+    "property_scale_harness": {"file": "property_scale_harness.py", "version": "3.600"},
+    "sakagami_kernel": {"file": "kernels/sakagami_kernel.c", "version": "3.600"},
+    "packaging": {"file": "pyproject.toml", "version": "3.600"},
+    "math_spec": {"file": "MATH_SPEC.md", "version": "3.600"},
     "integrated": {"file": "sakagami_equations_v3_01.py", "version": "3.02-TetsushiWeb"},
     "validation_suite": {"file": "sakagami_core_validation_suite.py", "version": "2.100"},
     "valcuria_engine": {"file": "valcuria_engine_v1_100.py", "version": "1.110"},
@@ -87,6 +88,14 @@
     "precision_physical_validity": "NOT_VERIFIED",
     "c_kernel": "kernels/sakagami_kernel.c",
     "c_kernel_local_benchmark_only": true,
+    "property_scale_harness": "property_scale_harness.py",
+    "property_scale_physical_validity": "NOT_VERIFIED",
+    "dense_property_sweeps": [
+      "tests/test_property_scale_matrix.py",
+      "tests/test_catalog_111_dense_sweep.py",
+      "tests/test_bridges_dense_sweep.py",
+      "tests/test_lattice_dense_bijection.py"
+    ],
     "tetsushi_conjecture_named_classes": 4,
     "tetsushi_conjecture_unknown_houses": 5,
     "tetsushi_conjecture_house_classes": 10,
@@ -121,7 +130,7 @@
   ],
   "entrypoints": {
     "test": "pytest -q",
-    "test_count": 1176,
+    "test_count": 11206,
     "discoverability": "python3 search_discoverability_playbook.py --repo-dir . --json",
     "run": "python sakagami_equations.py",
     "catalog": "python sakagami_equations_111.py --json",
@@ -143,7 +152,9 @@
     "sakagami_hpc_cli": "sakagami-hpc --verify --json",
     "sakagami_symbolic_cli": "sakagami-symbolic --verify --json",
     "sakagami_falsification_cli": "sakagami-falsification --verify --json",
-    "sakagami_precision_cli": "sakagami-precision --verify --json"
+    "sakagami_precision_cli": "sakagami-precision --verify --json",
+    "property_scale_harness_verify": "python3 property_scale_harness.py --verify --json",
+    "sakagami_property_harness_cli": "sakagami-property-harness --verify --json"
   },
   "license": "MIT"
 }

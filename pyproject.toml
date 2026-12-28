@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sakagami-circulation-equations"
-version = "3.500"
+version = "3.600"
 description = "Public research code for Sakagami Circulation Equations numerical checks and labeled hypotheses."
 readme = "README.md"
 license = { text = "MIT" }
@@ -44,6 +44,7 @@ sakagami-hpc = "hpc_supercomputer_bridge:main"
 sakagami-symbolic = "symbolic_verification:main"
 sakagami-falsification = "falsification_benchmark:main"
 sakagami-precision = "precision_and_interval_audit:main"
+sakagami-property-harness = "property_scale_harness:main"
 
 [tool.setuptools]
 py-modules = [
@@ -60,6 +61,7 @@ py-modules = [
   "luka_eco_circulation_unified_bridge",
   "molecular_mapper_report",
   "precision_and_interval_audit",
+  "property_scale_harness",
   "reference_check",
   "sakagami_core_validation_suite",
   "sakagami_equations",
