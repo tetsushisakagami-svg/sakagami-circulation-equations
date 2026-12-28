@@ -15,7 +15,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 
 ## 現在の公開版（main）
 
-**Verification Laboratory:** v2.900  
+**Verification Laboratory:** v3.000  
 **更新日:** 2026-12-28
 
 | モジュール | ファイル | 版 | 役割 | 限界 |
@@ -23,15 +23,16 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 | 主要8式 | `sakagami_equations.py` | 2.300 | 第1〜8式の数値実装 | 第8式の 1.0 は `c_bias` 正規化による |
 | 補講式 | `sakagami_equations_extension.py` | 1.02 | 第9〜12式 | 仮説・数値実験 |
 | 111式カタログ | `sakagami_equations_111.py` | 2.300 | 第1〜111式のカタログと評価器 | 第9〜111式は仮説。物理的妥当性は未検証 |
-| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 2.900 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
-| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 2.900 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
-| Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 2.900 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
-| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.100 / laboratory 2.900 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス、4×11^111 格子フロンティア命名 | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
-| 1L地球圏特殊ブリッジ | `earth_1l_special_bridge.py` | 2.900 / laboratory 2.900 | 1L参照式と循環定数を結ぶ補項式ブリッジ | 全エントリは仮説。既存物理の反証ではない。物理的妥当性は未検証 |
-| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.000 / laboratory 2.900 | SEO-01〜SEO-07 の手引きとローカル点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
+| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 3.000 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
+| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 3.000 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
+| Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 3.000 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
+| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.100 / laboratory 3.000 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス、4×11^111 格子フロンティア命名 | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
+| 1L地球圏特殊ブリッジ | `earth_1l_special_bridge.py` | 2.900 / laboratory 3.000 | 1L参照式と循環定数を結ぶ補項式ブリッジ | 全エントリは仮説。既存物理の反証ではない。物理的妥当性は未検証 |
+| HPC / スパコン互換ブリッジ | `hpc_supercomputer_bridge.py` | 3.000 / laboratory 3.000 | 標準ライブラリの決定論的シャード実行・結合・ローカル検証 | 外部スパコン未実行。仮説出力は NOT_VERIFIED |
+| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.000 / laboratory 3.000 | SEO-01〜SEO-07 の手引きとローカル点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
 | 統合版 | `sakagami_equations_v3_01.py` | 3.02-TetsushiWeb | 第1〜12式 + ガバナンス入力 | 疲労等は入力値。人間の状態は検知しない |
-| 検証付き演算 | `verified_compute.py` | laboratory 2.900 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
-| 既知恒等式照合 | `reference_check.py` | laboratory 2.900 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
+| 検証付き演算 | `verified_compute.py` | laboratory 3.000 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
+| 既知恒等式照合 | `reference_check.py` | laboratory 3.000 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
 | 検証スイート | `sakagami_core_validation_suite.py` | 2.100 | モデル問題の残差実測 | ALL_GREEN 固定表示は廃止。C/OpenMP 未実装 |
 | Valcuria Engine | `valcuria_engine_v1_100.py` | 1.110 | Hardy Z(t) 探索・幾何 | リーマン予想の証明ではない。ファイル名は互換のため維持 |
 | Juno-Val Audit Core | `juno_val_audit_core_v1_200.c` | 1.200 | 文字列指標の監査 | GREEN は設定パターン未検出のみ |
@@ -66,6 +67,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 - 2026-12-27: 公開研究室版を v2.800 とし、てっちゃん予想 v2.100 で 4×11^111 記号仮説空間の格子フロンティア・ハウスクラス10種と Valcuria 決定論的命名を追加した。全エントリは `仮説` / `NOT_VERIFIED` であり、空間の全列挙や完全ダンプは行わない。
 - 2026-12-27: 公開研究室版 v2.800 のまま、`search_discoverability_playbook.py` と公式ホームページ https://circulation-equations.apps.grok.bot への正準リンク、`docs/discoverability.html` を追加した。検索用メタデータは引用の手がかりであり、物理的意味・独立再現・査読の証明ではない。
 - 2026-12-28: 公開研究室版を v2.900 とし、1L地球圏の標準参照式と阪上循環定数を結ぶ補項式・特殊ブリッジを追加した。全エントリは `仮説` / `HYPOTHESIS_BRIDGE` / `NOT_VERIFIED`。λ=0 で標準式へ戻ることは数値恒等の確認であり、既存物理の反証ではない。
+- 2026-12-28: 公開研究室版を v3.000 とし、標準ライブラリのみの HPC シャード実行器と Slurm / PBS / PJM / Apptainer テンプレートを追加した。ローカル検証済みであり、外部 HPC へ配備できる状態である。富岳およびその他の外部スーパーコンピュータでは未実行。仮説・格子出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`。
 
 ---
 

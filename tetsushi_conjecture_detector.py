@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 てっちゃん予想 v2.100 / Tetsushi Conjecture Detector
-Verification Laboratory v2.900
+Verification Laboratory v3.000
 
 Finite-step, bounded-orbit thought-experiment detector upgraded from
 `てっちゃん予想` v1.002. Trajectories are always clamped to
@@ -57,7 +57,7 @@ from sakagami_equations_11_pow_111 import (
 
 
 VERSION = "2.100"
-LABORATORY_VERSION = "2.900"
+LABORATORY_VERSION = "3.000"
 RESONANCE_HZ = 1.111
 GOLDEN_ACCEL = 1.618
 MATRIX_DIM = 144

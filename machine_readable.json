@@ -8,7 +8,7 @@
   "homepage_url": "https://circulation-equations.apps.grok.bot",
   "canonical_homepage": "https://circulation-equations.apps.grok.bot/",
   "language": "Python 3.10+",
-  "laboratory_version": "2.900",
+  "laboratory_version": "3.000",
   "equations": 8,
   "extended_equations": 12,
   "catalog_equations": 111,
@@ -27,6 +27,7 @@
     "tetsushi_conjecture_detector": {"file": "tetsushi_conjecture_detector.py", "version": "2.100"},
     "search_discoverability_playbook": {"file": "search_discoverability_playbook.py", "version": "1.000"},
     "earth_1l_special_bridge": {"file": "earth_1l_special_bridge.py", "version": "2.900"},
+    "hpc_supercomputer_bridge": {"file": "hpc_supercomputer_bridge.py", "version": "3.000"},
     "integrated": {"file": "sakagami_equations_v3_01.py", "version": "3.02-TetsushiWeb"},
     "validation_suite": {"file": "sakagami_core_validation_suite.py", "version": "2.100"},
     "valcuria_engine": {"file": "valcuria_engine_v1_100.py", "version": "1.110"},
@@ -51,6 +52,13 @@
     "earth_1l_special_bridge_count": 9,
     "earth_1l_special_bridge_epistemic_label": "仮説",
     "earth_1l_special_bridge_verification_status": "HYPOTHESIS_BRIDGE",
+    "hpc_supercomputer_bridge": "hpc_supercomputer_bridge.py",
+    "hpc_offline_compatible": true,
+    "hpc_external_supercomputer_executed": false,
+    "hpc_fugaku_executed": false,
+    "hpc_execution_status": "LOCAL_VERIFIED_READY_FOR_EXTERNAL_HPC",
+    "hpc_epistemic_label": "仮説",
+    "hpc_mathematical_proof_status": "UNPROVEN_THOUGHT_EXPERIMENT",
     "tetsushi_conjecture_named_classes": 4,
     "tetsushi_conjecture_unknown_houses": 5,
     "tetsushi_conjecture_house_classes": 10,
@@ -69,7 +77,7 @@
     "peer_reviewed": false,
     "epistemic_labels": ["観測", "推論", "仮説", "比喩"],
     "discoverability_note": "Search metadata and local audit scores are citation aids, not proofs of physical validity, independent replication, or peer review",
-    "hypothesis_equations": "eq9-eq11111, 11^111 lattice states, 4 * 11**111 lattice-frontier names, and 1L Earth-sphere special bridges labeled 仮説 / HYPOTHESIS; not physically verified laws",
+    "hypothesis_equations": "eq9-eq11111, 11^111 lattice states, 4 * 11**111 lattice-frontier names, 1L Earth-sphere special bridges, and HPC lattice samples labeled 仮説 / HYPOTHESIS; not physically verified laws",
     "lattice_11_pow_111_materialization": "LAZY_SYMBOLIC_BIGINT_BIJECTION"
   },
   "constants": {
@@ -85,7 +93,7 @@
   ],
   "entrypoints": {
     "test": "pytest -q",
-    "test_count": 378,
+    "test_count": 388,
     "discoverability": "python3 search_discoverability_playbook.py --repo-dir . --json",
     "run": "python sakagami_equations.py",
     "catalog": "python sakagami_equations_111.py --json",
@@ -96,7 +104,8 @@
     "tetsushi_conjecture": "python3 tetsushi_conjecture_detector.py --steps 8 --json",
     "tetsushi_conjecture_lattice_4x": "python3 tetsushi_conjecture_detector.py --lattice-4x-index 0 --json",
     "earth_1l_special_bridge": "python3 earth_1l_special_bridge.py --json",
-    "earth_1l_special_bridge_verify": "python3 earth_1l_special_bridge.py --verify --json"
+    "earth_1l_special_bridge_verify": "python3 earth_1l_special_bridge.py --verify --json",
+    "hpc_supercomputer_bridge_verify": "python3 hpc_supercomputer_bridge.py --verify --json"
   },
   "license": "MIT"
 }
