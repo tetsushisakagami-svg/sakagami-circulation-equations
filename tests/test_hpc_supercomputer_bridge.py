@@ -116,7 +116,7 @@ def test_deterministic_reproducibility_and_digest():
     assert first["epistemic_label"] == "仮説"
     assert first["physical_validity"] == "NOT_VERIFIED"
     assert first["mathematical_proof_status"] == MATHEMATICAL_PROOF_STATUS
-    assert LABORATORY_VERSION == "3.300"
+    assert LABORATORY_VERSION == "3.400"
     assert PACKAGE_VERSION == "3.000"
     assert FUGAKU_EXECUTED is False
 
@@ -270,7 +270,7 @@ def test_cli_verify_json_and_merge(tmp_path):
     assert report["passed_checks"] == report["total_checks"]
     assert report["physical_validity"] == "NOT_VERIFIED"
     assert report["fugaku_executed"] is False
-    assert report["laboratory_version"] == "3.300"
+    assert report["laboratory_version"] == "3.400"
     assert "ALL_GREEN" not in verify.stdout
     assert "111%" not in verify.stdout
 

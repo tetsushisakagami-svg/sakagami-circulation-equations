@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v3.300 — CODATA 2022 Reference Constants & Falsification Exclusion-Zone Benchmark。数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v3.400 — Arbitrary-Precision / Interval Arithmetic Error Bounds & Pure-C99 Reference Kernel Benchmark。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -339,6 +339,26 @@ sakagami-falsification --verify --json
 
 詳細は [MATH_SPEC.md](MATH_SPEC.md) を参照してください。
 
+### Verification Laboratory v3.400 — Arbitrary-Precision / Interval Arithmetic Error Bounds & Pure-C99 Reference Kernel Benchmark
+
+Verification Laboratory v3.400 では、`precision_and_interval_audit.py` と純 C99 の `kernels/sakagami_kernel.c` を追加しています。
+
+- 標準ライブラリ `decimal` で作業精度 60、報告 50 桁の任意精度評価を行います。対象は `c_bias = 1/(6*sqrt(3))`、歴史記録 `sqrt(2/3) = 0.81649658...`、および 9 件の 1L 特殊ブリッジです
+- 区間包囲 `[lo, hi]` は、純 Python の directed rounding（`ROUND_FLOOR` / `ROUND_CEILING`）で常に計算します。`mpmath` がある場合は `mpmath.iv` も併用し、無い場合は decimal 包囲へフォールバックします
+- IEEE-754 `float64` と任意精度値の絶対誤差・相対誤差・ULP 規模境界を記録し、各 `float64` 出力が検証済み誤差包絡に入ることを確認します
+- C99 カーネルは `gcc -O3 -Wall -Wextra -Werror -std=c99` で警告ゼロコンパイルし、Python `float64` との相対誤差 `≤ 10⁻¹²` を照合します。`--benchmark-c` はローカルの evals/sec、壁時計時間、最大絶対誤差、peak RSS を観測します
+- これらの結果は数値誤差境界とローカルスループットの観測（`観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`）です。丸め誤差境界や C 対 Python の数値一致は物理的真理を確立しません。ブリッジは `仮説` / `physical_validity: NOT_VERIFIED` のままです
+- 観測・推論・仮説・比喩（詩型）を区別します。`c_bias` の幾何学的由来は未確認です。過去記録 `0.81649658` は `RESOLVED_INPUT_ERROR` として残します
+
+```bash
+python3 precision_and_interval_audit.py --verify --json
+python3 precision_and_interval_audit.py --benchmark-c --json
+sakagami-precision --verify --json
+gcc -O3 -Wall -Wextra -Werror -std=c99 kernels/sakagami_kernel.c -lm
+```
+
+詳細は [MATH_SPEC.md](MATH_SPEC.md) を参照してください。
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -417,12 +437,13 @@ python verified_compute.py
 python3 earth_1l_special_bridge.py --verify
 python3 symbolic_verification.py --verify --json
 python3 falsification_benchmark.py --verify --json
+python3 precision_and_interval_audit.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
 pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v3.300 時点の公開テストは `pytest -q` で 458 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v3.400 時点の公開テストは `pytest -q` で 466 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 

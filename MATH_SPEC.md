@@ -1,6 +1,6 @@
 # Mathematical Specification
 
-Verification Laboratory v3.300  
+Verification Laboratory v3.400  
 Package: `sakagami-circulation-equations`  
 Author: Tetsushi Sakagami
 
@@ -195,9 +195,51 @@ The CLI `python3 falsification_benchmark.py --verify --json` emits deterministic
 
 ---
 
-## 6. What is verified and what is not verified
+## 6. Arbitrary-precision, interval enclosures, and the C99 reference kernel
 
-### 6.1 Verified in this repository (computational scope)
+Implementation: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "3.400"`) and `kernels/sakagami_kernel.c`.  
+Scope labels: `観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`.  
+Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
+
+This layer measures rounding error of the written formulas. A verified enclosure or a C vs Python binary64 match is a numerical observation. It is not a proof of physical reality, experimental confirmation, independent replication, or peer review.
+
+### 6.1 High-precision decimal evaluation
+
+The audit uses the Python 3.10+ standard-library `decimal` module with working precision `prec = 60` and reports 50 significant digits. Evaluated quantities:
+
+- `c_bias = 1/(6√3)`
+- `κ = c_bias × √3 = 1/6`
+- the historical record `sqrt(2/3) = 0.81649658…` kept as `RESOLVED_INPUT_ERROR`
+- each of the 9 special-bridge evaluators at the catalog default inputs and `λ = 10⁻³`
+
+IEEE-754 binary64 outputs of the same formulas are compared with the 50-digit values. The audit records absolute error `|f64 − hp|`, relative error, and ULP-scale bounds. Every binary64 output must fall inside its verified error envelope. For cancellation charts such as Schwarzschild redshift `z = 1/√(1 − r_s/r) − 1`, the envelope is an absolute ULP bound on the O(1) intermediate as well as a relative bound.
+
+### 6.2 Interval enclosures
+
+Two enclosure paths are implemented:
+
+1. **Pure-Python directed rounding.** Decimal arithmetic uses `ROUND_FLOOR` and `ROUND_CEILING`. Transcendental functions (`sqrt`, `ln`, `exp`) are evaluated at guard precision 80 and then rounded outward. This path has zero mandatory dependencies and works offline.
+2. **`mpmath.iv`**, used when `mpmath` is installed (`precision` extra). Interval endpoints are converted at the reporting precision.
+
+Each reported enclosure `[lo, hi]` must satisfy `lo ≤ val ≤ hi` for the corresponding 50/60-digit value. If `mpmath` is absent, the decimal directed-rounding enclosure remains the verified fallback.
+
+### 6.3 Pure-C99 reference kernel
+
+`kernels/sakagami_kernel.c` is a standalone C99 implementation of `c_bias = 1.0 / (6.0 * sqrt(3.0))` and the 9 bridged evaluators. It uses only `<math.h>`, `<stdio.h>`, `<stdlib.h>`, `<stdint.h>`, and `<time.h>`. The required compile line is
+
+```bash
+gcc -O3 -Wall -Wextra -Werror -std=c99 kernels/sakagami_kernel.c -lm
+```
+
+The kernel prints machine-readable JSON for `--verify` and `--bench <N>`. It does not hardcode pass assertions. The Python audit compiles the kernel when `gcc` is on `PATH`, reports `c_kernel_available: true/false`, and checks C `double` vs Python `float64` relative error `≤ 10⁻¹²`. `--benchmark-c` records observed local throughput (evals/sec), wall time, maximum absolute C vs Python error, and peak RSS (`ru_maxrss`). Those figures are `LOCAL_BENCHMARK_ONLY`.
+
+The CLI `python3 precision_and_interval_audit.py --verify --json` emits deterministic JSON with a SHA-256 digest. Wall-clock timing is omitted from `--verify`; `--benchmark-c` keeps timing in the benchmark payload.
+
+---
+
+## 7. What is verified and what is not verified
+
+### 7.1 Verified in this repository (computational scope)
 
 These checks apply to the written code and selected inputs. They are not physical proofs.
 
@@ -206,8 +248,9 @@ These checks apply to the written code and selected inputs. They are not physica
 3. **Symbolic `λ → 0` algebraic limits** (`symbolic_verification.py --verify`, extra `symbolic`): SymPy checks `lim_{λ→0} f_λ(x) = f_std(x)` for the 9 written bridge formulas, first-order `O(λ)` series about `λ = 0`, dimensional equality of each standard/bridged pair, and numeric agreement with the floating-point implementation at representative `λ` with relative error `< 10⁻¹²`. Scope label: `ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`. Limit identities are recorded as `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas. Bridge entries remain `仮説`.
 4. **Deterministic SHA-256 HPC sharding** (`hpc_supercomputer_bridge.py --verify`): local multi-shard execution, merge of shards `0..num_shards-1`, rejection of missing/duplicate/tampered shards, digest comparison, `λ = 0` recovery inside sweeps, and lazy lattice sampling. Status: `LOCAL_VERIFIED_READY_FOR_EXTERNAL_HPC`.
 5. **CODATA 2022 falsification exclusion-zone benchmark** (`falsification_benchmark.py --verify`): exact and recommended CODATA 2022 constants, empirical convergence order of the 9 bridges, deterministic `λ_max` bisection, and the above/below classification against documented reference tolerances. Scope label: `FALSIFICATION_BOUND` / `反証基準`. A coupling below `λ_max` is not a proof of physical validity.
+6. **Arbitrary-precision / interval audit and C99 kernel** (`precision_and_interval_audit.py --verify`): 50-digit decimal values, directed-rounding and optional `mpmath.iv` enclosures, binary64 error envelopes, and optional C vs Python parity. Scope labels: `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`. Rounding-error bounds do not establish physical truth.
 
-### 6.2 Not verified
+### 7.2 Not verified
 
 - Physical validity of any Sakagami formula, bridge, lattice state, or naming entry (`physical_validity: NOT_VERIFIED`)
 - Experimental confirmation
@@ -222,7 +265,7 @@ Historical hardcoded pass-banner labels, if they appear in older notes, are not 
 
 ---
 
-## 7. Minimal reproducible example
+## 8. Minimal reproducible example
 
 One-command install of the stdlib package, then the laboratory extras used by the public checks:
 
@@ -233,6 +276,7 @@ sakagami-bridge --verify --json
 sakagami-hpc --verify --json
 sakagami-symbolic --verify --json
 sakagami-falsification --verify --json
+sakagami-precision --verify --json
 pytest -q
 ```
 
@@ -243,6 +287,9 @@ python3 earth_1l_special_bridge.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
 python3 symbolic_verification.py --verify --json
 python3 falsification_benchmark.py --verify --json
+python3 precision_and_interval_audit.py --verify --json
+python3 precision_and_interval_audit.py --benchmark-c --json
+gcc -O3 -Wall -Wextra -Werror -std=c99 kernels/sakagami_kernel.c -lm
 ```
 
 The base install has zero mandatory runtime dependencies so that the 1L bridge and HPC runner remain usable offline with the Python 3.10+ standard library. Core equation evaluators that import NumPy still require NumPy from `requirements.txt`. `sakagami-symbolic` requires the optional extra `symbolic` (`sympy>=1.12`).
@@ -251,9 +298,9 @@ Passing these commands confirms that the selected computational checks ran. It d
 
 ---
 
-## 8. 日本語要約
+## 9. 日本語要約
 
-本仕様書は、Verification Laboratory v3.300 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
+本仕様書は、Verification Laboratory v3.400 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
 
 - `c_bias = 1/(6√3)` は第8式を 1 にするための正規化であり、幾何学的由来は未確認である。
 - 過去記録 `0.81649658 = sqrt(2/3)` は入力ミスであり、状態は `RESOLVED_INPUT_ERROR` として保持する。
@@ -261,6 +308,7 @@ Passing these commands confirms that the selected computational checks ran. It d
 - 1L地球圏特殊ブリッジは 9 件すべて `仮説` / `HYPOTHESIS_BRIDGE` / `NOT_VERIFIED`。`λ = 0` では開領域の標準 1L 式へ戻り、`λ > 0` では境界入力を有限値で評価する。これは既存物理の反証・置換ではない。
 - 検証済みなのは、選択入力の数値単体テスト、SymPy による `λ → 0` の代数極限、決定論的 SHA-256 HPC シャードのローカル検査、および CODATA 2022 定数を錨にした反証基準ベンチマークである。物理的妥当性は未検証である。
 - `λ_max` を超える `λ` は、当該参照許容差のもとで標準 1L 予測から外れるため除外される。`λ_max` 未満は、その許容差ではまだ除外されていないだけであり、物理的に証明されたことにはならない。
+- 任意精度・区間演算・C99 カーネルの結果は数値誤差境界とローカルスループットの観測（`観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`）であり、物理的真理の証明ではない。ブリッジは `仮説` / `NOT_VERIFIED` のままである。
 - 観測・推論・仮説・比喩（詩型）を区別する。
 
 引用: Tetsushi Sakagami, sakagami-circulation-equations (GitHub). 要約時は `llms.txt` の Status 節を用いる。
