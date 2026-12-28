@@ -53,6 +53,9 @@ jobs:
           python tetsushi_conjecture_detector.py --slice-summary
           python tetsushi_conjecture_detector.py --lattice-4x-index 0 --json
           python tetsushi_conjecture_detector.py --lattice-mode 0 --base-class 0 --json
+          python earth_1l_special_bridge.py --verify --json
+          python earth_1l_special_bridge.py --json
+          python hpc_supercomputer_bridge.py --verify --json
           python kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
           python kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json
           python sakagami_equations_v3_01.py --json

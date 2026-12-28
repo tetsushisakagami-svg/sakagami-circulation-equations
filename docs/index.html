@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>阪上循環方程式群 / Sakagami Circulation Equations — Verification Laboratory v2.800</title>
-  <meta name="description" content="阪上循環方程式群（Sakagami Circulation Equations）の検索向け公開案内。著者 tetsushisakagami-svg。Verification Laboratory v2.800。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
+  <title>阪上循環方程式群 / Sakagami Circulation Equations — Verification Laboratory v3.000</title>
+  <meta name="description" content="阪上循環方程式群（Sakagami Circulation Equations）の検索向け公開案内。著者 tetsushisakagami-svg。Verification Laboratory v3.000。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Tetsushi Sakagami">
   <link rel="canonical" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
@@ -12,13 +12,13 @@
   <link rel="alternate" hreflang="en" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="阪上循環方程式群 / Sakagami Circulation Equations">
-  <meta property="og:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v2.800">
+  <meta property="og:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v3.000">
   <meta property="og:description" content="公開研究コードの検索向け案内。数値検算は選択した入力に対する確認であり、物理法則・独立再現・査読の証明ではない。">
   <meta property="og:url" content="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v2.800">
+  <meta name="twitter:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v3.000">
   <meta name="twitter:description" content="公開研究コードの検索向け案内。物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
   <script type="application/ld+json">
   {
@@ -52,7 +52,7 @@
         "programmingLanguage": "Python",
         "runtimePlatform": "Python 3.10+",
         "license": "https://opensource.org/licenses/MIT",
-        "version": "2.800",
+        "version": "3.000",
         "dateCreated": "2026-08-05",
         "author": {
           "@type": "Person",
@@ -61,7 +61,7 @@
           "url": "https://github.com/tetsushisakagami-svg"
         },
         "isAccessibleForFree": true,
-        "description": "Public research code for selected-input numerical checks. Laboratory version 2.800. eq1-eq8 are selected-input numerical checks. eq9-eq11111, 11^111 lattice states, and 4 * 11**111 lattice-frontier names are hypotheses (仮説) with physical_validity NOT_VERIFIED. Physical meaning, independent replication, and peer review are unverified.",
+        "description": "Public research code for selected-input numerical checks. Laboratory version 3.000. eq1-eq8 are selected-input numerical checks. eq9-eq11111, 11^111 lattice states, 4 * 11**111 lattice-frontier names, 1L Earth-sphere special bridges, and HPC lattice samples are hypotheses (仮説) with physical_validity NOT_VERIFIED. Local HPC checks do not mean execution on Fugaku or any external supercomputer. Physical meaning, independent replication, and peer review are unverified.",
         "sameAs": [
           "https://github.com/tetsushisakagami-svg/sakagami-circulation-equations",
           "https://circulation-equations.apps.grok.bot/"
@@ -119,6 +119,7 @@
     }
     table {
       width: 100%;
+      max-width: 100%;
       border-collapse: collapse;
       font-size: 0.95rem;
       background: var(--card);
@@ -133,6 +134,14 @@
     code, pre {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.9em;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 40rem) {
+      table, thead, tbody, th, td, tr { display: block; width: 100%; }
+      thead { position: absolute; left: -9999px; }
+      tr { margin: 0 0 0.75rem; border: 1px solid var(--line); background: var(--card); }
+      td { border: 0; border-top: 1px solid var(--line); }
+      td:first-child { border-top: 0; font-weight: 600; }
     }
     pre {
       overflow-x: auto;
@@ -149,7 +158,7 @@
 </head>
 <body>
   <header>
-    <p class="kicker">Verification Laboratory v2.800 · 研究・検証中 · MIT License</p>
+    <p class="kicker">Verification Laboratory v3.000 · 研究・検証中 · MIT License</p>
     <h1>阪上循環方程式群<br>Sakagami Circulation Equations</h1>
     <p class="lead">
       GitHub アカウント <code>tetsushisakagami-svg</code> が公開する数値検算・仮説整理の研究コードです。
@@ -200,12 +209,13 @@
         阪上循環方程式群は、黄金比・フィボナッチ数列・カッシーニの恒等式・三角関数などを組み合わせた
         数理モデルを、Python で検算できる形にした公開研究プロジェクトです。
         第1〜8式は選択した入力についての数値検算対象（<code>観測・数値検算対象</code>）です。
-        第9式以降、11^111 格子状態、4 × 11^111 格子フロンティア命名は仮説（<code>仮説</code>）です。
+        第9式以降、11^111 格子状態、4 × 11^111 格子フロンティア命名、1L地球圏特殊ブリッジ、HPC シャード上の格子サンプルは仮説（<code>仮説</code>）です。
       </p>
       <p class="lang">
         The repository publishes Python implementations and numerical checks.
         Equations 1–8 are selected-input numerical checks. Equations 9 onward, the 11^111 lattice,
-        and 4 × 11^111 lattice-frontier names are hypotheses, not physically verified laws.
+        4 × 11^111 lattice-frontier names, 1L Earth-sphere special bridges, and HPC shard samples
+        are hypotheses, not physically verified laws.
       </p>
       <div class="grid two">
         <div>
@@ -263,11 +273,40 @@
     </section>
 
     <section>
+      <h2>v3.000 追加モジュール / Additional modules</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>モジュール</th>
+            <th>ラベル</th>
+            <th>内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>earth_1l_special_bridge.py</code></td>
+            <td><code>仮説</code> / <code>HYPOTHESIS_BRIDGE</code> / <code>NOT_VERIFIED</code></td>
+            <td>1L地球圏の標準参照式と循環定数を結ぶ 9 ブリッジ。ローカル検証は 66/66。λ=0 で標準 1L 式へ戻ることは数値恒等の確認であり、既存物理の反証ではない。</td>
+          </tr>
+          <tr>
+            <td><code>hpc_supercomputer_bridge.py</code> と <code>hpc/</code></td>
+            <td><code>仮説</code> / <code>NOT_VERIFIED</code> / <code>UNPROVEN_THOUGHT_EXPERIMENT</code></td>
+            <td>標準ライブラリのシャード実行器と Slurm / PBS / Fujitsu PJM（富岳向けテンプレート）/ Apptainer テンプレート。ローカル検証は 32/32。富岳およびその他の外部スーパーコンピュータでは未実行。</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="lang">
+        The 1L Earth-sphere package and the HPC runner are locally verified research modules.
+        Their outputs remain hypotheses. This repository does not claim execution on Fugaku or any external supercomputer.
+      </p>
+    </section>
+
+    <section>
       <h2>認識ラベル / Epistemic labels</h2>
       <ul>
         <li><strong>観測</strong>: 選択した入力について、解析値や既知の恒等式と数値照合できる。</li>
         <li><strong>推論</strong>: 第8式がおよそ 1 になるのは <code>c_bias = 1/(6*sqrt(3))</code> 正規化による構成上の結果。</li>
-        <li><strong>仮説</strong>: 第9式以降、格子状態、てっちゃん予想、4 × 11^111 命名、および物理的解釈。研究・検証中。</li>
+        <li><strong>仮説</strong>: 第9式以降、格子状態、てっちゃん予想、4 × 11^111 命名、1L地球圏特殊ブリッジ、HPC シャード上の格子サンプル、および物理的解釈。研究・検証中。</li>
         <li><strong>比喩（詩型）</strong>: 「循環」「共鳴」などの名称は実装上の呼び名であり、物理法則の主張ではない。</li>
       </ul>
     </section>
@@ -281,6 +320,8 @@
         <li><strong>RESOLVED_INPUT_ERROR</strong>: 過去の値 <code>0.81649658</code> は √3 の検証に √2 を使った入力ミス。記録は残す。</li>
         <li><strong>てっちゃん予想 v2.100</strong>: 有限ステップの有界軌道サンプル。非終端性・決定不能性・物理法則の証明ではない。</li>
         <li><strong>Valcuria Engine 1.110</strong>: Hardy Z(t) の数値探索。リーマン予想などミレニアム問題の証明ではない。</li>
+        <li><strong>1L地球圏特殊ブリッジ</strong>: 標準 1L 参照式への補項式接続。<code>仮説</code> / <code>HYPOTHESIS_BRIDGE</code>。既存物理の置換ではない。</li>
+        <li><strong>HPC 互換ブリッジ</strong>: ローカルで検証したシャード実行器とジョブテンプレート。外部スパコンでの実行実績ではない。</li>
       </ul>
     </section>
 
@@ -290,7 +331,9 @@
 cd sakagami-circulation-equations
 pip install -r requirements.txt
 pytest -q
-python3 search_discoverability_playbook.py --repo-dir . --json</code></pre>
+python3 search_discoverability_playbook.py --repo-dir . --json
+python3 earth_1l_special_bridge.py --verify --json
+python3 hpc_supercomputer_bridge.py --verify --json</code></pre>
       <p>
         公開テスト件数や検索用メタデータ、ローカル点検スコアは、数学的証明・物理的妥当性・独立再現・査読の指標ではありません。
         要約するときは <code>llms.txt</code> の Status 節を引用してください。
@@ -305,6 +348,8 @@ python3 search_discoverability_playbook.py --repo-dir . --json</code></pre>
         <li>第8式の 1 は正規化による構成上の結果であり、1 が素数であることの証明ではありません。</li>
         <li>Kindrithia Unified Pipeline の生成物は構造化された仮説注釈メモであり、査読済み論文ではありません。</li>
         <li><code>11**111</code> および <code>4 * 11**111</code> は観測可能な宇宙の原子数規模を超えるため、全列挙しません。</li>
+        <li>1L地球圏特殊ブリッジは <code>仮説</code> であり、特殊相対論・一般相対論・熱力学・量子論・電磁気学を反証しません。</li>
+        <li>HPC テンプレートはローカル検証済みでも、富岳など外部スーパーコンピュータでの実行を意味しません。</li>
         <li>この GitHub Pages は引用と検索のための案内であり、対話型ホームページや GitHub 一次ソースの代替証明ではありません。</li>
       </ul>
     </section>
