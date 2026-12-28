@@ -1,8 +1,9 @@
 # Notes for AI agents
 
-- Setup: `pip install -r requirements.txt` and optionally `pip install -e .`; test: `pytest -q` (NumPy 2.x supported; `np.trapz` is replaced by a fallback). Packaging metadata lives in `pyproject.toml` (`version = "3.400"`, zero mandatory runtime dependencies).
+- Setup: `pip install -r requirements.txt` and optionally `pip install -e .`; test: `pytest -q` (NumPy 2.x supported; `np.trapz` is replaced by a fallback). Packaging metadata lives in `pyproject.toml` (`version = "3.500"`, zero mandatory runtime dependencies).
 - Main code: `sakagami_equations.py`. Verification: `verified_compute.py`, `reference_check.py`.
-- Public laboratory version: 3.400. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
+- Public laboratory version: 3.500. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
+- Verification matrix: `tests/test_catalog_111_matrix.py`, `tests/test_bridge_regime_precision_matrix.py`, and `tests/test_lattice_properties_and_adversarial.py`. Keep every case substantive. Test counts are not a physical-validity metric. Do not enumerate `11**111` or `4 * 11**111`.
 - Packaging: `pyproject.toml` and `MATH_SPEC.md`. Keep mandatory runtime dependencies empty. Console scripts are `sakagami-bridge`, `sakagami-hpc`, `sakagami-symbolic`, `sakagami-falsification`, and `sakagami-precision`. The math spec is a notation and verification-bound document, not a physical-validity claim.
 - CODATA 2022 falsification benchmark: `falsification_benchmark.py`. Exclusion bounds are falsification criteria (`反証基準` / `FALSIFICATION_BOUND`). `λ > λ_max` is `EXCLUDED_AT_REFERENCE_TOLERANCE`; `λ < λ_max` is only `NOT_EXCLUDED_AT_REFERENCE_TOLERANCE`, never physically proven. Keep `physical_validity: NOT_VERIFIED` and `epistemic_label: 仮説`.
 - Arbitrary-precision / interval audit and C99 kernel: `precision_and_interval_audit.py` and `kernels/sakagami_kernel.c`. Results are numerical error-bound and local throughput observations (`観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`). Rounding-error bounds and C vs Python numerical parity do not establish physical truth. Keep `physical_validity: NOT_VERIFIED` and `epistemic_label: 仮説` for bridge hypotheses.

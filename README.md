@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v3.400 — Arbitrary-Precision / Interval Arithmetic Error Bounds & Pure-C99 Reference Kernel Benchmark。数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v3.500 — Expanded Substantive Verification Matrix。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -359,6 +359,24 @@ gcc -O3 -Wall -Wextra -Werror -std=c99 kernels/sakagami_kernel.c -lm
 
 詳細は [MATH_SPEC.md](MATH_SPEC.md) を参照してください。
 
+### Verification Laboratory v3.500 — Expanded Substantive Verification Matrix
+
+Verification Laboratory v3.500 では、公開テストを水増しせず、実在する数学的不変量・カタログ項目・物理体制・数値誤差境界・言語間照合・境界拒否・認識論ガードレールだけを検査する pytest 行列へ拡張しています。
+
+- `tests/test_catalog_111_matrix.py` は第1〜111式それぞれについて、スキーマ完全性、認識論ラベル、有限かつ再現可能な数値評価を検査します。第1〜8式は `観測・数値検算対象`、第9〜111式は `仮説` です
+- `tests/test_bridge_regime_precision_matrix.py` は 9 件の 1L 特殊ブリッジについて、`λ = 0` の標準式回復、`O(λ)` 規模の偏差、CODATA 2022 反証閾値、50桁 decimal / 区間包囲、C99 カーネル対 Python `float64` の相対誤差 `≤ 10⁻¹²` を検査します
+- `tests/test_lattice_properties_and_adversarial.py` は 4 仮説クラスと BigInt 境界指数の全単射、範囲外拒否、NaN / Inf / 超光速などの入力ガード、公開文書の認識論ガードレールを検査します。`11**111` および `4 * 11**111` は全列挙しません
+- 件数は回帰確認用であり、物理的妥当性・独立再現・査読の指標ではありません。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のままです
+- 観測・推論・仮説・比喩（詩型）を区別します。`c_bias` の幾何学的由来は未確認です。過去記録 `0.81649658` は `RESOLVED_INPUT_ERROR` として残します
+
+```bash
+pytest -q
+python3 precision_and_interval_audit.py --verify --json
+python3 falsification_benchmark.py --verify --json
+```
+
+詳細は [MATH_SPEC.md](MATH_SPEC.md) を参照してください。
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -443,7 +461,7 @@ pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v3.400 時点の公開テストは `pytest -q` で 466 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v3.500 時点の公開テストは `pytest -q` で 1176 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 

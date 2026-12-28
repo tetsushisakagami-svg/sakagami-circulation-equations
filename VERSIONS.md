@@ -16,7 +16,7 @@ GitHub Pages 案内: [https://tetsushisakagami-svg.github.io/sakagami-circulatio
 
 ## 現在の公開版（main）
 
-**Verification Laboratory:** v3.400  
+**Verification Laboratory:** v3.500  
 **更新日:** 2026-12-28
 
 | モジュール | ファイル | 版 | 役割 | 限界 |
@@ -24,22 +24,22 @@ GitHub Pages 案内: [https://tetsushisakagami-svg.github.io/sakagami-circulatio
 | 主要8式 | `sakagami_equations.py` | 2.300 | 第1〜8式の数値実装 | 第8式の 1.0 は `c_bias` 正規化による |
 | 補講式 | `sakagami_equations_extension.py` | 1.02 | 第9〜12式 | 仮説・数値実験 |
 | 111式カタログ | `sakagami_equations_111.py` | 2.300 | 第1〜111式のカタログと評価器 | 第9〜111式は仮説。物理的妥当性は未検証 |
-| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 3.400 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
-| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 3.400 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
-| Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 3.400 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
-| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.100 / laboratory 3.400 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス、4×11^111 格子フロンティア命名 | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
-| 1L地球圏特殊ブリッジ | `earth_1l_special_bridge.py` | 2.900 / laboratory 3.400 | 1L参照式と循環定数を結ぶ補項式ブリッジ | 全エントリは仮説。既存物理の反証ではない。物理的妥当性は未検証 |
-| HPC / スパコン互換ブリッジ | `hpc_supercomputer_bridge.py` | 3.000 / laboratory 3.400 | 標準ライブラリの決定論的シャード実行・結合・ローカル検証 | 外部スパコン未実行。仮説出力は NOT_VERIFIED |
-| SymPy 記号検証 | `symbolic_verification.py` | 3.100 / laboratory 3.400 | 9 ブリッジの記号極限・O(λ) 展開・次元整合・数値照合 | 代数的恒等の確認。物理的妥当性は未検証 |
-| 標準パッケージング | `pyproject.toml` | 3.400 | PEP 621 メタデータ、任意 extras、CLI エントリポイント | インストール手順であり、物理的妥当性の証明ではない |
-| 数学仕様 | `MATH_SPEC.md` | laboratory 3.400 | 記号・SI単位・9ブリッジ・検証範囲の仕様 | 比喩を排した仕様書。物理的意味は未検証 |
-| CODATA 2022 反証ベンチマーク | `falsification_benchmark.py` | 3.300 / laboratory 3.400 | CODATA 2022 定数、収束次数、λ_max 二分法、除外判定 | 反証基準であり、物理的妥当性の証明ではない |
-| 任意精度・区間演算監査 | `precision_and_interval_audit.py` | 3.400 / laboratory 3.400 | 50桁 decimal、区間包囲、float64 誤差境界、C99 カーネル照合 | 数値誤差境界の観測。物理的妥当性の証明ではない |
-| C99 参照カーネル | `kernels/sakagami_kernel.c` | 3.400 / laboratory 3.400 | 純 C99 のブリッジ数値評価とローカルベンチマーク | LOCAL_BENCHMARK_ONLY。物理的真理の証明ではない |
-| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.100 / laboratory 3.400 | SEO-01〜SEO-07 の手引きとローカル点検。GitHub Pages 案内・robots・sitemap を点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
+| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 3.500 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
+| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 3.500 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
+| Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 3.500 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
+| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.100 / laboratory 3.500 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス、4×11^111 格子フロンティア命名 | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
+| 1L地球圏特殊ブリッジ | `earth_1l_special_bridge.py` | 2.900 / laboratory 3.500 | 1L参照式と循環定数を結ぶ補項式ブリッジ | 全エントリは仮説。既存物理の反証ではない。物理的妥当性は未検証 |
+| HPC / スパコン互換ブリッジ | `hpc_supercomputer_bridge.py` | 3.000 / laboratory 3.500 | 標準ライブラリの決定論的シャード実行・結合・ローカル検証 | 外部スパコン未実行。仮説出力は NOT_VERIFIED |
+| SymPy 記号検証 | `symbolic_verification.py` | 3.100 / laboratory 3.500 | 9 ブリッジの記号極限・O(λ) 展開・次元整合・数値照合 | 代数的恒等の確認。物理的妥当性は未検証 |
+| 標準パッケージング | `pyproject.toml` | 3.500 | PEP 621 メタデータ、任意 extras、CLI エントリポイント | インストール手順であり、物理的妥当性の証明ではない |
+| 数学仕様 | `MATH_SPEC.md` | laboratory 3.500 | 記号・SI単位・9ブリッジ・検証範囲の仕様 | 比喩を排した仕様書。物理的意味は未検証 |
+| CODATA 2022 反証ベンチマーク | `falsification_benchmark.py` | 3.300 / laboratory 3.500 | CODATA 2022 定数、収束次数、λ_max 二分法、除外判定 | 反証基準であり、物理的妥当性の証明ではない |
+| 任意精度・区間演算監査 | `precision_and_interval_audit.py` | 3.500 / laboratory 3.500 | 50桁 decimal、区間包囲、float64 誤差境界、C99 カーネル照合 | 数値誤差境界の観測。物理的妥当性の証明ではない |
+| C99 参照カーネル | `kernels/sakagami_kernel.c` | 3.500 / laboratory 3.500 | 純 C99 のブリッジ数値評価とローカルベンチマーク | LOCAL_BENCHMARK_ONLY。物理的真理の証明ではない |
+| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.100 / laboratory 3.500 | SEO-01〜SEO-07 の手引きとローカル点検。GitHub Pages 案内・robots・sitemap を点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
 | 統合版 | `sakagami_equations_v3_01.py` | 3.02-TetsushiWeb | 第1〜12式 + ガバナンス入力 | 疲労等は入力値。人間の状態は検知しない |
-| 検証付き演算 | `verified_compute.py` | laboratory 3.400 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
-| 既知恒等式照合 | `reference_check.py` | laboratory 3.400 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
+| 検証付き演算 | `verified_compute.py` | laboratory 3.500 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
+| 既知恒等式照合 | `reference_check.py` | laboratory 3.500 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
 | 検証スイート | `sakagami_core_validation_suite.py` | 2.100 | モデル問題の残差実測 | ALL_GREEN 固定表示は廃止。C/OpenMP 未実装 |
 | Valcuria Engine | `valcuria_engine_v1_100.py` | 1.110 | Hardy Z(t) 探索・幾何 | リーマン予想の証明ではない。ファイル名は互換のため維持 |
 | Juno-Val Audit Core | `juno_val_audit_core_v1_200.c` | 1.200 | 文字列指標の監査 | GREEN は設定パターン未検出のみ |
@@ -80,6 +80,7 @@ GitHub Pages 案内: [https://tetsushisakagami-svg.github.io/sakagami-circulatio
 - 2026-12-28: 公開研究室版を v3.200 とし、PEP 621 の `pyproject.toml` と比喩を排した `MATH_SPEC.md` を追加した。必須ランタイム依存は空のまま、オフライン / HPC の標準ライブラリ互換を維持する。パッケージングと仕様書は再現手順であり、物理的意味・独立再現・査読の証明ではない。
 - 2026-12-28: 公開研究室版を v3.300 とし、`falsification_benchmark.py` で CODATA 2022 定数と 9 ブリッジの反証除外帯ベンチマークを追加した。`λ > λ_max` は参照許容差のもとで除外され、`λ < λ_max` はその許容差ではまだ除外されていないだけである。物理的妥当性は `NOT_VERIFIED` のまま。
 - 2026-12-28: 公開研究室版を v3.400 とし、`precision_and_interval_audit.py` と純 C99 の `kernels/sakagami_kernel.c` を追加した。50桁任意精度、区間包囲、float64 誤差境界、C 対 Python の数値照合とローカルスループットは `観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY` であり、物理的妥当性は `NOT_VERIFIED` のまま。
+- 2026-12-28: 公開研究室版を v3.500 とし、111式カタログ・1Lブリッジ体制・4×11^111 格子境界に対する実質的な pytest 行列を追加した。テスト件数は回帰確認用であり、物理的妥当性・独立再現・査読の指標ではない。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
 
 ---
 
@@ -115,3 +116,5 @@ MIT License。本文は [LICENSE](LICENSE) を参照してください。
 
 **最終更新日:** 2026-12-28  
 **作者:** 阪上哲史 (Tetsushi Sakagami)
+- 2026-12-28: 公開研究室版を v3.500 とし、111式カタログ・1Lブリッジ体制・4×11^111 格子境界に対する実質的な pytest 行列を追加した。テスト件数は回帰確認用であり、物理的妥当性・独立再現・査読の指標ではない。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
+
