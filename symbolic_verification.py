@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 SymPy symbolic verification for the 1L Earth-Sphere special bridges.
-Verification Laboratory v3.100
+Verification Laboratory v3.200
 
 This module checks algebraic limit recovery, first-order Taylor terms in λ,
 dimensional consistency, and numeric agreement with earth_1l_special_bridge.py.
@@ -31,7 +31,7 @@ import math
 import sys
 from typing import Any, Callable, Mapping
 
-LABORATORY_VERSION = "3.100"
+LABORATORY_VERSION = "3.200"
 PACKAGE_VERSION = "3.100"
 PACKAGE_ID = "SYMBOLIC-VERIFICATION-3.100"
 AUTHOR = "Tetsushi Sakagami"
