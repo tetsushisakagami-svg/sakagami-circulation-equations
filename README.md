@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v3.500 — Expanded Substantive Verification Matrix。数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v3.600 — Large-Scale Substantive Property Verification。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -377,6 +377,25 @@ python3 falsification_benchmark.py --verify --json
 
 詳細は [MATH_SPEC.md](MATH_SPEC.md) を参照してください。
 
+### Verification Laboratory v3.600 — Large-Scale Substantive Property Verification
+
+Verification Laboratory v3.600 では、v3.500 の検証行列を維持したうえで、実計算によるプロパティ検査を 10,000 件超へ拡張しています。件数は回帰確認用であり、物理的妥当性・独立再現・査読の指標ではありません。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のままです。
+
+- `property_scale_harness.py` は標準ライブラリのみで、対称な共鳴／外積行列の標本要素、有界な減衰循環軌道、疲労閾値 `fatigue >= 0.8` の休息ガード、SHA-256 ケースキーを決定論的に検査します
+- `tests/test_property_scale_matrix.py` は 3,000 件の決定論シードについて、`|S(i,j)-S(j,i)| <= 1e-15`、有限有界軌道、疲労ガード遷移、認識論ラベル、ハッシュ再現性を検査します
+- `tests/test_catalog_111_dense_sweep.py` は第1〜111式それぞれ 30 点の決定論パラメータで、有限評価・再現性・認識論メタデータを検査します
+- `tests/test_bridges_dense_sweep.py` は 9 件の 1L ブリッジ × 300 点で、`λ = 0` 回復、有限出力、偏差の単調性、CODATA 2022 の `λ_max` 分類を検査します
+- `tests/test_lattice_dense_bijection.py` は 4 仮説クラス × 250 の BigInt 指数（1〜117 桁）について、符号化・復号の全単射と `仮説` / `NOT_VERIFIED` を検査します。`11**111` および `4 * 11**111` は全列挙しません
+- 観測・推論・仮説・比喩（詩型）を区別します。`c_bias` の幾何学的由来は未確認です。過去記録 `0.81649658` は `RESOLVED_INPUT_ERROR` として残します
+
+```bash
+pytest -q
+python3 property_scale_harness.py --verify --json
+sakagami-property-harness --verify --json
+```
+
+詳細は [MATH_SPEC.md](MATH_SPEC.md) を参照してください。
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -456,12 +475,13 @@ python3 earth_1l_special_bridge.py --verify
 python3 symbolic_verification.py --verify --json
 python3 falsification_benchmark.py --verify --json
 python3 precision_and_interval_audit.py --verify --json
+python3 property_scale_harness.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
 pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v3.500 時点の公開テストは `pytest -q` で 1176 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v3.600 時点の公開テストは `pytest -q` で 11206 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
