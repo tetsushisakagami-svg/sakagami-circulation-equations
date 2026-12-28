@@ -1,0 +1,41 @@
+# Sharded invariant scale — Verification Laboratory v3.700
+
+`sharded_invariant_scale.py` (`PACKAGE_VERSION = "3.700"`) is a standard-library engine that verifies deterministic numerical and governance invariants across a large case space without holding every case in RAM.
+
+## Counts that must stay distinct
+
+- **Pytest collected test items**: the number reported by `pytest -q`. Laboratory v3.700 parametrizes one collected item per shard in `tests/test_sharded_invariant_scale.py`, plus ordinary unit and adversarial tests.
+- **Sharded verified invariant cases**: `1,111,111` cases across `112` shards (`111` shards of `10,000` plus one shard of `1,111`).
+
+These two figures are not interchangeable. Neither figure is a physical-validity metric.
+
+## What each case checks
+
+Each streamed case `(case_id, alpha, dim, fatigue, label, peg)` is accepted only when:
+
+- `label` is one of `観測`, `推論`, `仮説`, `比喩`
+- `dim > 0`
+- `alpha` is finite and `0 < alpha < 10`
+- `fatigue` is finite and `0 <= fatigue <= 1`
+- the peg delta is finite and satisfies the expected sign/bound
+- the symmetric kernel obeys `|S(i, j) - S(j, i)| <= 1e-15`
+- a damped circulation recurrence stays finite and inside a strict absolute bound
+- `fatigue >= 0.8` is recorded as `REST_GUARD_ACTIVE`; otherwise `NORMAL`
+
+## Epistemic limits
+
+Results are regression coverage. They are not a proof of physical validity, independent replication, peer review, a proof of the Riemann hypothesis, or a record of execution on Fugaku or any external supercomputer.
+
+Hypothesis outputs remain `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`.
+
+`c_bias = 1/(6*sqrt(3))` is a normalization chosen so that eq8 = 1; its geometric origin is unconfirmed. Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
+
+Do not enumerate `11**111` or `4 * 11**111`.
+
+## Run
+
+```bash
+python3 sharded_invariant_scale.py --verify --json
+sakagami-sharded-invariants --verify --json
+pytest -q tests/test_sharded_invariant_scale.py
+```
