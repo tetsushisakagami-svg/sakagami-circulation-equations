@@ -1,4 +1,4 @@
-"""Packaging metadata and MATH_SPEC.md checks for laboratory v3.300."""
+"""Packaging metadata and MATH_SPEC.md checks for laboratory v3.400."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ CONSOLE_SCRIPTS = {
     "sakagami-hpc": "hpc_supercomputer_bridge:main",
     "sakagami-symbolic": "symbolic_verification:main",
     "sakagami-falsification": "falsification_benchmark:main",
+    "sakagami-precision": "precision_and_interval_audit:main",
 }
 
 
@@ -94,11 +95,11 @@ def _parse_pyproject_fallback(text: str) -> dict:
     }
 
 
-def test_pyproject_declares_v3300_zero_runtime_deps_and_extras():
+def test_pyproject_declares_v3400_zero_runtime_deps_and_extras():
     data = _load_toml(PYPROJECT)
     project = data["project"]
     assert project["name"] == "sakagami-circulation-equations"
-    assert project["version"] == "3.300"
+    assert project["version"] == "3.400"
     assert project["requires-python"] == ">=3.10"
     assert project.get("dependencies", []) == []
     extras = project["optional-dependencies"]
@@ -132,6 +133,7 @@ def test_console_script_help_exits_cleanly():
         "hpc_supercomputer_bridge",
         "symbolic_verification",
         "falsification_benchmark",
+        "precision_and_interval_audit",
     ):
         module = importlib.import_module(module_name)
         try:
@@ -181,3 +183,8 @@ def test_math_spec_documents_bridges_units_guardrails_and_history():
     assert "EXCLUDED_AT_REFERENCE_TOLERANCE" in text
     assert "NOT_EXCLUDED_AT_REFERENCE_TOLERANCE" in text
     assert "lambda_max" in text or "λ_max" in text
+    assert "precision_and_interval_audit.py" in text
+    assert "NUMERICAL_PRECISION_AUDIT" in text
+    assert "LOCAL_BENCHMARK_ONLY" in text
+    assert "sakagami_kernel.c" in text
+    assert "ROUND_FLOOR" in text or "directed-rounding" in text.lower() or "directed rounding" in text.lower()

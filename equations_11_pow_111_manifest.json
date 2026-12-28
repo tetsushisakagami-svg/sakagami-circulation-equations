@@ -1,6 +1,6 @@
 {
   "name": "sakagami-circulation-equations-11-pow-111",
-  "laboratory_version": "3.300",
+  "laboratory_version": "3.400",
   "catalog_version": "2.500",
   "core_version": "2.300",
   "correction_base": 11,
@@ -166,7 +166,7 @@
   "c_bias_origin": "normalization so that eq8 = 1; geometric origin unconfirmed",
   "digest_format": "structural-v1-canonical-json",
   "computability_boundary": "Do not attempt to materialize 11**111 catalog rows. Address states by BigInt index or 111-tuple and evaluate on demand.",
-  "catalog_digest_sha256": "f75b38a8286f61c5dab8369a7d5e6ce7e8f9de89ee72bb5957c56e21d64a261c",
+  "catalog_digest_sha256": "03ddfe9c981241a62cd6049133f8ad417298025e5359287bb01aae126294ccd7",
   "digest_fields": "structural_manifest_payload",
   "samples": [
     {

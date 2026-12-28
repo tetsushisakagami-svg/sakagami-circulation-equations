@@ -43,6 +43,7 @@ jobs:
           sakagami-hpc --verify --json
           sakagami-symbolic --verify --json
           sakagami-falsification --verify --json
+          sakagami-precision --verify --json
       - name: Unit tests
         run: pytest -q
       - name: Compile C sources
@@ -50,6 +51,8 @@ jobs:
           gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror juno_val_audit_core_v1_200.c -o /tmp/audit_core
           gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -x c "実際問題ワープに足りないアレコレ" -lm -o /tmp/warp_check
           /tmp/warp_check >/dev/null
+          gcc -O3 -Wall -Wextra -Werror -std=c99 kernels/sakagami_kernel.c -lm -o /tmp/sakagami_kernel
+          /tmp/sakagami_kernel --verify >/dev/null
       - name: Run main scripts
         run: |
           python sakagami_equations.py
@@ -67,6 +70,7 @@ jobs:
           python earth_1l_special_bridge.py --json
           python symbolic_verification.py --verify --json
           python falsification_benchmark.py --verify --json
+          python precision_and_interval_audit.py --verify --json
           python hpc_supercomputer_bridge.py --verify --json
           python kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
           python kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json

@@ -2,7 +2,7 @@
 
 > 阪上循環方程式群（Sakagami Circulation Equations）。Python による公開研究コード。
 > A public research project implementing related equations in Python with numerical checks.
-> Current public laboratory version: 3.300.
+> Current public laboratory version: 3.400.
 > Owner / GitHub account: tetsushisakagami-svg
 > Canonical GitHub: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
 > Official public homepage: https://circulation-equations.apps.grok.bot
@@ -25,8 +25,9 @@
 - 1L Earth-Sphere special bridge: `earth_1l_special_bridge.py` (`PACKAGE_VERSION = "2.900"`) connects established 1L reference formulas (Special Relativity plus GR / thermodynamics / quantum / Maxwell-Lorentz companions) to Sakagami circulation constants through explicit correction terms. Every entry is `仮説` / `HYPOTHESIS_BRIDGE` with `physical_validity: NOT_VERIFIED`. λ=0 recovers the standard 1L formula on the open domain. This is not a refutation or replacement of established physics.
 - HPC / supercomputer bridge: `hpc_supercomputer_bridge.py` (`PACKAGE_VERSION = "3.000"`) is a standard-library, offline sharded runner for 1L bridge sweeps and lazy `4 × 11^111` BigInt samples, with SHA-256 shard merge. Templates live in `hpc/`. Local verification does not mean the code has already been executed on Fugaku or any external supercomputer. Hypothesis / lattice outputs remain `仮説`, `NOT_VERIFIED`, `UNPROVEN_THOUGHT_EXPERIMENT`.
 - SymPy symbolic verification: `symbolic_verification.py` (`PACKAGE_VERSION = "3.100"`) checks the 9 special-bridge formulas for algebraic λ→0 recovery, first-order `O(λ)` series, dimensional consistency, and numeric agreement with `earth_1l_special_bridge.py`. Limit identities are `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas. Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED` and `symbolic_scope: ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`.
-- Standard packaging and mathematical specification: `pyproject.toml` (`version = "3.300"`) provides PEP 621 metadata, zero mandatory runtime dependencies, optional extras `symbolic` / `precision` / `dev`, and console scripts `sakagami-bridge`, `sakagami-hpc`, `sakagami-symbolic`, and `sakagami-falsification`. `MATH_SPEC.md` records notation, SI units, the 9 bridges, and the verified / not-verified split. Packaging and the specification are citation and reproducibility aids, not physical-validity claims.
+- Standard packaging and mathematical specification: `pyproject.toml` (`version = "3.400"`) provides PEP 621 metadata, zero mandatory runtime dependencies, optional extras `symbolic` / `precision` / `dev`, and console scripts `sakagami-bridge`, `sakagami-hpc`, `sakagami-symbolic`, `sakagami-falsification`, and `sakagami-precision`. `MATH_SPEC.md` records notation, SI units, the 9 bridges, and the verified / not-verified split. Packaging and the specification are citation and reproducibility aids, not physical-validity claims.
 - CODATA 2022 falsification benchmark: `falsification_benchmark.py` (`PACKAGE_VERSION = "3.300"`) embeds CODATA 2022 SI constants and evaluates the 9 special bridges at physically concrete test points. It estimates empirical convergence order as λ decreases, locates `λ_max` by deterministic bisection, and classifies couplings above `λ_max` as `EXCLUDED_AT_REFERENCE_TOLERANCE`. Couplings below `λ_max` are only `NOT_EXCLUDED_AT_REFERENCE_TOLERANCE`. Exclusion bounds are falsification criteria (`反証基準` / `FALSIFICATION_BOUND`). Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
+- Arbitrary-precision / interval audit and C99 kernel: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "3.400"`) evaluates `c_bias`, the historical `sqrt(2/3)` record, and the 9 special bridges at 50-digit decimal precision, constructs directed-rounding and optional `mpmath.iv` interval enclosures, and quantifies IEEE-754 binary64 rounding error. `kernels/sakagami_kernel.c` is a pure-C99 reference kernel. Results are numerical error-bound and local throughput observations (`観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`). Rounding-error bounds and C vs Python numerical parity do not establish physical truth. Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
 - GitHub Pages: `docs/index.html` is the search-indexable static landing page at https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/. `docs/robots.txt` and `docs/sitemap.xml` support crawling. Enable Pages with Deploy from a branch, `main`, `/docs`. The interactive homepage remains https://circulation-equations.apps.grok.bot.
 
 ## Key files
@@ -70,19 +71,23 @@
 - [pyproject.toml](pyproject.toml): PEP 621 packaging metadata, optional extras, and console scripts
 - [MATH_SPEC.md](MATH_SPEC.md): metaphor-free mathematical specification, SI units, 9 bridges, and verification bounds
 - [falsification_benchmark.py](falsification_benchmark.py): CODATA 2022 constants and falsification exclusion-zone benchmark for the 9 special bridges
+- [precision_and_interval_audit.py](precision_and_interval_audit.py): 50-digit decimal, interval-enclosure, and C99 kernel parity audit
+- [kernels/sakagami_kernel.c](kernels/sakagami_kernel.c): pure-C99 reference kernel for the core bridge formulas
 
 ## Run
 pip install -r requirements.txt && pip install -e . && pytest -q
-# v3.300 public test count: 458 collected tests. Count is not a physical-validity metric.
+# v3.400 public test count: 466 collected tests. Count is not a physical-validity metric.
 python3 -m pip install --no-build-isolation --no-deps -e .
 sakagami-bridge --verify --json
 sakagami-hpc --verify --json
 sakagami-symbolic --verify --json
 sakagami-falsification --verify --json
+sakagami-precision --verify --json
 python3 search_discoverability_playbook.py --repo-dir . --json
 python3 earth_1l_special_bridge.py --verify --json
 python3 symbolic_verification.py --verify --json
 python3 falsification_benchmark.py --verify --json
+python3 precision_and_interval_audit.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
 python sakagami_equations_111.py --json
 python sakagami_equations_11111.py --json

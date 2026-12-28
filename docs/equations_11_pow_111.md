@@ -1,6 +1,6 @@
 # 阪上循環方程式群 11^111 遅延記号補正格子
 
-Verification Laboratory v3.300 の機械可読カタログ説明です。
+Verification Laboratory v3.400 の機械可読カタログ説明です。
 
 ## 位置づけ
 
