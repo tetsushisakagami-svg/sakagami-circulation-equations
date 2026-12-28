@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sakagami-circulation-equations"
-version = "3.700"
+version = "3.800"
 description = "Public research code for Sakagami Circulation Equations numerical checks and labeled hypotheses."
 readme = "README.md"
 license = { text = "MIT" }
@@ -46,6 +46,7 @@ sakagami-falsification = "falsification_benchmark:main"
 sakagami-precision = "precision_and_interval_audit:main"
 sakagami-property-harness = "property_scale_harness:main"
 sakagami-sharded-invariants = "sharded_invariant_scale:main"
+sakagami-c99-sharded-audit = "c99_sharded_audit_bridge:main"
 
 [tool.setuptools]
 py-modules = [
@@ -74,6 +75,7 @@ py-modules = [
   "sakagami_gemini_bridge",
   "sakagami_repulsive_gradient_casimir_simulator",
   "search_discoverability_playbook",
+  "c99_sharded_audit_bridge",
   "sharded_invariant_scale",
   "symbolic_verification",
   "tetsushi_conjecture_detector",

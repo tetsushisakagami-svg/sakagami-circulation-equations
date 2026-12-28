@@ -1,4 +1,4 @@
-"""Packaging metadata and MATH_SPEC.md checks for laboratory v3.700."""
+"""Packaging metadata and MATH_SPEC.md checks for laboratory v3.800."""
 
 from __future__ import annotations
 
@@ -30,6 +30,7 @@ CONSOLE_SCRIPTS = {
     "sakagami-precision": "precision_and_interval_audit:main",
     "sakagami-property-harness": "property_scale_harness:main",
     "sakagami-sharded-invariants": "sharded_invariant_scale:main",
+    "sakagami-c99-sharded-audit": "c99_sharded_audit_bridge:main",
 }
 
 
@@ -101,7 +102,7 @@ def test_pyproject_declares_v3400_zero_runtime_deps_and_extras():
     data = _load_toml(PYPROJECT)
     project = data["project"]
     assert project["name"] == "sakagami-circulation-equations"
-    assert project["version"] == "3.700"
+    assert project["version"] == "3.800"
     assert project["requires-python"] == ">=3.10"
     assert project.get("dependencies", []) == []
     extras = project["optional-dependencies"]
@@ -138,6 +139,7 @@ def test_console_script_help_exits_cleanly():
         "precision_and_interval_audit",
         "property_scale_harness",
         "sharded_invariant_scale",
+        "c99_sharded_audit_bridge",
     ):
         module = importlib.import_module(module_name)
         try:

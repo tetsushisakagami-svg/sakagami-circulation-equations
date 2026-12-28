@@ -3,7 +3,7 @@
 """
 Kindrithia Unified Pipeline v1.0
 KINDRITHIA-UNIFIED-PIPELINE-1.0
-Verification Laboratory v3.700
+Verification Laboratory v3.800
 
 Three-layer package for deterministic, paper-style hypothesis annotation
 reports and machine-readable AI logs over the four public catalog tiers:
@@ -72,7 +72,7 @@ from sakagami_equations_11_pow_111 import (
 PACKAGE_ID = "KINDRITHIA-UNIFIED-PIPELINE-1.0"
 AI_LOG_PACKAGE_ID = "KINDRITHIA-AI-LOG-TRANSLATOR-1.0"
 PIPELINE_VERSION = "1.0"
-LABORATORY_VERSION = "3.700"
+LABORATORY_VERSION = "3.800"
 AUTHOR = "Tetsushi Sakagami"
 ANNOTATION_BANNER = (
     "[Kindrithia Unified Pipeline — Structured Annotation Record; "

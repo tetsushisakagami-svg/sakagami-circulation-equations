@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Arbitrary-precision / interval arithmetic error-bound audit and C99 kernel parity.
-Verification Laboratory v3.700
+Verification Laboratory v3.800
 
 This module evaluates the core circulation constants and the nine 1L
 Earth-sphere special bridges at 50-digit decimal precision, constructs
@@ -85,9 +85,9 @@ from earth_1l_special_bridge import (
     thermo_clausius_entropy_bridged,
 )
 
-LABORATORY_VERSION = "3.700"
-PACKAGE_VERSION = "3.700"
-PACKAGE_ID = "PRECISION-INTERVAL-AUDIT-3.700"
+LABORATORY_VERSION = "3.800"
+PACKAGE_VERSION = "3.800"
+PACKAGE_ID = "PRECISION-INTERVAL-AUDIT-3.800"
 AUTHOR = "Tetsushi Sakagami"
 
 OBSERVATION_LABEL = "観測"
