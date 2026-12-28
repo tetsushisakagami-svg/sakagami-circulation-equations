@@ -39,8 +39,8 @@ PLAYBOOK: tuple[GuideItem, ...] = (
         category="クローラ導線",
         priority="HIGH",
         title="Google Search Console / サイトマップ登録",
-        action="GitHub Pagesや独自ドメインがある場合はSearch Consoleでプロパティ所有確認とURL検査・インデックス登録を行う。",
-        why="新着ページや更新直後のURLは、手動リクエストがあると巡回されやすくなる。",
+        action="GitHub Pages（https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/）を公開したら、Search Consoleでプロパティ所有確認とURL検査・インデックス登録を行う。docs/robots.txt と docs/sitemap.xml を使う。",
+        why="新着ページや更新直後のURLは、手動リクエストがあると巡回されやすくなる。対話型ホームページ側の noindex ヘッダーとは別に、静的案内を巡回対象にできる。",
     ),
     GuideItem(
         item_id="SEO-03",
@@ -55,7 +55,7 @@ PLAYBOOK: tuple[GuideItem, ...] = (
         category="HTMLメタ情報",
         priority="MEDIUM",
         title="Webページ側の title / description / canonical 整備",
-        action="HTMLを作る場合は <title>、<meta name=\"description\">、正規URLの <link rel=\"canonical\"> を設定する。",
+        action="HTMLを作る場合は <title>、<meta name=\"description\">、<meta name=\"robots\" content=\"index, follow\">、正規URLの <link rel=\"canonical\"> を設定する。GitHub Pages 案内の正規URLは https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/ とする。",
         why="重複URLの分散を防ぎ、検索結果スニペットの文言をコントロールしやすくなる。",
     ),
     GuideItem(
@@ -63,7 +63,7 @@ PLAYBOOK: tuple[GuideItem, ...] = (
         category="外部リンク・共有",
         priority="MEDIUM",
         title="Instagram・プロフィール・解説記事からの一本化リンク",
-        action="SNSやノートの導線は分散させず、一次ソースとなるGitHub URLまたは公式ページへ集約して共有する。",
+        action="SNSやノートの導線は分散させず、一次ソースとなるGitHub URL、対話型ホームページ、または GitHub Pages 案内へ集約して共有する。",
         why="外部からの参照が増えるとクローラーがURLを発見しやすくなる。",
     ),
     GuideItem(
@@ -85,20 +85,37 @@ PLAYBOOK: tuple[GuideItem, ...] = (
 )
 
 
+GITHUB_PAGES_URL = "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/"
+GITHUB_PAGES_SITEMAP_URL = GITHUB_PAGES_URL + "sitemap.xml"
+PLAYBOOK_VERSION = "1.100"
+
+
+def _read_text(path: Path) -> str:
+    if not path.exists():
+        return ""
+    return path.read_text(encoding="utf-8", errors="ignore")
+
+
 def inspect_local_repo(repo_dir: Path) -> dict[str, Any]:
     """手元リポジトリの最低限の検索親和要素を点検する（存在しなくても安全に返す）。"""
     if not repo_dir.exists():
         return {"exists": False, "path": str(repo_dir), "checks": {}}
 
     readme_path = repo_dir / "README.md"
-    readme_text = readme_path.read_text(encoding="utf-8", errors="ignore") if readme_path.exists() else ""
+    readme_text = _read_text(readme_path)
+    llms_text = _read_text(repo_dir / "llms.txt")
+    versions_text = _read_text(repo_dir / "VERSIONS.md")
+    machine_text = _read_text(repo_dir / "machine_readable.json")
+    index_text = _read_text(repo_dir / "docs" / "index.html")
+    robots_text = _read_text(repo_dir / "docs" / "robots.txt")
+    sitemap_text = _read_text(repo_dir / "docs" / "sitemap.xml")
 
     html_files = list(repo_dir.rglob("*.html"))
     has_title = False
     has_meta_desc = False
     has_canonical = False
     for hp in html_files[:20]:
-        content = hp.read_text(encoding="utf-8", errors="ignore")
+        content = _read_text(hp)
         if re.search(r"<title>.*?</title>", content, re.I | re.S):
             has_title = True
         if re.search(r'<meta\s+name=["\']description["\']', content, re.I):
@@ -106,6 +123,7 @@ def inspect_local_repo(repo_dir: Path) -> dict[str, Any]:
         if re.search(r'<link\s+rel=["\']canonical["\']', content, re.I):
             has_canonical = True
 
+    metadata_blob = "\n".join((readme_text, llms_text, versions_text, machine_text))
     checks = {
         "readme_md": readme_path.exists(),
         "mentions_japanese_name": "阪上循環方程式群" in readme_text,
@@ -117,6 +135,25 @@ def inspect_local_repo(repo_dir: Path) -> dict[str, Any]:
         "html_has_title": has_title,
         "html_has_meta_description": has_meta_desc,
         "html_has_canonical": has_canonical,
+        "github_pages_index": (repo_dir / "docs" / "index.html").exists(),
+        "github_pages_nojekyll": (repo_dir / "docs" / ".nojekyll").exists(),
+        "github_pages_robots": "Sitemap: " + GITHUB_PAGES_SITEMAP_URL in robots_text
+        and "Allow: /" in robots_text,
+        "github_pages_sitemap": GITHUB_PAGES_URL in sitemap_text
+        and "discoverability.html" in sitemap_text,
+        "index_has_robots_index_follow": bool(
+            re.search(
+                r'<meta\s+name=["\']robots["\']\s+content=["\']index,\s*follow["\']',
+                index_text,
+                re.I,
+            )
+        ),
+        "index_canonical_github_pages": (
+            f'<link rel="canonical" href="{GITHUB_PAGES_URL}">' in index_text
+        ),
+        "index_has_json_ld": "application/ld+json" in index_text,
+        "metadata_mentions_github_pages": GITHUB_PAGES_URL.rstrip("/") in metadata_blob
+        or GITHUB_PAGES_URL in metadata_blob,
     }
     score = sum(
         1
@@ -134,7 +171,7 @@ def inspect_local_repo(repo_dir: Path) -> dict[str, Any]:
 
 def print_playbook(audit: dict[str, Any] | None = None) -> None:
     print("=" * 76)
-    print("阪上循環方程式群 検索ヒット率改善ガイド")
+    print(f"阪上循環方程式群 検索ヒット率改善ガイド v{PLAYBOOK_VERSION}")
     print("=" * 76)
     for item in PLAYBOOK:
         print(f"[{item.priority:6s}] {item.item_id} ({item.category}) - {item.title}")
@@ -155,6 +192,8 @@ def main() -> int:
     audit = inspect_local_repo(args.repo_dir) if args.repo_dir else None
     if args.json:
         payload = {
+            "playbook_version": PLAYBOOK_VERSION,
+            "github_pages_url": GITHUB_PAGES_URL,
             "playbook": [item.__dict__ for item in PLAYBOOK],
             "local_audit": audit,
         }

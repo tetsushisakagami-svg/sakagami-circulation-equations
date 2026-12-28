@@ -4,26 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>阪上循環方程式群 / Sakagami Circulation Equations — 公開一次情報</title>
-  <meta name="description" content="阪上循環方程式群（Sakagami Circulation Equations）の公式公開ホームページと GitHub 一次ソース。著者 tetsushisakagami-svg。Verification Laboratory v3.000。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証。">
-  <link rel="canonical" href="https://circulation-equations.apps.grok.bot/">
+  <meta name="description" content="阪上循環方程式群（Sakagami Circulation Equations）の公式公開ホームページ、GitHub Pages 案内、GitHub 一次ソース。著者 tetsushisakagami-svg。Verification Laboratory v3.000。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/discoverability.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="阪上循環方程式群 / Sakagami Circulation Equations">
-  <meta property="og:description" content="公式公開ホームページと GitHub 一次ソース。数値検算は選択した入力に対する確認であり、物理法則・独立再現・査読の証明ではない。">
-  <meta property="og:url" content="https://circulation-equations.apps.grok.bot/">
+  <meta property="og:description" content="GitHub Pages 案内、対話型ホームページ、GitHub 一次ソース。数値検算は選択した入力に対する確認であり、物理法則・独立再現・査読の証明ではない。">
+  <meta property="og:url" content="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/discoverability.html">
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="阪上循環方程式群 / Sakagami Circulation Equations">
-  <meta name="twitter:description" content="公式公開ホームページと GitHub 一次ソース。物理的意味・独立再現・査読は未検証。">
+  <meta name="twitter:description" content="GitHub Pages 案内と GitHub 一次ソース。物理的意味・独立再現・査読は未検証。">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     "name": "阪上循環方程式群 (Sakagami Circulation Equations)",
     "alternateName": "sakagami-circulation-equations",
-    "url": "https://circulation-equations.apps.grok.bot/",
+    "url": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/",
     "codeRepository": "https://github.com/tetsushisakagami-svg/sakagami-circulation-equations",
     "programmingLanguage": "Python",
     "license": "https://opensource.org/licenses/MIT",
+    "version": "3.000",
     "author": {
       "@type": "Person",
       "name": "Tetsushi Sakagami",
@@ -31,14 +33,19 @@
       "url": "https://github.com/tetsushisakagami-svg"
     },
     "isAccessibleForFree": true,
-    "description": "Public research code for selected-input numerical checks. Physical meaning, independent replication, and peer review are unverified."
+    "description": "Public research code for selected-input numerical checks. Laboratory version 3.000. 1L Earth-sphere special bridges and HPC shard samples are hypotheses. Physical meaning, independent replication, and peer review are unverified.",
+    "sameAs": [
+      "https://circulation-equations.apps.grok.bot/",
+      "https://github.com/tetsushisakagami-svg/sakagami-circulation-equations"
+    ]
   }
   </script>
   <style>
     body { font-family: sans-serif; line-height: 1.6; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
-    a { color: #0b57d0; }
+    a { color: #0b57d0; overflow-wrap: anywhere; }
     .note { background: #f6f6f6; padding: 0.75rem 1rem; }
-    code { font-size: 0.95em; }
+    code { font-size: 0.95em; overflow-wrap: anywhere; }
+    pre { overflow-x: auto; max-width: 100%; white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -46,7 +53,9 @@
   <p>
     GitHub アカウント <code>tetsushisakagami-svg</code> が公開する
     <strong>阪上循環方程式群</strong>（<strong>Sakagami Circulation Equations</strong>）の案内ページです。
-    正規の公開ホームページは
+    検索向けの静的ランディングページは
+    <a href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/</a>
+    です。対話型の公式公開ホームページは
     <a href="https://circulation-equations.apps.grok.bot/">https://circulation-equations.apps.grok.bot/</a>
     です。一次ソースのリポジトリは
     <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations">https://github.com/tetsushisakagami-svg/sakagami-circulation-equations</a>
@@ -56,6 +65,7 @@
     Verification Laboratory v3.000。数値検算は選択した入力に対する確認です。
     物理的意味、独立再現、査読は未検証です。観測・推論・仮説・比喩を区別します。
     過去の値 0.81649658 は RESOLVED_INPUT_ERROR として残します。
+    1L地球圏特殊ブリッジと HPC シャード出力は仮説であり、富岳など外部スーパーコンピュータでの実行実績はありません。
   </p>
   <h2>何を確認できるか</h2>
   <ul>
@@ -69,7 +79,9 @@
 cd sakagami-circulation-equations
 pip install -r requirements.txt
 pytest -q
-python3 search_discoverability_playbook.py --repo-dir . --json</code></pre>
+python3 search_discoverability_playbook.py --repo-dir . --json
+python3 earth_1l_special_bridge.py --verify --json
+python3 hpc_supercomputer_bridge.py --verify --json</code></pre>
   <p>
     機械可読の一次情報はリポジトリの
     <code>README.md</code>、<code>llms.txt</code>、<code>machine_readable.json</code>、<code>VERSIONS.md</code>

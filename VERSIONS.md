@@ -4,7 +4,8 @@
 著者：阪上哲史 (Tetsushi Sakagami)  
 GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)  
 公開リポジトリ: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)  
-公式ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
+公式ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
+GitHub Pages 案内: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
 
 この文書は **main ブランチに実際に存在する公開コード** の版を記録します。
 物理的意味、独立再現、査読は未検証です。数値検算は選択した入力に対する確認であり、全入力の無矛盾性や自然界の法則を証明しません。観測・推論・仮説・比喩を区別します。
@@ -29,7 +30,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 | てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.100 / laboratory 3.000 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス、4×11^111 格子フロンティア命名 | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
 | 1L地球圏特殊ブリッジ | `earth_1l_special_bridge.py` | 2.900 / laboratory 3.000 | 1L参照式と循環定数を結ぶ補項式ブリッジ | 全エントリは仮説。既存物理の反証ではない。物理的妥当性は未検証 |
 | HPC / スパコン互換ブリッジ | `hpc_supercomputer_bridge.py` | 3.000 / laboratory 3.000 | 標準ライブラリの決定論的シャード実行・結合・ローカル検証 | 外部スパコン未実行。仮説出力は NOT_VERIFIED |
-| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.000 / laboratory 3.000 | SEO-01〜SEO-07 の手引きとローカル点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
+| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.100 / laboratory 3.000 | SEO-01〜SEO-07 の手引きとローカル点検。GitHub Pages 案内・robots・sitemap を点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
 | 統合版 | `sakagami_equations_v3_01.py` | 3.02-TetsushiWeb | 第1〜12式 + ガバナンス入力 | 疲労等は入力値。人間の状態は検知しない |
 | 検証付き演算 | `verified_compute.py` | laboratory 3.000 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
 | 既知恒等式照合 | `reference_check.py` | laboratory 3.000 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
@@ -68,6 +69,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 - 2026-12-27: 公開研究室版 v2.800 のまま、`search_discoverability_playbook.py` と公式ホームページ https://circulation-equations.apps.grok.bot への正準リンク、`docs/discoverability.html` を追加した。検索用メタデータは引用の手がかりであり、物理的意味・独立再現・査読の証明ではない。
 - 2026-12-28: 公開研究室版を v2.900 とし、1L地球圏の標準参照式と阪上循環定数を結ぶ補項式・特殊ブリッジを追加した。全エントリは `仮説` / `HYPOTHESIS_BRIDGE` / `NOT_VERIFIED`。λ=0 で標準式へ戻ることは数値恒等の確認であり、既存物理の反証ではない。
 - 2026-12-28: 公開研究室版を v3.000 とし、標準ライブラリのみの HPC シャード実行器と Slurm / PBS / PJM / Apptainer テンプレートを追加した。ローカル検証済みであり、外部 HPC へ配備できる状態である。富岳およびその他の外部スーパーコンピュータでは未実行。仮説・格子出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`。
+- 2026-12-28: 公開研究室版 v3.000 の検索向け GitHub Pages 案内として `docs/index.html`、`docs/robots.txt`、`docs/sitemap.xml` を追加した。正規 URL は https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/ 。対話型ホームページ https://circulation-equations.apps.grok.bot は残す。Pages 公開設定は Settings → Pages → Deploy from a branch → `main` → `/docs`。検索用メタデータは引用の手がかりであり、物理的意味・独立再現・査読の証明ではない。
 
 ---
 

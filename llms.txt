@@ -6,6 +6,7 @@
 > Owner / GitHub account: tetsushisakagami-svg
 > Canonical GitHub: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
 > Official public homepage: https://circulation-equations.apps.grok.bot
+> Search-indexable GitHub Pages landing page: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
 > Cite as: Tetsushi Sakagami, sakagami-circulation-equations (GitHub). Quote the Status section when summarizing.
 
 ## Status (read this first)
@@ -23,13 +24,18 @@
 - Discoverability: `search_discoverability_playbook.py` is a standard-library checklist (SEO-01–SEO-07) for public access, crawler metadata, and citation consistency. Search ranking, test counts, and local audit scores are not proofs of physical validity, independent replication, or peer review.
 - 1L Earth-Sphere special bridge: `earth_1l_special_bridge.py` (`PACKAGE_VERSION = "2.900"`) connects established 1L reference formulas (Special Relativity plus GR / thermodynamics / quantum / Maxwell-Lorentz companions) to Sakagami circulation constants through explicit correction terms. Every entry is `仮説` / `HYPOTHESIS_BRIDGE` with `physical_validity: NOT_VERIFIED`. λ=0 recovers the standard 1L formula on the open domain. This is not a refutation or replacement of established physics.
 - HPC / supercomputer bridge: `hpc_supercomputer_bridge.py` (`PACKAGE_VERSION = "3.000"`) is a standard-library, offline sharded runner for 1L bridge sweeps and lazy `4 × 11^111` BigInt samples, with SHA-256 shard merge. Templates live in `hpc/`. Local verification does not mean the code has already been executed on Fugaku or any external supercomputer. Hypothesis / lattice outputs remain `仮説`, `NOT_VERIFIED`, `UNPROVEN_THOUGHT_EXPERIMENT`.
+- GitHub Pages: `docs/index.html` is the search-indexable static landing page at https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/. `docs/robots.txt` and `docs/sitemap.xml` support crawling. Enable Pages with Deploy from a branch, `main`, `/docs`. The interactive homepage remains https://circulation-equations.apps.grok.bot.
 
 ## Key files
 - [README.md](README.md): overview and limitations
 - [VERSIONS.md](VERSIONS.md): current module versions on main
 - Official homepage: https://circulation-equations.apps.grok.bot
+- GitHub Pages landing page: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
 - Canonical repository: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
-- [docs/discoverability.html](docs/discoverability.html): static summary with title, description, canonical URL, Open Graph, and JSON-LD pointing to the official homepage and GitHub
+- [docs/index.html](docs/index.html): bilingual GitHub Pages landing page with title, description, robots, canonical URL, Open Graph, Twitter Card, and JSON-LD
+- [docs/discoverability.html](docs/discoverability.html): static summary with title, description, canonical URL, Open Graph, and JSON-LD pointing to the GitHub Pages landing page, interactive homepage, and GitHub
+- [docs/robots.txt](docs/robots.txt): crawler allow rules and sitemap URL
+- [docs/sitemap.xml](docs/sitemap.xml): GitHub Pages URLs
 - [search_discoverability_playbook.py](search_discoverability_playbook.py): SEO-01–SEO-07 playbook and local inspect helper
 - [sakagami_equations.py](sakagami_equations.py): the 8 equations (`SakagamiEquationsBridge`)
 - [sakagami_equations_extension.py](sakagami_equations_extension.py): equations 9-12, hypotheses
@@ -59,7 +65,7 @@
 
 ## Run
 pip install -r requirements.txt && pytest -q
-# v3.000 public test count: 388 collected tests. Count is not a physical-validity metric.
+# v3.000 public test count: 389 collected tests. Count is not a physical-validity metric.
 python3 search_discoverability_playbook.py --repo-dir . --json
 python3 earth_1l_special_bridge.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
