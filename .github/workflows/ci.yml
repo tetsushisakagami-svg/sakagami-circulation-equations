@@ -45,6 +45,7 @@ jobs:
           sakagami-falsification --verify --json
           sakagami-precision --verify --json
           sakagami-property-harness --verify --json
+          sakagami-sharded-invariants --verify --json
       - name: Unit tests
         run: pytest -q
       - name: Compile C sources
@@ -73,6 +74,7 @@ jobs:
           python falsification_benchmark.py --verify --json
           python precision_and_interval_audit.py --verify --json
           python property_scale_harness.py --verify --json
+          python sharded_invariant_scale.py --verify --json
           python hpc_supercomputer_bridge.py --verify --json
           python kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
           python kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json

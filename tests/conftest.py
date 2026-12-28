@@ -1,4 +1,4 @@
-"""Session fixtures for the v3.600 verification matrix.
+"""Session fixtures for the v3.700 verification matrix.
 
 The C99 kernel is compiled once per pytest session. Catalog evaluations and
 high-precision bridge caches are likewise reused so that parametrized cases

@@ -1,6 +1,6 @@
 # Mathematical Specification
 
-Verification Laboratory v3.600  
+Verification Laboratory v3.700  
 Package: `sakagami-circulation-equations`  
 Author: Tetsushi Sakagami
 
@@ -197,7 +197,7 @@ The CLI `python3 falsification_benchmark.py --verify --json` emits deterministic
 
 ## 6. Arbitrary-precision, interval enclosures, and the C99 reference kernel
 
-Implementation: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "3.600"`) and `kernels/sakagami_kernel.c`.  
+Implementation: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "3.700"`) and `kernels/sakagami_kernel.c`.  
 Scope labels: `観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`.  
 Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
 
@@ -243,13 +243,14 @@ The CLI `python3 precision_and_interval_audit.py --verify --json` emits determin
 
 These checks apply to the written code and selected inputs. They are not physical proofs.
 
-1. **Numeric unit tests** (`pytest`): selected-input comparisons against analytic values and known identities for the core equations; catalog, lattice-address, bridge, HPC, and metadata regression tests. Laboratory v3.500 added a parametrized matrix over all 111 catalog equations, the 9 special bridges across coupling regimes, and lazy `4 × 11^111` boundary samples. Laboratory v3.600 adds `property_scale_harness.py` and dense parametrized sweeps for catalog parameters, bridge `(input, λ)` points, and lazy lattice bijections. Those tests check written invariants, numerical error bounds, and epistemic labels. They are not physical proofs. Test counts are not a physical-validity metric.
+1. **Numeric unit tests** (`pytest`): selected-input comparisons against analytic values and known identities for the core equations; catalog, lattice-address, bridge, HPC, and metadata regression tests. Laboratory v3.500 added a parametrized matrix over all 111 catalog equations, the 9 special bridges across coupling regimes, and lazy `4 × 11^111` boundary samples. Laboratory v3.600 added `property_scale_harness.py` and dense parametrized sweeps for catalog parameters, bridge `(input, λ)` points, and lazy lattice bijections. Laboratory v3.700 adds `sharded_invariant_scale.py`. Pytest collected test items remain distinct from sharded verified invariant cases. Those tests check written invariants, numerical error bounds, and epistemic labels. They are not physical proofs. Test counts are not a physical-validity metric.
 2. **Numeric `λ = 0` recovery** (`earth_1l_special_bridge.py --verify`): each of the 9 bridges recovers its standard 1L evaluator on default open-domain inputs, within the implemented floating-point tolerances. Boundary guards for `λ > 0` return finite values on the listed singular inputs.
 3. **Symbolic `λ → 0` algebraic limits** (`symbolic_verification.py --verify`, extra `symbolic`): SymPy checks `lim_{λ→0} f_λ(x) = f_std(x)` for the 9 written bridge formulas, first-order `O(λ)` series about `λ = 0`, dimensional equality of each standard/bridged pair, and numeric agreement with the floating-point implementation at representative `λ` with relative error `< 10⁻¹²`. Scope label: `ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`. Limit identities are recorded as `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas. Bridge entries remain `仮説`.
 4. **Deterministic SHA-256 HPC sharding** (`hpc_supercomputer_bridge.py --verify`): local multi-shard execution, merge of shards `0..num_shards-1`, rejection of missing/duplicate/tampered shards, digest comparison, `λ = 0` recovery inside sweeps, and lazy lattice sampling. Status: `LOCAL_VERIFIED_READY_FOR_EXTERNAL_HPC`.
 5. **CODATA 2022 falsification exclusion-zone benchmark** (`falsification_benchmark.py --verify`): exact and recommended CODATA 2022 constants, empirical convergence order of the 9 bridges, deterministic `λ_max` bisection, and the above/below classification against documented reference tolerances. Scope label: `FALSIFICATION_BOUND` / `反証基準`. A coupling below `λ_max` is not a proof of physical validity.
 6. **Arbitrary-precision / interval audit and C99 kernel** (`precision_and_interval_audit.py --verify`): 50-digit decimal values, directed-rounding and optional `mpmath.iv` enclosures, binary64 error envelopes, and optional C vs Python parity. Scope labels: `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`. Rounding-error bounds do not establish physical truth.
 7. **Property-scale harness** (`property_scale_harness.py --verify`): sampled symmetric resonance-matrix entries with `|S(i,j) − S(j,i)| ≤ 10⁻¹⁵`, finite bounded damped circulation orbits, the `fatigue ≥ 0.8` rest-guard transition, and SHA-256 seed-key reproducibility. These checks are deterministic regression coverage. They do not establish physical validity.
+8. **Sharded invariant scale** (`sharded_invariant_scale.py --verify`): 1,111,111 deterministic cases across 112 shards, streamed without materializing the full case list. Each case checks epistemic labels, alpha/fatigue ranges, peg deltas, `|S(i,j) − S(j,i)| ≤ 10⁻¹⁵`, finite bounded damped circulation, and rest-guard accounting. Pytest collects one item per shard. The 1,111,111 figure is the sharded invariant-case count, not the pytest collection count. These checks are deterministic regression coverage. They do not establish physical validity.
 
 ### 7.2 Not verified
 
@@ -279,6 +280,7 @@ sakagami-symbolic --verify --json
 sakagami-falsification --verify --json
 sakagami-precision --verify --json
 sakagami-property-harness --verify --json
+sakagami-sharded-invariants --verify --json
 pytest -q
 ```
 
@@ -291,6 +293,7 @@ python3 symbolic_verification.py --verify --json
 python3 falsification_benchmark.py --verify --json
 python3 precision_and_interval_audit.py --verify --json
 python3 property_scale_harness.py --verify --json
+python3 sharded_invariant_scale.py --verify --json
 python3 precision_and_interval_audit.py --benchmark-c --json
 gcc -O3 -Wall -Wextra -Werror -std=c99 kernels/sakagami_kernel.c -lm
 ```
@@ -303,7 +306,7 @@ Passing these commands confirms that the selected computational checks ran. It d
 
 ## 9. 日本語要約
 
-本仕様書は、Verification Laboratory v3.600 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
+本仕様書は、Verification Laboratory v3.700 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
 
 - `c_bias = 1/(6√3)` は第8式を 1 にするための正規化であり、幾何学的由来は未確認である。
 - 過去記録 `0.81649658 = sqrt(2/3)` は入力ミスであり、状態は `RESOLVED_INPUT_ERROR` として保持する。
@@ -313,6 +316,7 @@ Passing these commands confirms that the selected computational checks ran. It d
 - `λ_max` を超える `λ` は、当該参照許容差のもとで標準 1L 予測から外れるため除外される。`λ_max` 未満は、その許容差ではまだ除外されていないだけであり、物理的に証明されたことにはならない。
 - 任意精度・区間演算・C99 カーネルの結果は数値誤差境界とローカルスループットの観測（`観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`）であり、物理的真理の証明ではない。ブリッジは `仮説` / `NOT_VERIFIED` のままである。
 - プロパティスケール検査と 10,000 件超の pytest 通過は決定論的な回帰確認であり、物理的妥当性の証明ではない。
+- シャード不変条件検査の 1,111,111 件は 112 シャードで検査するケース数であり、pytest の収集テスト件数とは別である。どちらも物理的妥当性の証明ではない。
 - 観測・推論・仮説・比喩（詩型）を区別する。
 
 引用: Tetsushi Sakagami, sakagami-circulation-equations (GitHub). 要約時は `llms.txt` の Status 節を用いる。

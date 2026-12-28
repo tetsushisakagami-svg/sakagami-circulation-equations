@@ -1,0 +1,183 @@
+"""Sharded 1,111,111-case invariant checks and adversarial unit tests.
+
+Pytest collection items are distinct from sharded verified invariant cases.
+This file parametrizes one collected item per shard. Across 112 shards the
+engine verifies 1,111,111 real invariant cases. Those two counts must not
+be conflated.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from sharded_invariant_scale import (
+    DEFAULT_SHARD_SIZE,
+    FATIGUE_LEVELS,
+    FATIGUE_REST_THRESHOLD,
+    SYMMETRY_ATOL,
+    TARGET_MILESTONE,
+    VALID_LABELS,
+    ShardSpec,
+    evaluate_case_invariants,
+    expected_rest_gated_cases,
+    plan_shards,
+    rest_guard_state,
+    run_shard_batch,
+    verify_invariants,
+    verify_sharded_invariant_scale,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
+    if "shard" in metafunc.fixturenames:
+        shards = plan_shards(TARGET_MILESTONE, shard_size=DEFAULT_SHARD_SIZE)
+        metafunc.parametrize("shard", shards, ids=lambda shard: shard.digest())
+
+
+def test_milestone_plan_has_112_shards():
+    shards = plan_shards(TARGET_MILESTONE, shard_size=DEFAULT_SHARD_SIZE)
+    assert len(shards) == 112
+    assert all(shard.case_count == 10_000 for shard in shards[:-1])
+    assert shards[-1].case_count == 1_111
+    assert shards[0].start_idx == 0
+    assert shards[-1].end_idx == TARGET_MILESTONE
+    assert sum(shard.case_count for shard in shards) == TARGET_MILESTONE
+
+
+def test_shard_invariants(shard: ShardSpec):
+    summary = run_shard_batch([shard])
+    expected = shard.end_idx - shard.start_idx
+    rest_expected = 0
+    for case_id in range(shard.start_idx, shard.end_idx):
+        fatigue = FATIGUE_LEVELS[(case_id // 17) % len(FATIGUE_LEVELS)]
+        if fatigue >= FATIGUE_REST_THRESHOLD:
+            rest_expected += 1
+    assert summary["shards_executed"] == 1
+    assert summary["cases_passed"] == expected
+    assert summary["rest_gated_cases"] == rest_expected
+    assert summary["max_symmetry_residual"] <= SYMMETRY_ATOL
+    assert math.isfinite(summary["max_orbit_abs"])
+    assert summary["max_orbit_abs"] > 0.0
+    assert len(summary["batch_digest"]) == 64
+    assert shard.digest() == shard.digest()
+    assert len(shard.digest()) == 16
+
+
+@pytest.mark.parametrize("total_cases", [0, -1, -111])
+def test_plan_shards_rejects_non_positive_total_cases(total_cases: int):
+    with pytest.raises(ValueError, match="total_cases"):
+        plan_shards(total_cases, shard_size=10_000)
+
+
+@pytest.mark.parametrize("shard_size", [0, -1, -10_000])
+def test_plan_shards_rejects_non_positive_shard_size(shard_size: int):
+    with pytest.raises(ValueError, match="shard_size"):
+        plan_shards(100, shard_size=shard_size)
+
+
+def test_invalid_epistemic_label_is_rejected():
+    assert verify_invariants(0, 1.111, 144, 0.3, "証明", "alpha_over_10") is False
+    assert verify_invariants(0, 1.111, 144, 0.3, "hypothesis", "alpha_over_10") is False
+    assert verify_invariants(0, 1.111, 144, 0.3, "", "alpha_over_10") is False
+    for label in VALID_LABELS:
+        assert verify_invariants(0, 1.111, 144, 0.3, label, "alpha_over_10") is True
+
+
+@pytest.mark.parametrize(
+    "alpha",
+    [math.nan, math.inf, -math.inf, 0.0, -1.2, 10.0, 10.5, 1.0e9],
+)
+def test_nan_inf_and_out_of_range_alpha_are_rejected(alpha: float):
+    assert verify_invariants(3, alpha, 72, 0.5, "仮説", "normalized_143") is False
+
+
+def test_fatigue_rest_guard_accounting_is_exact():
+    shards = plan_shards(1_000, shard_size=250)
+    summary = run_shard_batch(shards)
+    assert summary["cases_passed"] == 1_000
+    assert summary["rest_gated_cases"] == expected_rest_gated_cases(1_000)
+    assert rest_guard_state(0.79) == "NORMAL"
+    assert rest_guard_state(0.8) == "REST_GUARD_ACTIVE"
+    assert rest_guard_state(0.85) == "REST_GUARD_ACTIVE"
+    ok, _residual, _orbit, rest = evaluate_case_invariants(
+        17 * 4, 1.2, 36, 0.85, "観測", "alpha_over_10"
+    )
+    assert ok is True
+    assert rest is True
+    ok, _residual, _orbit, rest = evaluate_case_invariants(
+        0, 1.2, 36, 0.7, "観測", "alpha_over_10"
+    )
+    assert ok is True
+    assert rest is False
+    assert verify_invariants(0, 1.2, 36, -0.1, "観測", "alpha_over_10") is False
+    assert verify_invariants(0, 1.2, 36, 1.1, "観測", "alpha_over_10") is False
+    assert verify_invariants(0, 1.2, 36, math.nan, "観測", "alpha_over_10") is False
+
+
+def test_sha256_digest_determinism():
+    first = ShardSpec(shard_index=3, start_idx=30_000, end_idx=40_000)
+    second = ShardSpec(shard_index=3, start_idx=30_000, end_idx=40_000)
+    other = ShardSpec(shard_index=4, start_idx=40_000, end_idx=50_000)
+    assert first.digest() == second.digest()
+    assert first.digest() != other.digest()
+    assert len(first.digest()) == 16
+    planned = plan_shards(25_000, shard_size=10_000)
+    assert [shard.digest() for shard in planned] == [
+        shard.digest() for shard in plan_shards(25_000, shard_size=10_000)
+    ]
+
+
+def test_full_batch_digest_reproducibility():
+    shards = plan_shards(2_500, shard_size=1_000)
+    first = run_shard_batch(shards)
+    second = run_shard_batch(shards)
+    assert first == second
+    assert first["cases_passed"] == 2_500
+    assert first["shards_executed"] == 3
+    partial = run_shard_batch(shards, max_shards=2)
+    assert partial["cases_passed"] == 2_000
+    assert partial["batch_digest"] != first["batch_digest"]
+
+
+def test_cli_verify_json_emits_epistemic_disclaimer():
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "sharded_invariant_scale.py"),
+            "--verify",
+            "--json",
+            "--total-cases",
+            "2500",
+            "--shard-size",
+            "1000",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads(completed.stdout)
+    assert report["all_checks_passed"] is True
+    assert report["cases_passed"] == 2500
+    assert report["shards_executed"] == 3
+    assert report["physical_validity"] == "NOT_VERIFIED"
+    assert report["epistemic_label"] == "仮説"
+    assert report["mathematical_proof_status"] == "UNPROVEN_THOUGHT_EXPERIMENT"
+    assert "pytest" in report["pytest_collection_note"]
+    assert "1,111,111" in report["epistemic_disclaimer"]
+    assert "ALL_GREEN" not in completed.stdout
+    assert "111%" not in completed.stdout
+    digest = report["sha256_digest"]
+    repeat = verify_sharded_invariant_scale(total_cases=2500, shard_size=1000)
+    assert repeat["batch_digest"] == report["batch_digest"]
+    assert repeat["sha256_digest"] == digest

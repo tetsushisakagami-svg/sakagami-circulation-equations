@@ -64,7 +64,7 @@ DELTA = sakagami_delta()
 
 def test_version_constants_and_named_class_metadata():
     assert VERSION == "2.100"
-    assert LABORATORY_VERSION == "3.600"
+    assert LABORATORY_VERSION == "3.700"
     assert RESONANCE_HZ == 1.111
     assert GOLDEN_ACCEL == 1.618
     assert MAX_STEPS_HARD_CAP == 10_000
@@ -250,7 +250,7 @@ def test_kindrithia_annotation_report_and_hash_integrity():
     again = build_conjecture_annotation_report(node, timestamp=TIMESTAMP)
     assert report["structural_sha256"] == again["structural_sha256"] == canonical_node_sha256(node)
     assert report["markdown_sha256"] == sha256_hex(report["markdown"])
-    assert report["version"] == "v3.600"
+    assert report["version"] == "v3.700"
     assert report["physical_validity"] == "NOT_VERIFIED"
     assert report["peer_reviewed"] is False
     assert report["independent_replication"] is False
@@ -704,7 +704,7 @@ def test_lattice_4x_kindrithia_annotation_report():
     )
     assert report["structural_sha256"] == again["structural_sha256"]
     assert report["markdown_sha256"] == sha256_hex(report["markdown"])
-    assert report["version"] == "v3.600"
+    assert report["version"] == "v3.700"
     assert report["epistemic_classification"] == "仮説"
     assert report["physical_validity"] == "NOT_VERIFIED"
     assert report["exhaustive_materialization"] is False

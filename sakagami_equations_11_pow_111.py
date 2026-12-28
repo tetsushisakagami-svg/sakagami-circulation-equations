@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-阪上循環方程式群 11^111 遅延記号補正格子（Verification Laboratory v3.600）
+阪上循環方程式群 11^111 遅延記号補正格子（Verification Laboratory v3.700）
 
 4層の認識論ラベル:
     eq1–eq8       : 観測・数値検算対象
@@ -72,7 +72,7 @@ from sakagami_equations_11111 import (
     evaluate_equation as evaluate_equation_11111,
 )
 
-LABORATORY_VERSION = "3.600"
+LABORATORY_VERSION = "3.700"
 CATALOG_VERSION = "2.500"
 CORRECTION_BASE = 11
 LATTICE_DIMENSION = 111

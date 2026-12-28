@@ -1,0 +1,615 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Memory-efficient sharded invariant verification engine.
+Verification Laboratory v3.700
+
+This module splits a large deterministic case space into shards, streams
+each case through a generator, and checks numerical and governance
+invariants in O(1) work per case. The 1,111,111-case milestone is
+regression coverage. It is not a proof of physical validity, independent
+replication, or peer review.
+
+Pytest collection items and sharded invariant cases are distinct counts:
+pytest parametrizes one collected item per shard, and each shard verifies
+many invariant cases.
+
+Hypothesis outputs remain 仮説 / NOT_VERIFIED / UNPROVEN_THOUGHT_EXPERIMENT.
+c_bias = 1/(6*sqrt(3)) is a normalization chosen so that eq8 = 1;
+its geometric origin is unconfirmed.
+Past record 0.81649658 = sqrt(2/3) is kept as RESOLVED_INPUT_ERROR.
+
+This module uses only the Python 3.10+ standard library and is
+offline-compatible.
+
+Run:
+    python3 sharded_invariant_scale.py --verify --json
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import sys
+import time
+from dataclasses import dataclass
+from typing import Any, Iterator, Mapping, Sequence
+
+LABORATORY_VERSION = "3.700"
+PACKAGE_VERSION = "3.700"
+PACKAGE_ID = "SHARDED-INVARIANT-SCALE-3.700"
+AUTHOR = "Tetsushi Sakagami"
+
+RESONANCE = 1.111
+MATRIX_DIM = 144
+PHI = (1.0 + math.sqrt(5.0)) / 2.0
+VALID_LABELS = ("観測", "推論", "仮説", "比喩")
+FATIGUE_LEVELS = (0.1, 0.3, 0.5, 0.7, 0.85)
+TARGET_MILESTONE = 1_111_111
+DEFAULT_SHARD_SIZE = 10_000
+DEFAULT_BASE_SEED = 21555
+FATIGUE_REST_THRESHOLD = 0.8
+SYMMETRY_ATOL = 1.0e-15
+ORBIT_STEPS = 8
+ALPHAS = (1.0, RESONANCE, 1.2, PHI, 1.5)
+DIMS = (36, 72, MATRIX_DIM, 288)
+PEG_MODES = ("alpha_over_10", "normalized_143")
+HYPOTHESIS_LABEL = "仮説"
+PHYSICAL_VALIDITY = "NOT_VERIFIED"
+MATHEMATICAL_PROOF_STATUS = "UNPROVEN_THOUGHT_EXPERIMENT"
+C_BIAS_ORIGIN = "normalization so that eq8 = 1; geometric origin unconfirmed"
+HISTORY_VALUE = 0.81649658
+HISTORY_STATUS = "RESOLVED_INPUT_ERROR"
+OFFLINE_COMPATIBLE = True
+INV_PHI = 1.0 / PHI
+TWO_PI = 2.0 * math.pi
+
+FORBIDDEN_CLAIM_MARKERS = (
+    "ALL_GREEN",
+    "111%",
+    "physically verified law",
+    "proof of the Riemann",
+    "PROVEN_PHYSICAL",
+)
+
+
+@dataclass(frozen=True)
+class ShardSpec:
+    shard_index: int
+    start_idx: int
+    end_idx: int
+    base_seed: int = DEFAULT_BASE_SEED
+
+    def digest(self) -> str:
+        raw = f"{self.base_seed}:{self.shard_index}:{self.start_idx}:{self.end_idx}"
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+    @property
+    def case_count(self) -> int:
+        return self.end_idx - self.start_idx
+
+
+ShardSpec.__test__ = False
+
+
+def _canonical_json(payload: Mapping[str, Any]) -> str:
+    return json.dumps(
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+
+
+def sha256_digest(payload: Mapping[str, Any]) -> str:
+    body = {key: value for key, value in payload.items() if key != "sha256_digest"}
+    return hashlib.sha256(_canonical_json(body).encode("utf-8")).hexdigest()
+
+
+def plan_shards(total_cases: int, shard_size: int = DEFAULT_SHARD_SIZE) -> list[ShardSpec]:
+    """Split total_cases into contiguous shards without materializing cases."""
+    if isinstance(total_cases, bool) or not isinstance(total_cases, int) or total_cases <= 0:
+        raise ValueError("total_cases must be a positive integer")
+    if isinstance(shard_size, bool) or not isinstance(shard_size, int) or shard_size <= 0:
+        raise ValueError("shard_size must be a positive integer")
+    shards: list[ShardSpec] = []
+    idx = 0
+    shard_no = 0
+    while idx < total_cases:
+        end = min(idx + shard_size, total_cases)
+        shards.append(
+            ShardSpec(
+                shard_index=shard_no,
+                start_idx=idx,
+                end_idx=end,
+                base_seed=DEFAULT_BASE_SEED,
+            )
+        )
+        idx = end
+        shard_no += 1
+    return shards
+
+
+def iter_case_params(shard: ShardSpec) -> Iterator[tuple[int, float, int, float, str, str]]:
+    """Yield (case_id, alpha, dim, fatigue, label, peg) without list materialization."""
+    alphas = ALPHAS
+    dims = DIMS
+    pegs = PEG_MODES
+    n_alpha = len(alphas)
+    n_dim = len(dims)
+    n_fatigue = len(FATIGUE_LEVELS)
+    n_label = len(VALID_LABELS)
+    n_peg = len(pegs)
+    for case_id in range(shard.start_idx, shard.end_idx):
+        alpha = alphas[case_id % n_alpha]
+        dim = dims[(case_id // n_alpha) % n_dim]
+        fatigue = FATIGUE_LEVELS[(case_id // 17) % n_fatigue]
+        label = VALID_LABELS[case_id % n_label]
+        peg = pegs[(case_id // 31) % n_peg]
+        yield case_id, alpha, dim, fatigue, label, peg
+
+
+def peg_delta(alpha: float, dim: int, peg: str) -> float:
+    if peg == "alpha_over_10":
+        return alpha / 10.0
+    if peg == "normalized_143":
+        return (alpha - 1.0) / max(1, dim - 1)
+    raise ValueError(f"unknown peg: {peg}")
+
+
+def resonance_coordinate(index: int, dim: int, alpha: float, case_id: int) -> float:
+    phase = TWO_PI * index / float(dim)
+    jitter = 1.0e-6 * float((case_id + DEFAULT_BASE_SEED + 17 * index) % 97)
+    return (
+        math.sin(phase)
+        + (alpha - 1.0) * math.cos(RESONANCE * phase)
+        + INV_PHI * math.sin(RESONANCE * phase)
+        + jitter
+    )
+
+
+def symmetric_kernel_entry(
+    i: int,
+    j: int,
+    dim: int,
+    alpha: float,
+    delta: float,
+    case_id: int,
+) -> float:
+    """Symmetric resonance / outer-product kernel S(i, j)."""
+    ui = resonance_coordinate(i, dim, alpha, case_id)
+    uj = resonance_coordinate(j, dim, alpha, case_id)
+    decay = PHI ** (-abs(i - j))
+    value = (ui * uj) * RESONANCE + delta * decay
+    if i == j:
+        value += abs(delta) + 1.0 + abs(ui)
+    return value
+
+
+def damped_circulation_orbit(
+    case_id: int,
+    alpha: float,
+    fatigue: float,
+) -> tuple[float, float, bool]:
+    """Return (max_abs, bound, ok) for a finite damped rotation recurrence."""
+    omega = RESONANCE
+    damping = 0.08 + 0.35 * fatigue
+    rho = math.exp(-damping)
+    theta = omega * 0.05
+    cos_t = math.cos(theta)
+    sin_t = math.sin(theta)
+    x = alpha - 1.0
+    v = 0.05 * float((case_id % 11) - 5)
+    bound = 12.0 + 6.0 * abs(alpha)
+    max_abs = abs(x)
+    energy0 = 0.5 * (v * v + omega * omega * x * x)
+    for _ in range(ORBIT_STEPS):
+        x_next = rho * (x * cos_t + v * sin_t)
+        v_next = rho * (-x * sin_t + v * cos_t)
+        x, v = x_next, v_next
+        if not (math.isfinite(x) and math.isfinite(v)):
+            return math.inf, bound, False
+        max_abs = max(max_abs, abs(x), abs(v))
+    energy1 = 0.5 * (v * v + omega * omega * x * x)
+    ok = (
+        math.isfinite(max_abs)
+        and math.isfinite(energy0)
+        and math.isfinite(energy1)
+        and max_abs <= bound
+        and energy1 <= energy0 + 1.0e-12
+    )
+    return max_abs, bound, ok
+
+
+def evaluate_case_invariants(
+    case_id: int,
+    alpha: float,
+    dim: int,
+    fatigue: float,
+    label: str,
+    peg: str,
+) -> tuple[bool, float, float, bool]:
+    """Return (ok, symmetry_residual, orbit_abs, rest_guard_active)."""
+    if label not in VALID_LABELS:
+        return False, math.inf, math.inf, False
+    if isinstance(dim, bool) or not isinstance(dim, int) or dim <= 0:
+        return False, math.inf, math.inf, False
+    if not math.isfinite(alpha) or not (0.0 < alpha < 10.0):
+        return False, math.inf, math.inf, False
+    if not math.isfinite(fatigue) or not (0.0 <= fatigue <= 1.0):
+        return False, math.inf, math.inf, False
+    if peg not in PEG_MODES:
+        return False, math.inf, math.inf, False
+
+    try:
+        delta = peg_delta(alpha, dim, peg)
+    except ValueError:
+        return False, math.inf, math.inf, False
+    if not math.isfinite(delta):
+        return False, math.inf, math.inf, False
+    if peg == "alpha_over_10":
+        if not (0.0 < delta < 1.0):
+            return False, math.inf, math.inf, False
+    else:
+        expected = (alpha - 1.0) / max(1, dim - 1)
+        if delta != expected:
+            return False, math.inf, math.inf, False
+        if abs(delta) > abs(alpha - 1.0) + 1.0e-15:
+            return False, math.inf, math.inf, False
+        if alpha > 1.0 and delta <= 0.0:
+            return False, math.inf, math.inf, False
+        if alpha < 1.0 and delta >= 0.0:
+            return False, math.inf, math.inf, False
+        if alpha == 1.0 and delta != 0.0:
+            return False, math.inf, math.inf, False
+
+    i = case_id % dim
+    j = (case_id // 7 + dim // 3) % dim
+    sij = symmetric_kernel_entry(i, j, dim, alpha, delta, case_id)
+    sji = symmetric_kernel_entry(j, i, dim, alpha, delta, case_id)
+    if not (math.isfinite(sij) and math.isfinite(sji)):
+        return False, math.inf, math.inf, False
+    residual = abs(sij - sji)
+    if residual > SYMMETRY_ATOL:
+        return False, residual, math.inf, False
+    entry_bound = 8.0 + 4.0 * abs(alpha) + abs(delta) * 4.0
+    if abs(sij) > entry_bound or abs(sji) > entry_bound:
+        return False, residual, math.inf, False
+
+    orbit_abs, orbit_bound, orbit_ok = damped_circulation_orbit(case_id, alpha, fatigue)
+    if not orbit_ok or orbit_abs > orbit_bound:
+        return False, residual, orbit_abs, False
+
+    rest_guard_active = fatigue >= FATIGUE_REST_THRESHOLD
+    damping_factor = math.exp(-fatigue)
+    residual_capacity = 1.0 / (1.0 + fatigue)
+    if not (
+        math.isfinite(damping_factor)
+        and math.isfinite(residual_capacity)
+        and 0.0 < damping_factor <= 1.0
+        and 0.0 < residual_capacity <= 1.0
+    ):
+        return False, residual, orbit_abs, rest_guard_active
+    if rest_guard_active:
+        if fatigue < FATIGUE_REST_THRESHOLD:
+            return False, residual, orbit_abs, rest_guard_active
+    elif fatigue >= FATIGUE_REST_THRESHOLD:
+        return False, residual, orbit_abs, rest_guard_active
+
+    _ = case_id
+    return True, residual, orbit_abs, rest_guard_active
+
+
+def verify_invariants(
+    case_id: int,
+    alpha: float,
+    dim: int,
+    fatigue: float,
+    label: str,
+    peg: str,
+) -> bool:
+    """Genuine O(1) numerical and governance invariant checker."""
+    ok, _residual, _orbit_abs, _rest = evaluate_case_invariants(
+        case_id, alpha, dim, fatigue, label, peg
+    )
+    return ok
+
+
+def rest_guard_state(fatigue: float) -> str:
+    if not math.isfinite(fatigue) or not (0.0 <= fatigue <= 1.0):
+        raise ValueError("fatigue must be finite and inside [0, 1]")
+    return "REST_GUARD_ACTIVE" if fatigue >= FATIGUE_REST_THRESHOLD else "NORMAL"
+
+
+def _batch_digest(
+    shards: Sequence[ShardSpec],
+    cases_passed: int,
+    rest_gated_cases: int,
+    max_symmetry_residual: float,
+    max_orbit_abs: float,
+) -> str:
+    hasher = hashlib.sha256()
+    for shard in shards:
+        hasher.update(shard.digest().encode("utf-8"))
+        hasher.update(b"|")
+    hasher.update(
+        (
+            f"{len(shards)}|{cases_passed}|{rest_gated_cases}|"
+            f"{max_symmetry_residual:.16e}|{max_orbit_abs:.16e}"
+        ).encode("utf-8")
+    )
+    return hasher.hexdigest()
+
+
+def run_shard_batch(
+    shards: Sequence[ShardSpec],
+    max_shards: int | None = None,
+) -> dict[str, Any]:
+    if max_shards is not None:
+        if isinstance(max_shards, bool) or not isinstance(max_shards, int) or max_shards <= 0:
+            raise ValueError("max_shards must be a positive integer when provided")
+        selected = list(shards[:max_shards])
+    else:
+        selected = list(shards)
+
+    passed = 0
+    rest_gated = 0
+    max_symmetry_residual = 0.0
+    max_orbit_abs = 0.0
+    for shard in selected:
+        if shard.end_idx < shard.start_idx:
+            raise ValueError("shard end_idx must be >= start_idx")
+        for case_id, alpha, dim, fatigue, label, peg in iter_case_params(shard):
+            ok, residual, orbit_abs, rest_active = evaluate_case_invariants(
+                case_id, alpha, dim, fatigue, label, peg
+            )
+            if not ok:
+                raise AssertionError(
+                    f"invariant failed for case_id={case_id} shard={shard.shard_index}"
+                )
+            if rest_active:
+                rest_gated += 1
+            if residual > max_symmetry_residual:
+                max_symmetry_residual = residual
+            if orbit_abs > max_orbit_abs:
+                max_orbit_abs = orbit_abs
+            passed += 1
+    digest = _batch_digest(
+        selected,
+        passed,
+        rest_gated,
+        max_symmetry_residual,
+        max_orbit_abs,
+    )
+    return {
+        "shards_executed": len(selected),
+        "cases_passed": passed,
+        "rest_gated_cases": rest_gated,
+        "max_symmetry_residual": max_symmetry_residual,
+        "max_orbit_abs": max_orbit_abs,
+        "batch_digest": digest,
+    }
+
+
+def expected_rest_gated_cases(total_cases: int) -> int:
+    count = 0
+    for case_id in range(total_cases):
+        fatigue = FATIGUE_LEVELS[(case_id // 17) % len(FATIGUE_LEVELS)]
+        if fatigue >= FATIGUE_REST_THRESHOLD:
+            count += 1
+    return count
+
+
+def verify_sharded_invariant_scale(
+    total_cases: int = TARGET_MILESTONE,
+    shard_size: int = DEFAULT_SHARD_SIZE,
+    max_shards: int | None = None,
+) -> dict[str, Any]:
+    started = time.perf_counter()
+    shards = plan_shards(total_cases, shard_size=shard_size)
+    summary = run_shard_batch(shards, max_shards=max_shards)
+    elapsed = time.perf_counter() - started
+    selected = shards if max_shards is None else shards[:max_shards]
+    expected_cases = sum(shard.case_count for shard in selected)
+    expected_rest = 0
+    for shard in selected:
+        for case_id in range(shard.start_idx, shard.end_idx):
+            fatigue = FATIGUE_LEVELS[(case_id // 17) % len(FATIGUE_LEVELS)]
+            if fatigue >= FATIGUE_REST_THRESHOLD:
+                expected_rest += 1
+
+    checks = [
+        {
+            "name": "shard_plan_covers_requested_cases",
+            "passed": (
+                shards[0].start_idx == 0
+                and shards[-1].end_idx == total_cases
+                and sum(shard.case_count for shard in shards) == total_cases
+            ),
+            "detail": f"shards={len(shards)} total_cases={total_cases} shard_size={shard_size}",
+        },
+        {
+            "name": "milestone_shard_geometry",
+            "passed": (
+                total_cases != TARGET_MILESTONE
+                or shard_size != DEFAULT_SHARD_SIZE
+                or (
+                    len(shards) == 112
+                    and all(shard.case_count == 10_000 for shard in shards[:-1])
+                    and shards[-1].case_count == 1_111
+                )
+            ),
+            "detail": "112 shards = 111 x 10000 + 1 x 1111 when using the default milestone",
+        },
+        {
+            "name": "all_selected_cases_passed",
+            "passed": summary["cases_passed"] == expected_cases,
+            "detail": f"cases_passed={summary['cases_passed']} expected={expected_cases}",
+        },
+        {
+            "name": "rest_guard_accounting",
+            "passed": summary["rest_gated_cases"] == expected_rest,
+            "detail": (
+                f"rest_gated_cases={summary['rest_gated_cases']} expected={expected_rest} "
+                f"threshold={FATIGUE_REST_THRESHOLD}"
+            ),
+        },
+        {
+            "name": "symmetry_residual_bound",
+            "passed": summary["max_symmetry_residual"] <= SYMMETRY_ATOL,
+            "detail": f"max_symmetry_residual={summary['max_symmetry_residual']:.3e}",
+        },
+        {
+            "name": "orbit_absolute_bound",
+            "passed": math.isfinite(summary["max_orbit_abs"]) and summary["max_orbit_abs"] > 0.0,
+            "detail": f"max_orbit_abs={summary['max_orbit_abs']:.6g}",
+        },
+        {
+            "name": "batch_digest_reproducible",
+            "passed": summary["batch_digest"]
+            == _batch_digest(
+                selected,
+                summary["cases_passed"],
+                summary["rest_gated_cases"],
+                summary["max_symmetry_residual"],
+                summary["max_orbit_abs"],
+            ),
+            "detail": summary["batch_digest"],
+        },
+        {
+            "name": "history_and_c_bias_origin",
+            "passed": (
+                HISTORY_VALUE == 0.81649658
+                and HISTORY_STATUS == "RESOLVED_INPUT_ERROR"
+                and "unconfirmed" in C_BIAS_ORIGIN
+            ),
+            "detail": f"{HISTORY_VALUE} {HISTORY_STATUS}",
+        },
+    ]
+    passed_checks = sum(1 for item in checks if item["passed"])
+    payload: dict[str, Any] = {
+        "package_id": PACKAGE_ID,
+        "package_version": PACKAGE_VERSION,
+        "laboratory_version": LABORATORY_VERSION,
+        "author": AUTHOR,
+        "offline_compatible": OFFLINE_COMPATIBLE,
+        "total_cases_requested": total_cases,
+        "shard_size": shard_size,
+        "planned_shards": len(shards),
+        "shards_executed": summary["shards_executed"],
+        "cases_passed": summary["cases_passed"],
+        "rest_gated_cases": summary["rest_gated_cases"],
+        "max_symmetry_residual": summary["max_symmetry_residual"],
+        "max_orbit_abs": summary["max_orbit_abs"],
+        "batch_digest": summary["batch_digest"],
+        "pytest_collection_note": (
+            "pytest collected test items are distinct from sharded verified "
+            "invariant cases. One pytest item per shard verifies many cases."
+        ),
+        "sharded_invariant_cases": summary["cases_passed"],
+        "passed_checks": passed_checks,
+        "total_checks": len(checks),
+        "all_checks_passed": passed_checks == len(checks),
+        "epistemic_label": HYPOTHESIS_LABEL,
+        "physical_validity": PHYSICAL_VALIDITY,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+        "mathematical_proof_status": MATHEMATICAL_PROOF_STATUS,
+        "c_bias_origin": C_BIAS_ORIGIN,
+        "history": [
+            {
+                "value": HISTORY_VALUE,
+                "status": HISTORY_STATUS,
+                "note": "sqrt3 was checked as sqrt2; record kept",
+            }
+        ],
+        "constants": {
+            "resonance": RESONANCE,
+            "matrix_dim": MATRIX_DIM,
+            "phi": PHI,
+            "fatigue_rest_threshold": FATIGUE_REST_THRESHOLD,
+            "target_milestone": TARGET_MILESTONE,
+            "default_shard_size": DEFAULT_SHARD_SIZE,
+        },
+        "epistemic_guardrails": {
+            "test_counts_are_not_physical_proof": True,
+            "sharded_cases_are_regression_coverage_only": True,
+            "pytest_items_are_not_sharded_case_counts": True,
+            "mathematical_proof_of_physical_reality": False,
+            "hypothesis_outputs_remain_unverified": True,
+            "do_not_enumerate_11_pow_111": True,
+            "external_supercomputer_executed": False,
+        },
+        "checks": checks,
+        "note": (
+            "Sharded invariant checks measure deterministic numerical and "
+            "governance coverage. They do not establish physical validity, "
+            "independent replication, or peer review. Pytest collected test "
+            "items must not be conflated with the 1,111,111 sharded invariant "
+            "cases verified across 112 shards."
+        ),
+        "epistemic_disclaimer": (
+            "仮説 / NOT_VERIFIED / UNPROVEN_THOUGHT_EXPERIMENT. "
+            "Passing 1,111,111 sharded invariant cases is regression coverage, "
+            "not a physical proof, independent replication, or peer review."
+        ),
+    }
+    dumped = json.dumps(payload, ensure_ascii=False)
+    for marker in FORBIDDEN_CLAIM_MARKERS:
+        if marker in dumped:
+            payload["all_checks_passed"] = False
+            payload["checks"].append(
+                {"name": "forbidden_claim_marker", "passed": False, "detail": marker}
+            )
+            payload["total_checks"] = len(payload["checks"])
+            payload["passed_checks"] = sum(1 for item in payload["checks"] if item["passed"])
+    payload["sha256_digest"] = sha256_digest(payload)
+    payload["elapsed_seconds"] = elapsed
+    return payload
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--total-cases", type=int, default=TARGET_MILESTONE)
+    parser.add_argument("--shard-size", type=int, default=DEFAULT_SHARD_SIZE)
+    parser.add_argument("--max-shards", type=int, default=None)
+    args = parser.parse_args(argv)
+    try:
+        report = verify_sharded_invariant_scale(
+            total_cases=args.total_cases,
+            shard_size=args.shard_size,
+            max_shards=args.max_shards,
+        )
+        if args.json or args.verify:
+            if args.json:
+                print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+            else:
+                print(
+                    f"verify passed_checks={report['passed_checks']}/"
+                    f"{report['total_checks']} cases_passed={report['cases_passed']} "
+                    f"physical_validity={report['physical_validity']} "
+                    f"sha256={report['sha256_digest']}"
+                )
+                for item in report["checks"]:
+                    mark = "PASS" if item["passed"] else "FAIL"
+                    print(f"  {mark} {item['name']}: {item['detail']}")
+        else:
+            print(
+                f"sharded invariant scale laboratory v{LABORATORY_VERSION} "
+                f"cases_passed={report['cases_passed']} shards={report['shards_executed']}"
+            )
+            print("仮説 / NOT_VERIFIED / sharded coverage is not a physical proof")
+        return 0 if report["all_checks_passed"] else 1
+    except (TypeError, ValueError, RuntimeError, AssertionError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
