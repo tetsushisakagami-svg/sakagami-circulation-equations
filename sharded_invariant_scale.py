@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Memory-efficient sharded invariant verification engine.
-Verification Laboratory v3.700
+Verification Laboratory v3.800
 
 This module splits a large deterministic case space into shards, streams
 each case through a generator, and checks numerical and governance
@@ -37,9 +37,9 @@ import time
 from dataclasses import dataclass
 from typing import Any, Iterator, Mapping, Sequence
 
-LABORATORY_VERSION = "3.700"
-PACKAGE_VERSION = "3.700"
-PACKAGE_ID = "SHARDED-INVARIANT-SCALE-3.700"
+LABORATORY_VERSION = "3.800"
+PACKAGE_VERSION = "3.800"
+PACKAGE_ID = "SHARDED-INVARIANT-SCALE-3.800"
 AUTHOR = "Tetsushi Sakagami"
 
 RESONANCE = 1.111

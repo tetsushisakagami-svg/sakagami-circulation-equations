@@ -1,6 +1,6 @@
 # SymPy 記号検証 / Symbolic Verification
 
-Verification Laboratory v3.700 の記号検証です。実装は `symbolic_verification.py`（`PACKAGE_VERSION = "3.100"`）です。
+Verification Laboratory v3.800 の記号検証です。実装は `symbolic_verification.py`（`PACKAGE_VERSION = "3.100"`）です。
 
 `earth_1l_special_bridge.py` の 9 ブリッジについて、書かれた式の代数構造だけを検査します。
 

@@ -4,6 +4,14 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v3.800 — 2026-12-28
+
+- Added `kernels/sharded_invariant_kernel.c`, a pure-C99 multi-threaded sharded invariant audit kernel with the same per-case math as `sharded_invariant_scale.py`.
+- Added `c99_sharded_audit_bridge.py` and `tests/test_c99_sharded_audit_bridge.py` for strict `-Wall -Wextra -Werror` compilation, Python-vs-C99 exact SHA-256 cross-verification at `1,111,111` cases, 1-thread vs multi-thread determinism, and an `11,111,111`-case CI scale audit.
+- Three metrics stay distinct: pytest collected items, CI-verified sharded cases (`1,111,111` Python + C99 and `11,111,111` C99), and an optional local 8-core Intel Xeon reference benchmark (`4,444,444,444` cases). The local benchmark is a single-run observation, not a per-PR CI job and not an external supercomputer run.
+- Counts remain regression coverage, not a proof of physical validity, independent replication, or peer review.
+- Hypothesis outputs remain `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`.
+
 ## v3.700 — 2026-12-28
 
 - Added `sharded_invariant_scale.py`, a memory-efficient engine that verifies `1,111,111` deterministic invariant cases across `112` shards.
