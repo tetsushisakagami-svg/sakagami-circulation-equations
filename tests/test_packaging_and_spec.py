@@ -1,4 +1,4 @@
-"""Packaging metadata and MATH_SPEC.md checks for laboratory v3.200."""
+"""Packaging metadata and MATH_SPEC.md checks for laboratory v3.300."""
 
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ CONSOLE_SCRIPTS = {
     "sakagami-bridge": "earth_1l_special_bridge:main",
     "sakagami-hpc": "hpc_supercomputer_bridge:main",
     "sakagami-symbolic": "symbolic_verification:main",
+    "sakagami-falsification": "falsification_benchmark:main",
 }
 
 
@@ -93,11 +94,11 @@ def _parse_pyproject_fallback(text: str) -> dict:
     }
 
 
-def test_pyproject_declares_v3200_zero_runtime_deps_and_extras():
+def test_pyproject_declares_v3300_zero_runtime_deps_and_extras():
     data = _load_toml(PYPROJECT)
     project = data["project"]
     assert project["name"] == "sakagami-circulation-equations"
-    assert project["version"] == "3.200"
+    assert project["version"] == "3.300"
     assert project["requires-python"] == ">=3.10"
     assert project.get("dependencies", []) == []
     extras = project["optional-dependencies"]
@@ -130,6 +131,7 @@ def test_console_script_help_exits_cleanly():
         "earth_1l_special_bridge",
         "hpc_supercomputer_bridge",
         "symbolic_verification",
+        "falsification_benchmark",
     ):
         module = importlib.import_module(module_name)
         try:
@@ -172,3 +174,10 @@ def test_math_spec_documents_bridges_units_guardrails_and_history():
     assert "💓" not in text
     assert "ALL_GREEN" not in text
     assert "111%" not in text
+    assert "CODATA 2022" in text
+    assert "falsification_benchmark.py" in text
+    assert "FALSIFICATION_BOUND" in text
+    assert "反証基準" in text
+    assert "EXCLUDED_AT_REFERENCE_TOLERANCE" in text
+    assert "NOT_EXCLUDED_AT_REFERENCE_TOLERANCE" in text
+    assert "lambda_max" in text or "λ_max" in text

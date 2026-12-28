@@ -42,6 +42,7 @@ jobs:
           sakagami-bridge --verify --json
           sakagami-hpc --verify --json
           sakagami-symbolic --verify --json
+          sakagami-falsification --verify --json
       - name: Unit tests
         run: pytest -q
       - name: Compile C sources
@@ -65,6 +66,7 @@ jobs:
           python earth_1l_special_bridge.py --verify --json
           python earth_1l_special_bridge.py --json
           python symbolic_verification.py --verify --json
+          python falsification_benchmark.py --verify --json
           python hpc_supercomputer_bridge.py --verify --json
           python kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
           python kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json

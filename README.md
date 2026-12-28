@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v3.200 — Standard Packaging & Mathematical Specification。数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v3.300 — CODATA 2022 Reference Constants & Falsification Exclusion-Zone Benchmark。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -321,6 +321,24 @@ sakagami-symbolic --verify --json
 
 詳細は [MATH_SPEC.md](MATH_SPEC.md) を参照してください。
 
+### Verification Laboratory v3.300 — CODATA 2022 Reference Constants & Falsification Exclusion-Zone Benchmark
+
+Verification Laboratory v3.300 では、標準ライブラリのみの `falsification_benchmark.py` を追加しています。CODATA 2022 の SI 基本定数を埋め込み、9 件の 1L 特殊ブリッジを物理的に具体的な試験点で評価します。
+
+- 埋め込む定数: `c`、`h`、`ħ = h/(2π)`、`k_B`、`e`（いずれも SI 定義の厳密値）、および CODATA 2022 の `G`、`ε₀`、`m_e`。出典と相対標準不確かさを記録します
+- 各ブリッジについて、`λ` を `10⁻² → 10⁻⁴ → 10⁻⁶` と下げたときの経験的収束次数 `p_est` を求め、標準 1L 値への `O(λ)` または期待される偶数冪の回復を確認します
+- 参照許容差 `tol` を超える最小の `λ > 0` を決定論的二分法で求め、これを反証閾値 `λ_max` とします
+- `λ > λ_max` は `EXCLUDED_AT_REFERENCE_TOLERANCE`、`λ < λ_max` は `NOT_EXCLUDED_AT_REFERENCE_TOLERANCE` です。後者は「その許容差ではまだ除外されていない」ことだけを意味し、物理的に証明されたことにはなりません
+- 除外境界は反証基準（`反証基準` / `FALSIFICATION_BOUND`）です。ブリッジは `仮説` / `physical_validity: NOT_VERIFIED` のままです
+- 観測・推論・仮説・比喩（詩型）を区別します。`c_bias` の幾何学的由来は未確認です。過去記録 `0.81649658` は `RESOLVED_INPUT_ERROR` として残します
+
+```bash
+python3 falsification_benchmark.py --verify --json
+sakagami-falsification --verify --json
+```
+
+詳細は [MATH_SPEC.md](MATH_SPEC.md) を参照してください。
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -398,12 +416,13 @@ python sakagami_equations.py
 python verified_compute.py
 python3 earth_1l_special_bridge.py --verify
 python3 symbolic_verification.py --verify --json
+python3 falsification_benchmark.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
 pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v3.200 時点の公開テストは `pytest -q` で 435 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v3.300 時点の公開テストは `pytest -q` で 458 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 

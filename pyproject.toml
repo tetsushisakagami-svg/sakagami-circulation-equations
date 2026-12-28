@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sakagami-circulation-equations"
-version = "3.200"
+version = "3.300"
 description = "Public research code for Sakagami Circulation Equations numerical checks and labeled hypotheses."
 readme = "README.md"
 license = { text = "MIT" }
@@ -42,10 +42,12 @@ Repository = "https://github.com/tetsushisakagami-svg/sakagami-circulation-equat
 sakagami-bridge = "earth_1l_special_bridge:main"
 sakagami-hpc = "hpc_supercomputer_bridge:main"
 sakagami-symbolic = "symbolic_verification:main"
+sakagami-falsification = "falsification_benchmark:main"
 
 [tool.setuptools]
 py-modules = [
   "earth_1l_special_bridge",
+  "falsification_benchmark",
   "hpc_supercomputer_bridge",
   "kindrithia_canonical_finalize_v1_005",
   "kindrithia_canonical_guard_v1_004",
