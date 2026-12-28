@@ -39,6 +39,6 @@ From: python:3.12-slim-bookworm
     exec python3 /opt/sakagami/hpc_supercomputer_bridge.py "$@"
 
 %help
-    Offline HPC runner for Verification Laboratory v3.000.
+    Offline HPC runner for Verification Laboratory v3.100.
     Hypothesis / lattice / bridge outputs remain 仮説 and NOT_VERIFIED.
     This image recipe has not been executed on Fugaku.

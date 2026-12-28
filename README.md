@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v3.000 — Supercomputer & HPC Compatibility。数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v3.100 — SymPy Symbolic Verification。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -282,6 +282,24 @@ python3 hpc_supercomputer_bridge.py --merge-shards hpc-shards --json
 
 詳細は [hpc/README.md](hpc/README.md) を参照してください。
 
+### Verification Laboratory v3.100 — SymPy Symbolic Verification
+
+Verification Laboratory v3.100 では、`symbolic_verification.py` が 1L地球圏特殊ブリッジ 9 件について、SymPy による記号極限・一次 Taylor 展開・次元整合・数値実装との照合を行います。
+
+- `lim_{λ→0} f(x, λ) == f_std(x)` は、書かれた式の代数的恒等の確認です。この極限一致は `観測` / `SYMBOLIC_LIMIT_VERIFIED` として記録します
+- ブリッジ本体は引き続き `仮説`、`physical_validity: NOT_VERIFIED` です
+- 記号検証の範囲は `symbolic_scope: ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY` です。物理的妥当性・独立再現・査読の証明ではありません
+- 無次元補正パラメータ `λ` と、`β = v/c`、`r_s/r`、`δx/L` などの無次元比が、標準 1L 式と同じ次元を保つかを検査します
+- 代表的な非零 `λ` で、記号式と `earth_1l_special_bridge.py` の数値実装を相対誤差 `< 1e-12` で照合します
+- `c_bias = 1/(6*sqrt(3))` の幾何学的由来は未確認です。過去記録 `0.81649658` は `RESOLVED_INPUT_ERROR` として残します
+- `11**111` および `4 * 11**111` は全列挙しません
+
+```bash
+python3 symbolic_verification.py --verify --json
+```
+
+詳細は [docs/symbolic_verification.md](docs/symbolic_verification.md) を参照してください。
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -357,12 +375,13 @@ pip install -r requirements.txt
 python sakagami_equations.py
 python verified_compute.py
 python3 earth_1l_special_bridge.py --verify
+python3 symbolic_verification.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
 pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v3.000 時点の公開テストは `pytest -q` で 389 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v3.100 時点の公開テストは `pytest -q` で 431 件です。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
@@ -430,7 +449,7 @@ python3 search_discoverability_playbook.py --repo-dir . --json
 
 - **観測**: 選択した入力について、解析値や既知の恒等式と数値照合できる
 - **推論**: 第8式がおよそ 1 になるのは `c_bias` 正規化による構成上の結果
-- **仮説**: 第9式以降、11^111 格子状態、4 × 11^111 格子フロンティア命名、1L地球圏補項式ブリッジ、HPC シャード上の格子サンプル、および物理的解釈
+- **仮説**: 第9式以降、11^111 格子状態、4 × 11^111 格子フロンティア命名、1L地球圏補項式ブリッジ、HPC シャード上の格子サンプル、および物理的解釈。記号極限の代数的一致は式の恒等確認であり、ブリッジの物理的妥当性を上げない
 - **比喩**: 「循環」「共鳴」などの名称は実装上の呼び名であり、物理法則の主張ではない
 
 検索ヒットやテスト件数は、数学的証明・物理的妥当性・独立再現・査読の指標ではありません。過去の値 `0.81649658` は `RESOLVED_INPUT_ERROR` として残します。

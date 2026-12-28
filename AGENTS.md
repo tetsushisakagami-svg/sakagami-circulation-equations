@@ -2,8 +2,9 @@
 
 - Setup: `pip install -r requirements.txt`; test: `pytest -q` (NumPy 2.x supported; `np.trapz` is replaced by a fallback).
 - Main code: `sakagami_equations.py`. Verification: `verified_compute.py`, `reference_check.py`.
-- Public laboratory version: 3.000. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
+- Public laboratory version: 3.100. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
 - 1L Earth-Sphere special bridge: `earth_1l_special_bridge.py`. Every bridge entry is a hypothesis (`仮説`, `verification_status: HYPOTHESIS_BRIDGE`, `physical_validity: NOT_VERIFIED`). λ=0 recovers the standard 1L formula on the open domain; this is not a refutation of established physics.
+- SymPy symbolic verification: `symbolic_verification.py`. Algebraic λ→0 identities are `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas only. Keep `physical_validity: NOT_VERIFIED`, `epistemic_label: 仮説`, and `symbolic_scope: ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`.
 - HPC / supercomputer bridge: `hpc_supercomputer_bridge.py` and `hpc/`. Standard-library sharded runners and templates are verified locally and ready for external HPC deployment. Do not claim that this code has already been executed on Fugaku or any external supercomputer. Hypothesis / lattice outputs remain `仮説`, `NOT_VERIFIED`, `UNPROVEN_THOUGHT_EXPERIMENT`.
 - Discoverability playbook: `search_discoverability_playbook.py`. Official homepage: `https://circulation-equations.apps.grok.bot`. Search-indexable GitHub Pages landing page: `https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/`. Canonical GitHub: `https://github.com/tetsushisakagami-svg/sakagami-circulation-equations`. Search metadata is a citation aid, not a physical-validity claim.
 - Annotation pipeline: `kindrithia_unified_pipeline.py`. Generated paper-style reports are structured hypothesis annotation memos, not peer-reviewed papers, physically proven laws, or a final physical theory. Keep Tier 2–4 labeled `仮説` with `physical_validity: NOT_VERIFIED`. Do not enumerate or dump the `11**111` lattice.

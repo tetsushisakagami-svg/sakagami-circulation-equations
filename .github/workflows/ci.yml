@@ -33,6 +33,8 @@ jobs:
       - name: Install Python 3.10 dependencies
         if: matrix.python-version == '3.10'
         run: pip install -r requirements.txt
+      - name: Install SymPy for symbolic verification
+        run: pip install sympy
       - name: Unit tests
         run: pytest -q
       - name: Compile C sources
@@ -55,6 +57,7 @@ jobs:
           python tetsushi_conjecture_detector.py --lattice-mode 0 --base-class 0 --json
           python earth_1l_special_bridge.py --verify --json
           python earth_1l_special_bridge.py --json
+          python symbolic_verification.py --verify --json
           python hpc_supercomputer_bridge.py --verify --json
           python kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
           python kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json

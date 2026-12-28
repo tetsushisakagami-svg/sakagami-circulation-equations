@@ -2,7 +2,7 @@
 
 > 阪上循環方程式群（Sakagami Circulation Equations）。Python による公開研究コード。
 > A public research project implementing related equations in Python with numerical checks.
-> Current public laboratory version: 3.000.
+> Current public laboratory version: 3.100.
 > Owner / GitHub account: tetsushisakagami-svg
 > Canonical GitHub: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
 > Official public homepage: https://circulation-equations.apps.grok.bot
@@ -24,6 +24,7 @@
 - Discoverability: `search_discoverability_playbook.py` is a standard-library checklist (SEO-01–SEO-07) for public access, crawler metadata, and citation consistency. Search ranking, test counts, and local audit scores are not proofs of physical validity, independent replication, or peer review.
 - 1L Earth-Sphere special bridge: `earth_1l_special_bridge.py` (`PACKAGE_VERSION = "2.900"`) connects established 1L reference formulas (Special Relativity plus GR / thermodynamics / quantum / Maxwell-Lorentz companions) to Sakagami circulation constants through explicit correction terms. Every entry is `仮説` / `HYPOTHESIS_BRIDGE` with `physical_validity: NOT_VERIFIED`. λ=0 recovers the standard 1L formula on the open domain. This is not a refutation or replacement of established physics.
 - HPC / supercomputer bridge: `hpc_supercomputer_bridge.py` (`PACKAGE_VERSION = "3.000"`) is a standard-library, offline sharded runner for 1L bridge sweeps and lazy `4 × 11^111` BigInt samples, with SHA-256 shard merge. Templates live in `hpc/`. Local verification does not mean the code has already been executed on Fugaku or any external supercomputer. Hypothesis / lattice outputs remain `仮説`, `NOT_VERIFIED`, `UNPROVEN_THOUGHT_EXPERIMENT`.
+- SymPy symbolic verification: `symbolic_verification.py` (`PACKAGE_VERSION = "3.100"`) checks the 9 special-bridge formulas for algebraic λ→0 recovery, first-order `O(λ)` series, dimensional consistency, and numeric agreement with `earth_1l_special_bridge.py`. Limit identities are `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas. Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED` and `symbolic_scope: ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`.
 - GitHub Pages: `docs/index.html` is the search-indexable static landing page at https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/. `docs/robots.txt` and `docs/sitemap.xml` support crawling. Enable Pages with Deploy from a branch, `main`, `/docs`. The interactive homepage remains https://circulation-equations.apps.grok.bot.
 
 ## Key files
@@ -55,6 +56,8 @@
 - [docs/earth_1l_special_bridge.md](docs/earth_1l_special_bridge.md): bridge catalog, λ→0 recovery, guards, and epistemic limits
 - [hpc_supercomputer_bridge.py](hpc_supercomputer_bridge.py): offline deterministic HPC shard runner, merger, and local verifier
 - [hpc/README.md](hpc/README.md): Slurm / PBS / PJM / Apptainer templates and epistemic HPC guardrails
+- [symbolic_verification.py](symbolic_verification.py): SymPy algebraic limit, series, dimensional, and numeric cross-checks for the 9 special bridges
+- [docs/symbolic_verification.md](docs/symbolic_verification.md): symbolic-scope notes and epistemic limits
 - [sakagami_equations_v3_01.py](sakagami_equations_v3_01.py): integrated runner, version 3.02-TetsushiWeb
 - [valcuria_engine_v1_100.py](valcuria_engine_v1_100.py): Valcuria Engine 1.110; filename kept for compatibility; not a proof of RH
 - [verified_compute.py](verified_compute.py): checks against analytic values and a finite eq8 grid-refinement comparison; no finer-grid check at MAX_POINTS
@@ -65,9 +68,10 @@
 
 ## Run
 pip install -r requirements.txt && pytest -q
-# v3.000 public test count: 389 collected tests. Count is not a physical-validity metric.
+# v3.100 public test count: 431 collected tests. Count is not a physical-validity metric.
 python3 search_discoverability_playbook.py --repo-dir . --json
 python3 earth_1l_special_bridge.py --verify --json
+python3 symbolic_verification.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
 python sakagami_equations_111.py --json
 python sakagami_equations_11111.py --json
