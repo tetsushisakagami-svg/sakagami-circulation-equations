@@ -6,4 +6,5 @@ packaging==26.4
 pluggy==1.7.0
 Pygments==2.21.0
 pytest==9.2.0
-sympy==1.14.0
+# sympy 1.13+ requires mpmath<1.4, which conflicts with the pinned mpmath==1.4.1.
+sympy==1.12

@@ -34,7 +34,10 @@ jobs:
         if: matrix.python-version == '3.10'
         run: pip install -r requirements.txt
       - name: Install SymPy for symbolic verification
-        run: pip install sympy
+        if: matrix.python-version == '3.10'
+        run: pip install "sympy>=1.12"
+      - name: Confirm SymPy is available
+        run: python -c "import sympy; print(sympy.__version__)"
       - name: Unit tests
         run: pytest -q
       - name: Compile C sources
