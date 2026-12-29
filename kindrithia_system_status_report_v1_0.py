@@ -88,7 +88,7 @@ def generate_status_report() -> dict:
         "project": {
             "name": "Sakagami Circulation Equations",
             "repository": "tetsushisakagami-svg/sakagami-circulation-equations",
-            "laboratory_version": "3.800",
+            "laboratory_version": "3.900",
             "language_composition": {
                 "python": "主実装 + 検証フレームワーク",
                 "c": "Juno-Val Audit Core および補助診断コード",

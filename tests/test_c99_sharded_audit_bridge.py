@@ -153,7 +153,7 @@ def test_c99_scale_audit_and_python_batch_digest(c99_audit_report):
 def test_cli_verify_json_emits_epistemic_disclaimer(c99_audit_report):
     report = c99_audit_report
     assert report["all_checks_passed"] is True
-    assert report["laboratory_version"] == "3.800"
+    assert report["laboratory_version"] == "3.900"
     assert report["physical_validity"] == "NOT_VERIFIED"
     assert report["epistemic_label"] == "仮説"
     assert report["mathematical_proof_status"] == "UNPROVEN_THOUGHT_EXPERIMENT"
