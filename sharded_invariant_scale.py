@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Memory-efficient sharded invariant verification engine.
-Verification Laboratory v3.800
+Verification Laboratory v3.900
 
 This module splits a large deterministic case space into shards, streams
 each case through a generator, and checks numerical and governance
@@ -37,9 +37,9 @@ import time
 from dataclasses import dataclass
 from typing import Any, Iterator, Mapping, Sequence
 
-LABORATORY_VERSION = "3.800"
-PACKAGE_VERSION = "3.800"
-PACKAGE_ID = "SHARDED-INVARIANT-SCALE-3.800"
+LABORATORY_VERSION = "3.900"
+PACKAGE_VERSION = "3.900"
+PACKAGE_ID = "SHARDED-INVARIANT-SCALE-3.900"
 AUTHOR = "Tetsushi Sakagami"
 
 RESONANCE = 1.111
@@ -395,12 +395,18 @@ def run_shard_batch(
 
 
 def expected_rest_gated_cases(total_cases: int) -> int:
-    count = 0
-    for case_id in range(total_cases):
-        fatigue = FATIGUE_LEVELS[(case_id // 17) % len(FATIGUE_LEVELS)]
-        if fatigue >= FATIGUE_REST_THRESHOLD:
-            count += 1
-    return count
+    """Exact rest-gated count.
+
+    fatigue_index = (case_id // 17) % 5 and only index 4 (0.85) is
+    >= 0.8, so each period of 85 cases contributes 17 rest-gated cases.
+    """
+    if isinstance(total_cases, bool) or not isinstance(total_cases, int) or total_cases < 0:
+        raise ValueError("total_cases must be a non-negative integer")
+    full, remainder = divmod(total_cases, 85)
+    extra = remainder - 68
+    if extra < 0:
+        extra = 0
+    return full * 17 + extra
 
 
 def verify_sharded_invariant_scale(

@@ -4,6 +4,16 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v3.900 — 2026-12-29
+
+- Added a scaling recipe (`scaling_recipe.py`, `scaling_recipe_bridge.py`) that prepares the sharded invariant audit for a future `10^20`-case run, verified in order `1 → 4 → 6 → 2 → 5 → 7 → 3 → 8`.
+- `rest_gated_cases` uses the closed form based on period 85. Orbit maxima reduce to at most 275 representatives. No closed form was derived for `max_symmetry_residual` or `cases_passed`; those counters keep enumeration.
+- Digested fields are integers after documented quantization. Python and C99 integer batch digests matched on the `1,111,111`-case milestone in this laboratory.
+- Added a mask-based SIMD path with identical digests, Merkle aggregation, shard checkpoints, a CUDA source labelled `NOT_EXECUTED` / `UNVERIFIED`, CPU emulation, and a seeded 0.01% spot-check.
+- The `10^20` core-hour figure is `推論` from measured per-core throughput (`4,020,569` cases/s on this VM, about `6.909 × 10^9` core-hours). SIMD digest parity held; measured SIMD speedup varied around `1.0x` and was not stable. No `10^20`-case, GPU, Fugaku, or external supercomputer run occurred.
+- Public pytest collection count: `11366`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts.
+- Hypothesis outputs remain `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`.
+
 ## v3.800 — 2026-12-28
 
 - Added `kernels/sharded_invariant_kernel.c`, a pure-C99 multi-threaded sharded invariant audit kernel with the same per-case math as `sharded_invariant_scale.py`.

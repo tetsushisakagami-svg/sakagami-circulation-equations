@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Deterministic property-scale verification harness.
-Verification Laboratory v3.800
+Verification Laboratory v3.900
 
 This module samples Sakagami resonance-matrix, bounded-orbit, fatigue-guard,
 and SHA-256 seed properties. Every evaluator performs real numerical work.
@@ -33,9 +33,9 @@ import sys
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-LABORATORY_VERSION = "3.800"
-PACKAGE_VERSION = "3.800"
-PACKAGE_ID = "PROPERTY-SCALE-HARNESS-3.800"
+LABORATORY_VERSION = "3.900"
+PACKAGE_VERSION = "3.900"
+PACKAGE_ID = "PROPERTY-SCALE-HARNESS-3.900"
 AUTHOR = "Tetsushi Sakagami"
 
 RESONANCE = 1.111

@@ -47,6 +47,7 @@ jobs:
           sakagami-property-harness --verify --json
           sakagami-sharded-invariants --verify --json
           sakagami-c99-sharded-audit --verify --json
+          sakagami-scaling-recipe --verify --json
       - name: Unit tests
         run: pytest -q
       - name: Compile C sources
@@ -58,6 +59,9 @@ jobs:
           /tmp/sakagami_kernel --verify >/dev/null
           gcc -O3 -Wall -Wextra -Werror -std=c99 -ffp-contract=off -pthread kernels/sharded_invariant_kernel.c -lm -o /tmp/sharded_invariant_kernel
           /tmp/sharded_invariant_kernel --total-cases 1111111 --shard-size 10000 --threads 1 >/dev/null
+          gcc -O3 -Wall -Wextra -Werror -std=c99 -ffp-contract=off -pthread kernels/scaling_recipe_kernel.c -lm -o /tmp/scaling_recipe_kernel
+          /tmp/scaling_recipe_kernel --total-cases 1111111 --mode scalar --json >/dev/null
+          /tmp/scaling_recipe_kernel --total-cases 1111111 --mode simd --json >/dev/null
       - name: Run main scripts
         run: |
           python sakagami_equations.py
@@ -79,6 +83,7 @@ jobs:
           python property_scale_harness.py --verify --json
           python sharded_invariant_scale.py --verify --json
           python c99_sharded_audit_bridge.py --verify --json
+          python scaling_recipe_bridge.py --verify --json
           python hpc_supercomputer_bridge.py --verify --json
           python kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
           python kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json

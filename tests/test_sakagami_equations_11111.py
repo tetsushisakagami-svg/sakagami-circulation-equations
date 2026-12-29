@@ -142,7 +142,7 @@ def test_all_11111_equations_evaluate_to_finite_deterministic_values():
     assert first["physical_validity_established"] is False
     assert first["independent_replication"] is False
     assert first["peer_reviewed"] is False
-    assert first["laboratory_version"] == LABORATORY_VERSION == "3.800"
+    assert first["laboratory_version"] == LABORATORY_VERSION == "3.900"
     dumped = json.dumps(first)
     assert "ALL_GREEN" not in dumped
     assert "111%" not in dumped
@@ -240,7 +240,7 @@ def test_manifest_matches_live_module_metadata_and_digest():
     on_disk = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     live = export_manifest()
     assert on_disk["equation_count"] == 11111
-    assert on_disk["laboratory_version"] == "3.800"
+    assert on_disk["laboratory_version"] == "3.900"
     assert on_disk["catalog_version"] == CATALOG_VERSION
     assert on_disk["physical_validity"] == "NOT_VERIFIED"
     assert on_disk["physical_validity_established"] is False

@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v3.800 — C99 Multi-Threaded Sharded Invariant Audit。数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v3.900 — Scaling Recipe for Sharded Invariant Audits。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -435,6 +435,25 @@ sakagami-c99-sharded-audit --verify --json
 
 詳細は [MATH_SPEC.md](MATH_SPEC.md) と [docs/c99_sharded_audit_bridge.md](docs/c99_sharded_audit_bridge.md) を参照してください。
 
+### Verification Laboratory v3.900 — Scaling Recipe for Sharded Invariant Audits
+
+Verification Laboratory v3.900 では、v3.800 のシャード監査を将来の `10^20` 件実行へ備えるスケーリング手順を、指定順 `1 → 4 → 6 → 2 → 5 → 7 → 3 → 8` で実装し、各段を実計算で検査します。`10^20` 件、GPU、富岳、その他の外部スーパーコンピュータでは実行していません。
+
+- `rest_gated_cases` は閉形式 `divmod(N, 85)` から厳密に数え、`1,111,111` 件では `222,215` です。軌道最大値は最大 275 代表で還元します。`max_symmetry_residual` と `cases_passed` の閉形式は導けなかったため、列挙を残します
+- ケース番号からパラメータへの写像は状態を持たない整数関数です。混合基数の 800 組は全単射です。`10^20` の添字は 64-bit を超えるため、Python の任意精度整数で扱います
+- ダイジェスト対象は整数量子化値です。Python と C99 の integer batch digest は本 VM で一致しました
+- SIMD 経路はスカラーと同一ダイジェストを出します。本 VM の測定速度比は実行ごとに変動し、最終 verify では初回 1.080x、続く 3 回の中央値 0.939x でした。投影値ではありません
+- Merkle 木、シャード単位チェックポイント、CUDA ソース（`NOT_EXECUTED`）、CPU エミュレーション、seed 付き 0.01% 抜き取り再計算を追加します
+- `10^20` 件の core-hour 見積もりは、測定した 1 コアあたりスループット `4,020,569` cases/s からの `推論` で、約 `6.909 × 10^9` core-hours です。GPU 時間は `NOT_EXECUTED` です
+
+```bash
+pytest -q
+python3 scaling_recipe_bridge.py --verify --json
+sakagami-scaling-recipe --verify --json
+```
+
+詳細は [docs/scaling_recipe.md](docs/scaling_recipe.md) を参照してください。
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -517,12 +536,13 @@ python3 precision_and_interval_audit.py --verify --json
 python3 property_scale_harness.py --verify --json
 python3 sharded_invariant_scale.py --verify --json
 python3 c99_sharded_audit_bridge.py --verify --json
+python3 scaling_recipe_bridge.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
 pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v3.800 時点の公開 pytest 収集件数は `pytest -q` で 11343 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v3.900 時点の公開 pytest 収集件数は `pytest -q` で 11366 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
