@@ -1,4 +1,4 @@
-"""Packaging metadata and MATH_SPEC.md checks for laboratory v3.900."""
+"""Packaging metadata and MATH_SPEC.md checks for laboratory v4.000."""
 
 from __future__ import annotations
 
@@ -103,7 +103,7 @@ def test_pyproject_declares_v3400_zero_runtime_deps_and_extras():
     data = _load_toml(PYPROJECT)
     project = data["project"]
     assert project["name"] == "sakagami-circulation-equations"
-    assert project["version"] == "3.900"
+    assert project["version"] == "4.000"
     assert project["requires-python"] == ">=3.10"
     assert project.get("dependencies", []) == []
     extras = project["optional-dependencies"]

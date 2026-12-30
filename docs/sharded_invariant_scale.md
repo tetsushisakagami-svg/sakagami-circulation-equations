@@ -1,6 +1,6 @@
-# Sharded invariant scale — Verification Laboratory v3.900
+# Sharded invariant scale — Verification Laboratory v4.000
 
-`sharded_invariant_scale.py` (`PACKAGE_VERSION = "3.900"`) is a standard-library engine that verifies deterministic numerical and governance invariants across a large case space without holding every case in RAM.
+`sharded_invariant_scale.py` (`PACKAGE_VERSION = "4.000"`) is a standard-library engine that verifies deterministic numerical and governance invariants across a large case space without holding every case in RAM.
 
 ## Counts that must stay distinct
 
@@ -34,7 +34,7 @@ Do not enumerate `11**111` or `4 * 11**111`.
 
 ## Run
 
-Laboratory v3.800 adds a C99 reimplementation and Python-vs-C99 digest cross-check. See [c99_sharded_audit_bridge.md](c99_sharded_audit_bridge.md). Laboratory v3.900 adds the scaling recipe in [scaling_recipe.md](scaling_recipe.md). Pytest collected items, CI-verified sharded cases, and the optional local Xeon benchmark remain distinct metrics.
+Laboratory v3.800 adds a C99 reimplementation and Python-vs-C99 digest cross-check. See [c99_sharded_audit_bridge.md](c99_sharded_audit_bridge.md). Laboratory v3.900 adds the scaling recipe in [scaling_recipe.md](scaling_recipe.md). Laboratory v4.000 records a pre-run prediction, average cases per second, and resource-guard observations. Pytest collected items, CI-verified sharded cases, and the optional local Xeon benchmark remain distinct metrics.
 
 ```bash
 python3 sharded_invariant_scale.py --verify --json

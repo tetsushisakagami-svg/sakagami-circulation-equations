@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Scaling-recipe library for sharded invariant audits.
-Verification Laboratory v3.900
+Verification Laboratory v4.000
 
 This module prepares the v3.800 sharded audit for a future 10^20-case run.
 It does not execute 10^20 cases, a GPU kernel, Fugaku, or any external
@@ -28,9 +28,24 @@ import math
 import os
 import random
 import tempfile
+import time
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
+from sharded_run_guard import (
+    DEFAULT_MAX_RESOURCE_RETRIES,
+    STATUS_FINALIZED,
+    STATUS_IN_PROGRESS,
+    STATUS_RESOURCE_STOPPED,
+    STATUS_VERIFICATION_FAILED,
+    CheckpointFileLock,
+    ResourceStop,
+    ResumeRejected,
+    VerificationMismatch,
+    assert_resume_allowed,
+    evaluate_resource_guard,
+    validate_contiguous_unique_ranges,
+)
 from sharded_invariant_scale import (
     ALPHAS,
     DEFAULT_BASE_SEED,
@@ -49,9 +64,9 @@ from sharded_invariant_scale import (
     plan_shards,
 )
 
-LABORATORY_VERSION = "3.900"
-PACKAGE_VERSION = "3.900"
-PACKAGE_ID = "SCALING-RECIPE-3.900"
+LABORATORY_VERSION = "4.000"
+PACKAGE_VERSION = "4.000"
+PACKAGE_ID = "SCALING-RECIPE-4.000"
 AUTHOR = "Tetsushi Sakagami"
 HYPOTHESIS_LABEL = "仮説"
 PHYSICAL_VALIDITY = "NOT_VERIFIED"
@@ -826,82 +841,325 @@ def read_checkpoint(path: Path) -> dict[str, Any]:
     return payload
 
 
+def _prediction_for_run(total_cases: int, shard_size: int) -> dict[str, Any]:
+    shards = plan_shards(total_cases, shard_size=shard_size)
+    return {
+        "predicted_cases": total_cases,
+        "predicted_shards": len(shards),
+        "predicted_shard_size": shard_size,
+        "predicted_rest_gated_cases": closed_form_rest_gated_cases(total_cases),
+        "prediction_label": "推論",
+        "prediction_note": (
+            "Pre-run prediction of case count, shard count, and closed-form "
+            "rest-gated cases. It is not a measured throughput."
+        ),
+    }
+
+
+def _checkpoint_payload(
+    *,
+    total_cases: int,
+    shard_size: int,
+    completed: Sequence[Mapping[str, Any]],
+    status: str,
+    prediction: Mapping[str, Any],
+    cases_failed: int,
+    cases_aborted: int,
+    guard: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "total_cases": total_cases,
+        "shard_size": shard_size,
+        "completed_shards": list(completed),
+        "next_shard": len(completed),
+        "status": status,
+        "cases_failed": cases_failed,
+        "cases_aborted": cases_aborted,
+        "pre_run_prediction": dict(prediction),
+    }
+    if guard is not None:
+        payload["resource_guard"] = dict(guard)
+        payload["guard_condition"] = guard.get("condition")
+    return payload
+
+
 def run_with_checkpoint(
     total_cases: int,
     checkpoint_path: Path,
     interrupt_after_shards: int | None = None,
     shard_size: int = DEFAULT_SHARD_SIZE,
+    rss_limit_bytes: int | None = None,
+    resource_guard: Callable[[], Mapping[str, Any] | bool | None] | None = None,
 ) -> dict[str, Any]:
     shards = plan_shards(total_cases, shard_size=shard_size)
-    completed: list[dict[str, Any]] = []
-    start_shard = 0
-    if checkpoint_path.is_file():
-        previous = read_checkpoint(checkpoint_path)
-        if (
-            int(previous["total_cases"]) != total_cases
-            or int(previous["shard_size"]) != shard_size
-        ):
-            raise ValueError("checkpoint does not match requested range")
-        completed = list(previous["completed_shards"])
-        start_shard = len(completed)
-
-    interrupted = False
-    for shard in shards[start_shard:]:
-        if interrupt_after_shards is not None and len(completed) >= interrupt_after_shards:
-            interrupted = True
-            break
-        passed = 0
-        rest_gated = 0
-        max_residual_q = 0
-        max_orbit_q = 0
-        for case_id in range(shard.start_idx, shard.end_idx):
-            record = integer_case_record(case_id)
-            passed += record["ok"]
-            rest_gated += record["rest_active"]
-            if record["residual_q"] > max_residual_q:
-                max_residual_q = record["residual_q"]
-            if record["orbit_q"] > max_orbit_q:
-                max_orbit_q = record["orbit_q"]
-        digest = shard_integer_digest(
-            shard.shard_index,
-            shard.start_idx,
-            shard.end_idx,
-            passed,
-            rest_gated,
-            max_residual_q,
-            max_orbit_q,
-        )
-        completed.append(
+    validate_contiguous_unique_ranges(
+        [
             {
                 "shard_index": shard.shard_index,
                 "start_idx": shard.start_idx,
                 "end_idx": shard.end_idx,
-                "cases_passed": passed,
-                "rest_gated_cases": rest_gated,
-                "max_residual_q": max_residual_q,
-                "max_orbit_q": max_orbit_q,
-                "digest": digest,
             }
-        )
-        write_checkpoint(
-            checkpoint_path,
-            {
-                "total_cases": total_cases,
-                "shard_size": shard_size,
-                "completed_shards": completed,
-                "next_shard": len(completed),
-            },
-        )
+            for shard in shards
+        ],
+        expected_start=0,
+        expected_end=total_cases,
+    )
+    prediction = _prediction_for_run(total_cases, shard_size)
+    started = time.perf_counter()
+    completed: list[dict[str, Any]] = []
+    start_shard = 0
+    cases_failed = 0
+    cases_aborted = 0
 
+    with CheckpointFileLock(checkpoint_path):
+        if checkpoint_path.is_file():
+            previous = read_checkpoint(checkpoint_path)
+            if (
+                int(previous["total_cases"]) != total_cases
+                or int(previous["shard_size"]) != shard_size
+            ):
+                raise ValueError("checkpoint does not match requested range")
+            assert_resume_allowed(previous, planned_shards=len(shards))
+            completed = list(previous["completed_shards"])
+            if completed:
+                validate_contiguous_unique_ranges(
+                    completed,
+                    expected_start=0,
+                    expected_end=int(completed[-1]["end_idx"]),
+                )
+                for item, shard in zip(completed, shards):
+                    expected_count = shard.end_idx - shard.start_idx
+                    if (
+                        int(item["shard_index"]) != shard.shard_index
+                        or int(item["start_idx"]) != shard.start_idx
+                        or int(item["end_idx"]) != shard.end_idx
+                    ):
+                        raise ValueError("checkpoint shard ranges do not match the planned contiguous unique ranges")
+                    if int(item["cases_passed"]) != expected_count:
+                        raise ResumeRejected(
+                            "resume rejected because a completed shard recorded a genuine verification failure"
+                        )
+            start_shard = len(completed)
+            cases_failed = int(previous.get("cases_failed") or 0)
+            if cases_failed:
+                raise ResumeRejected("resume rejected because the ledger already recorded genuine failures")
+
+        interrupted = False
+        resource_stopped = False
+        guard_observation = evaluate_resource_guard()
+        for shard in shards[start_shard:]:
+            if interrupt_after_shards is not None and len(completed) >= interrupt_after_shards:
+                interrupted = True
+                break
+            guard_observation = evaluate_resource_guard(
+                rss_limit_bytes=rss_limit_bytes,
+                injected_guard=resource_guard,
+            )
+            if guard_observation["fired"]:
+                remaining = sum(item.case_count for item in shards[len(completed) :])
+                cases_aborted = remaining
+                resource_stopped = True
+                write_checkpoint(
+                    checkpoint_path,
+                    _checkpoint_payload(
+                        total_cases=total_cases,
+                        shard_size=shard_size,
+                        completed=completed,
+                        status=STATUS_RESOURCE_STOPPED,
+                        prediction=prediction,
+                        cases_failed=0,
+                        cases_aborted=cases_aborted,
+                        guard=guard_observation,
+                    ),
+                )
+                break
+            passed = 0
+            failed = 0
+            rest_gated = 0
+            max_residual_q = 0
+            max_orbit_q = 0
+            for case_id in range(shard.start_idx, shard.end_idx):
+                record = integer_case_record(case_id)
+                if record["ok"]:
+                    passed += 1
+                else:
+                    failed += 1
+                rest_gated += record["rest_active"]
+                if record["residual_q"] > max_residual_q:
+                    max_residual_q = record["residual_q"]
+                if record["orbit_q"] > max_orbit_q:
+                    max_orbit_q = record["orbit_q"]
+            if failed:
+                cases_failed += failed
+                digest = shard_integer_digest(
+                    shard.shard_index,
+                    shard.start_idx,
+                    shard.end_idx,
+                    passed,
+                    rest_gated,
+                    max_residual_q,
+                    max_orbit_q,
+                )
+                completed.append(
+                    {
+                        "shard_index": shard.shard_index,
+                        "start_idx": shard.start_idx,
+                        "end_idx": shard.end_idx,
+                        "cases_passed": passed,
+                        "cases_failed": failed,
+                        "cases_aborted": 0,
+                        "rest_gated_cases": rest_gated,
+                        "max_residual_q": max_residual_q,
+                        "max_orbit_q": max_orbit_q,
+                        "digest": digest,
+                    }
+                )
+                write_checkpoint(
+                    checkpoint_path,
+                    _checkpoint_payload(
+                        total_cases=total_cases,
+                        shard_size=shard_size,
+                        completed=completed,
+                        status=STATUS_VERIFICATION_FAILED,
+                        prediction=prediction,
+                        cases_failed=cases_failed,
+                        cases_aborted=0,
+                    ),
+                )
+                raise VerificationMismatch(
+                    f"genuine invariant mismatch in shard {shard.shard_index}: cases_failed={failed}"
+                )
+            digest = shard_integer_digest(
+                shard.shard_index,
+                shard.start_idx,
+                shard.end_idx,
+                passed,
+                rest_gated,
+                max_residual_q,
+                max_orbit_q,
+            )
+            completed.append(
+                {
+                    "shard_index": shard.shard_index,
+                    "start_idx": shard.start_idx,
+                    "end_idx": shard.end_idx,
+                    "cases_passed": passed,
+                    "cases_failed": 0,
+                    "cases_aborted": 0,
+                    "rest_gated_cases": rest_gated,
+                    "max_residual_q": max_residual_q,
+                    "max_orbit_q": max_orbit_q,
+                    "digest": digest,
+                }
+            )
+            write_checkpoint(
+                checkpoint_path,
+                _checkpoint_payload(
+                    total_cases=total_cases,
+                    shard_size=shard_size,
+                    completed=completed,
+                    status=STATUS_IN_PROGRESS,
+                    prediction=prediction,
+                    cases_failed=0,
+                    cases_aborted=0,
+                    guard=guard_observation,
+                ),
+            )
+
+        if not interrupted and not resource_stopped and len(completed) == len(shards):
+            write_checkpoint(
+                checkpoint_path,
+                _checkpoint_payload(
+                    total_cases=total_cases,
+                    shard_size=shard_size,
+                    completed=completed,
+                    status=STATUS_FINALIZED,
+                    prediction=prediction,
+                    cases_failed=0,
+                    cases_aborted=0,
+                    guard=guard_observation,
+                ),
+            )
+        elif interrupted:
+            write_checkpoint(
+                checkpoint_path,
+                _checkpoint_payload(
+                    total_cases=total_cases,
+                    shard_size=shard_size,
+                    completed=completed,
+                    status=STATUS_IN_PROGRESS,
+                    prediction=prediction,
+                    cases_failed=0,
+                    cases_aborted=0,
+                    guard=guard_observation,
+                ),
+            )
+
+    elapsed = time.perf_counter() - started
+    evaluated = sum(int(item["cases_passed"]) + int(item.get("cases_failed") or 0) for item in completed)
     leaves = [item["digest"] for item in completed]
+    status = STATUS_RESOURCE_STOPPED if resource_stopped else (
+        STATUS_IN_PROGRESS if interrupted else (
+            STATUS_FINALIZED if len(completed) == len(shards) else STATUS_IN_PROGRESS
+        )
+    )
     return {
         "interrupted": interrupted,
+        "resource_stopped": resource_stopped,
+        "status": status,
         "completed_shards": len(completed),
         "planned_shards": len(shards),
+        "cases_passed": sum(int(item["cases_passed"]) for item in completed),
+        "cases_failed": cases_failed,
+        "cases_aborted": cases_aborted,
+        "guard_condition": None if not resource_stopped else guard_observation.get("condition"),
+        "resource_guard": guard_observation,
+        "pre_run_prediction": prediction,
+        "elapsed_seconds": elapsed,
+        "cases_per_second": (evaluated / elapsed) if elapsed > 0.0 else None,
         "integer_batch_digest": integer_batch_digest(completed) if completed else None,
         "merkle_root": merkle_root(leaves) if completed else None,
         "summaries": completed,
+        "retryable": resource_stopped,
     }
+
+
+def run_with_checkpoint_retries(
+    total_cases: int,
+    checkpoint_path: Path,
+    *,
+    shard_size: int = DEFAULT_SHARD_SIZE,
+    rss_limit_bytes: int | None = None,
+    resource_guard: Callable[[], Mapping[str, Any] | bool | None] | None = None,
+    max_resource_retries: int = DEFAULT_MAX_RESOURCE_RETRIES,
+) -> dict[str, Any]:
+    """Retry only RESOURCE_STOPPED ledgers. Genuine mismatches are never retried."""
+    if isinstance(max_resource_retries, bool) or not isinstance(max_resource_retries, int) or max_resource_retries < 0:
+        raise ValueError("max_resource_retries must be a non-negative integer")
+    attempts = 0
+    last: dict[str, Any] | None = None
+    while attempts <= max_resource_retries:
+        attempts += 1
+        last = run_with_checkpoint(
+            total_cases,
+            checkpoint_path,
+            shard_size=shard_size,
+            rss_limit_bytes=rss_limit_bytes,
+            resource_guard=resource_guard,
+        )
+        if last["status"] == STATUS_VERIFICATION_FAILED:
+            raise VerificationMismatch("genuine verification failure is not retryable")
+        if last["status"] != STATUS_RESOURCE_STOPPED:
+            last["attempts"] = attempts
+            last["max_resource_retries"] = max_resource_retries
+            return last
+    assert last is not None
+    last["attempts"] = attempts
+    last["max_resource_retries"] = max_resource_retries
+    raise ResourceStop(
+        str(last.get("guard_condition") or "RESOURCE_STOPPED"),
+        f"resource stop persisted after {attempts} bounded attempts",
+    )
 
 
 def verify_step7_checkpoint(total_cases: int = 50_000, interrupt_after_shards: int = 2) -> dict[str, Any]:
@@ -916,6 +1174,11 @@ def verify_step7_checkpoint(total_cases: int = 50_000, interrupt_after_shards: i
             interrupt_after_shards=interrupt_after_shards,
         )
         resumed = run_with_checkpoint(total_cases, path, interrupt_after_shards=None)
+        finalized_rejected = False
+        try:
+            run_with_checkpoint(total_cases, path, interrupt_after_shards=None)
+        except ResumeRejected:
+            finalized_rejected = True
     checks = [
         {
             "name": "simulated_interruption_wrote_checkpoint",
@@ -930,6 +1193,20 @@ def verify_step7_checkpoint(total_cases: int = 50_000, interrupt_after_shards: i
                 and resumed["merkle_root"] == uninterrupted_root
             ),
             "detail": resumed["integer_batch_digest"],
+        },
+        {
+            "name": "finalized_checkpoint_resume_rejected",
+            "passed": finalized_rejected and resumed.get("status") == STATUS_FINALIZED,
+            "detail": f"status={resumed.get('status')} rejected={finalized_rejected}",
+        },
+        {
+            "name": "pre_run_prediction_recorded",
+            "passed": (
+                first.get("pre_run_prediction", {}).get("predicted_cases") == total_cases
+                and resumed.get("pre_run_prediction", {}).get("predicted_shards")
+                == resumed["planned_shards"]
+            ),
+            "detail": str(resumed.get("pre_run_prediction")),
         },
     ]
     return {
@@ -1121,6 +1398,18 @@ def spot_check_cases(
         "agreement_rate": agreement_rate,
         "sample_head": sample[:8],
     }
+
+
+def fixed_rate_independent_cross_check(
+    total_cases: int = TARGET_MILESTONE,
+    fraction: float = SPOT_CHECK_FRACTION,
+    seed: int = SPOT_CHECK_SEED,
+) -> dict[str, Any]:
+    """Fixed-rate independent recompute used beside vectorized paths."""
+    report = spot_check_cases(total_cases=total_cases, fraction=fraction, seed=seed)
+    report["cross_check_kind"] = "FIXED_RATE_INDEPENDENT_PYTHON"
+    report["vectorized_path_requires_independent_sample"] = True
+    return report
 
 
 def verify_step8_spot_check(total_cases: int = TARGET_MILESTONE) -> dict[str, Any]:

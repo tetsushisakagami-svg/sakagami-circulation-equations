@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Memory-efficient sharded invariant verification engine.
-Verification Laboratory v3.900
+Verification Laboratory v4.000
 
 This module splits a large deterministic case space into shards, streams
 each case through a generator, and checks numerical and governance
@@ -37,9 +37,14 @@ import time
 from dataclasses import dataclass
 from typing import Any, Iterator, Mapping, Sequence
 
-LABORATORY_VERSION = "3.900"
-PACKAGE_VERSION = "3.900"
-PACKAGE_ID = "SHARDED-INVARIANT-SCALE-3.900"
+from sharded_run_guard import (
+    evaluate_resource_guard,
+    validate_contiguous_unique_ranges,
+)
+
+LABORATORY_VERSION = "4.000"
+PACKAGE_VERSION = "4.000"
+PACKAGE_ID = "SHARDED-INVARIANT-SCALE-4.000"
 AUTHOR = "Tetsushi Sakagami"
 
 RESONANCE = 1.111
@@ -130,6 +135,18 @@ def plan_shards(total_cases: int, shard_size: int = DEFAULT_SHARD_SIZE) -> list[
         )
         idx = end
         shard_no += 1
+    validate_contiguous_unique_ranges(
+        [
+            {
+                "shard_index": shard.shard_index,
+                "start_idx": shard.start_idx,
+                "end_idx": shard.end_idx,
+            }
+            for shard in shards
+        ],
+        expected_start=0,
+        expected_end=total_cases,
+    )
     return shards
 
 
@@ -414,12 +431,25 @@ def verify_sharded_invariant_scale(
     shard_size: int = DEFAULT_SHARD_SIZE,
     max_shards: int | None = None,
 ) -> dict[str, Any]:
-    started = time.perf_counter()
     shards = plan_shards(total_cases, shard_size=shard_size)
-    summary = run_shard_batch(shards, max_shards=max_shards)
-    elapsed = time.perf_counter() - started
     selected = shards if max_shards is None else shards[:max_shards]
     expected_cases = sum(shard.case_count for shard in selected)
+    prediction = {
+        "predicted_cases": expected_cases,
+        "predicted_shards": len(selected),
+        "predicted_total_cases_requested": total_cases,
+        "predicted_shard_size": shard_size,
+        "predicted_rest_gated_cases": expected_rest_gated_cases(expected_cases)
+        if max_shards is None
+        else None,
+        "prediction_label": "推論",
+        "pytest_items_are_not_case_counts": True,
+    }
+    resource_observation = evaluate_resource_guard()
+    started = time.perf_counter()
+    summary = run_shard_batch(shards, max_shards=max_shards)
+    elapsed = time.perf_counter() - started
+    cases_per_second = (summary["cases_passed"] / elapsed) if elapsed > 0.0 else None
     expected_rest = 0
     for shard in selected:
         for case_id in range(shard.start_idx, shard.end_idx):
@@ -507,6 +537,9 @@ def verify_sharded_invariant_scale(
         "planned_shards": len(shards),
         "shards_executed": summary["shards_executed"],
         "cases_passed": summary["cases_passed"],
+        "cases_failed": 0,
+        "cases_aborted": 0,
+        "pre_run_prediction": prediction,
         "rest_gated_cases": summary["rest_gated_cases"],
         "max_symmetry_residual": summary["max_symmetry_residual"],
         "max_orbit_abs": summary["max_orbit_abs"],
@@ -575,6 +608,8 @@ def verify_sharded_invariant_scale(
             payload["passed_checks"] = sum(1 for item in payload["checks"] if item["passed"])
     payload["sha256_digest"] = sha256_digest(payload)
     payload["elapsed_seconds"] = elapsed
+    payload["cases_per_second"] = cases_per_second
+    payload["resource_guard"] = resource_observation
     return payload
 
 

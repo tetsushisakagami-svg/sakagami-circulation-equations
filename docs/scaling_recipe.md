@@ -1,6 +1,6 @@
-# Scaling recipe — Verification Laboratory v3.900
+# Scaling recipe — Verification Laboratory v4.000
 
-`scaling_recipe.py` and `scaling_recipe_bridge.py` (`PACKAGE_VERSION = "3.900"`) prepare the v3.800 sharded invariant audit for a future `10^20`-case run. This laboratory did **not** execute `10^20` cases, a GPU kernel, Fugaku, or any external supercomputer.
+`scaling_recipe.py` and `scaling_recipe_bridge.py` (`PACKAGE_VERSION = "4.000"`) prepare the v3.800 sharded invariant audit for a future `10^20`-case run. This laboratory did **not** execute `10^20` cases, a GPU kernel, Fugaku, or any external supercomputer.
 
 Hypothesis outputs remain `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`.
 
@@ -56,7 +56,7 @@ Shard integer digests are aggregated in shard-index order. An odd leftover node 
 
 `cdd9cf009b83e8bc24e61f0b4a53980bb06eaa6d3d9872b21949e949c359e30e`
 
-Shard-level JSON checkpoints resume after a simulated interruption and recover the same final digest.
+Shard-level JSON checkpoints resume after a simulated interruption and recover the same final digest. Resume rejects a finalized ledger and a ledger that already recorded a genuine verification failure. A resource-guard stop is retryable within a bound and records the fired condition. Checkpoint locks are released after each run. Host `MemAvailable` is diagnostic only.
 
 `kernels/scaling_recipe_kernel.cu` is labelled `NOT_EXECUTED` / `UNVERIFIED`. This VM had no `nvcc` and no GPU device. CPU emulation of the grid-stride loop matched the sequential digest.
 

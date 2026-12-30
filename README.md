@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v3.900 — Scaling Recipe for Sharded Invariant Audits。数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v4.000 — Sharded-run guards and 11,111-equation hierarchy。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -454,6 +454,23 @@ sakagami-scaling-recipe --verify --json
 
 詳細は [docs/scaling_recipe.md](docs/scaling_recipe.md) を参照してください。
 
+### Verification Laboratory v4.000 — Sharded-run guards and 11,111-equation hierarchy
+
+Verification Laboratory v4.000 では、このリポジトリ自身のシャード検証について、資源停止と真正な不一致を区別し、チェックポイント再開とロック解放を補強します。あわせて第1〜11111式を、実装済みの層・族・モード範囲で階層化します。記録済みの整数ダイジェスト、Merkle root、カタログダイジェストは変えません。第9〜11111式は `仮説` / `NOT_VERIFIED` のままです。長時間の数値検査があっても仮説の妥当性は上がりません。
+
+- ホストの `MemAvailable` は診断値であり、10% 閾値では停止しません。停止条件が発火した場合はその条件名を記録します
+- 資源停止は上限付きで再試行できます。真正な不一致は再試行で消しません
+- ガードで打ち切った未評価ケースは `cases_aborted` とし、`cases_failed` に入れません
+- 確定済み、または真正な失敗を記録した台帳は再開しません
+- pytest 件数とシャード件数は別指標のまま、実行前予測と平均 cases/s を記録します
+- 11111 式の階層は `11111 = 8 + 103 + 11 × 1000` です。索引は [docs/equations_11111_hierarchy.md](docs/equations_11111_hierarchy.md) と `equations_11111_hierarchy.json` です
+
+```bash
+pytest -q
+python3 sakagami_equations_11111.py --hierarchy-json
+python3 sharded_invariant_scale.py --verify --json
+```
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -542,7 +559,7 @@ pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v3.900 時点の公開 pytest 収集件数は `pytest -q` で 11366 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v4.000 時点の公開 pytest 収集件数は `pytest -q` で 11378 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CLI bridge for the v3.900 scaling recipe.
-Verification Laboratory v3.900
+CLI bridge for the v4.000 scaling recipe.
+Verification Laboratory v4.000
 
 Runs the eight scaling-recipe steps in the required order and reports
 PASS/FAIL from real computation:
@@ -58,6 +58,7 @@ from scaling_recipe import (
     architecture_dependent_notes,
     detect_gpu_toolchain,
     estimate_10_pow_20_core_hours,
+    fixed_rate_independent_cross_check,
     integer_batch_digest,
     python_integer_shard_summaries,
     sha256_digest,
@@ -228,6 +229,7 @@ def verify_step2_simd(binary: str) -> dict[str, Any]:
             float(simd_run["cases_per_second"]) / float(scalar_run["cases_per_second"])
         )
     median_speedup = sorted(repeats)[len(repeats) // 2]
+    independent = fixed_rate_independent_cross_check(SIMD_SPEEDUP_CASES)
     identical = (
         scalar["integer_batch_digest"] == simd["integer_batch_digest"]
         and int(scalar["cases_passed"]) == int(simd["cases_passed"])
@@ -249,6 +251,14 @@ def verify_step2_simd(binary: str) -> dict[str, Any]:
                 f"scalar_cps={scalar_cps:.3f} simd_cps={simd_cps:.3f} cases={SIMD_SPEEDUP_CASES}"
             ),
         },
+        {
+            "name": "simd_fixed_rate_independent_cross_check",
+            "passed": independent["agreement_rate"] == 1.0 and not independent["disagreements"],
+            "detail": (
+                f"sample_count={independent['sample_count']} agreed={independent['agreed']} "
+                f"fraction={independent['fraction']}"
+            ),
+        },
     ]
     return {
         "step": 2,
@@ -268,6 +278,7 @@ def verify_step2_simd(binary: str) -> dict[str, Any]:
         "observed_speedup": speedup,
         "median_repeat_speedup": median_speedup,
         "repeat_speedups": repeats,
+        "independent_cross_check": independent,
         "speedup_is_measured": True,
         "speedup_is_projected": False,
         "epistemic_label": OBSERVATION_LABEL,

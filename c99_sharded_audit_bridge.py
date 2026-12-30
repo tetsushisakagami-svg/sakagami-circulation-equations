@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Python-vs-C99 exact cross-verification bridge for sharded invariant audits.
-Verification Laboratory v3.900
+Verification Laboratory v4.000
 
 This module compiles kernels/sharded_invariant_kernel.c with a strict C99
 warning line, runs the multi-threaded kernel, and cross-checks the results
@@ -53,9 +53,9 @@ from sharded_invariant_scale import (
     verify_sharded_invariant_scale,
 )
 
-LABORATORY_VERSION = "3.900"
-PACKAGE_VERSION = "3.900"
-PACKAGE_ID = "C99-SHARDED-AUDIT-BRIDGE-3.900"
+LABORATORY_VERSION = "4.000"
+PACKAGE_VERSION = "4.000"
+PACKAGE_ID = "C99-SHARDED-AUDIT-BRIDGE-4.000"
 AUTHOR = "Tetsushi Sakagami"
 HYPOTHESIS_LABEL = "仮説"
 PHYSICAL_VALIDITY = "NOT_VERIFIED"
@@ -419,6 +419,20 @@ def verify_c99_sharded_audit(
         "c99_one_thread": c_one,
         "c99_multi_thread": c_multi,
         "c99_scale": scale,
+        "aggregated_cross_check_counts": {
+            "one_thread_cases_passed": int(c_one["cases_passed"]),
+            "one_thread_cases_failed": int(c_one["cases_failed"]),
+            "multi_thread_cases_passed": int(c_multi["cases_passed"]),
+            "multi_thread_cases_failed": int(c_multi["cases_failed"]),
+            "multi_threads": int(c_multi["threads"]),
+            "scale_cases_passed": int(scale["cases_passed"]),
+            "scale_cases_failed": int(scale["cases_failed"]),
+            "python_cases_passed": int(python_report["cases_passed"]),
+            "note": (
+                "Worker counts are summed after the C99 kernel merges per-thread "
+                "accumulators. Pytest items remain a separate metric."
+            ),
+        },
         "scale_python_recomputed_batch_digest": py_digest,
         "pytest_collection_note": (
             "pytest collected test items are distinct from CI-verified sharded "

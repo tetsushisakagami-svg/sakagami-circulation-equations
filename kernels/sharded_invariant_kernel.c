@@ -1,6 +1,6 @@
 /*
  * Pure-C99 multi-threaded sharded invariant audit kernel.
- * Verification Laboratory v3.900
+ * Verification Laboratory v4.000
  *
  * This kernel implements the same per-case numerical and governance
  * invariants as sharded_invariant_scale.py. Results are regression
@@ -890,7 +890,7 @@ int main(int argc, char **argv)
     printf("{\n");
     printf("  \"kernel\": \"sharded_invariant_kernel\",\n");
     printf("  \"language\": \"C99\",\n");
-    printf("  \"laboratory_version\": \"3.900\",\n");
+    printf("  \"laboratory_version\": \"4.000\",\n");
     printf("  \"epistemic_label\": \"仮説\",\n");
     printf("  \"physical_validity\": \"NOT_VERIFIED\",\n");
     printf("  \"physical_validity_established\": false,\n");
