@@ -3,7 +3,7 @@
 """
 1L地球圏 補項式・特殊ブリッジパッケージ
 1L Earth-Sphere Correction-Term Special Bridge Package
-Verification Laboratory v3.900
+Verification Laboratory v4.000
 
 Connects established 1L Earth-sphere reference formulas with the Sakagami
 Circulation Equations through explicit correction terms (補項式).
@@ -44,7 +44,7 @@ from typing import Any, Callable, Mapping
 # The value matches sakagami_equations.PHYSICAL_FLOOR.
 PHYSICAL_FLOOR = 1e-9
 
-LABORATORY_VERSION = "3.900"
+LABORATORY_VERSION = "4.000"
 PACKAGE_VERSION = "2.900"
 PACKAGE_ID = "EARTH-1L-SPECIAL-BRIDGE-2.900"
 AUTHOR = "Tetsushi Sakagami"

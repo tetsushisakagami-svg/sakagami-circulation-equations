@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-阪上循環方程式群 11111式 仮説補正カタログ（Verification Laboratory v3.900）
+阪上循環方程式群 11111式 仮説補正カタログ（Verification Laboratory v4.000）
 
 eq1–eq8     : 主要8式。選択した入力についての数値検算対象。
 eq9–eq111   : 111式カタログの補講仮説。仮説 / HYPOTHESIS。
@@ -43,6 +43,7 @@ from sakagami_equations_111 import (
     CORE_LABEL,
     CORE_LABEL_EN,
     DEFAULT_NUM_POINTS,
+    FAMILY_INFO,
     HYPOTHESIS_LABEL,
     HYPOTHESIS_LABEL_EN,
     PHYSICAL_VALIDITY,
@@ -52,7 +53,7 @@ from sakagami_equations_111 import (
 )
 from sakagami_equations_extension import EXTENSION_VERSION
 
-LABORATORY_VERSION = "3.900"
+LABORATORY_VERSION = "4.000"
 CATALOG_VERSION = "2.400"
 EQUATION_COUNT = 11111
 BASE_EQUATION_COUNT = 111
@@ -64,6 +65,7 @@ CORRECTION_START = 112
 FAMILY_COUNT = 11
 MODES_PER_FAMILY = 1000
 MANIFEST_PATH = Path(__file__).resolve().parent / "equations_11111_manifest.json"
+HIERARCHY_INDEX_PATH = Path(__file__).resolve().parent / "equations_11111_hierarchy.json"
 DIGEST_FORMAT = "structural-v1-canonical-json"
 DIGEST_SIGNIFICANT_DIGITS = 10
 DIGEST_ZERO_EPS = 1e-12
@@ -332,6 +334,203 @@ def get_equation(eq_id: str | int) -> dict[str, Any]:
 def list_equations() -> list[dict[str, Any]]:
     """Return metadata for eq1..eq11111. Values are omitted."""
     return [get_equation(number) for number in range(1, EQUATION_COUNT + 1)]
+
+
+def locate_equation(eq_id: str | int) -> dict[str, Any]:
+    """Map one equation to exactly one hierarchy place.
+
+    The place is derived from catalog structure only: core / base family /
+    correction family / mode. No physical meaning is assigned.
+    """
+    number = _normalize_equation_key(eq_id)
+    record = get_equation(number)
+    if number <= CORE_EQUATION_COUNT:
+        family_id = "core"
+        family_range = list(FAMILY_INFO[family_id]["range"])
+        return {
+            "id": record["id"],
+            "number": number,
+            "layer": "core",
+            "layer_range": [1, CORE_EQUATION_COUNT],
+            "family": family_id,
+            "family_ja": FAMILY_INFO[family_id]["name_ja"],
+            "family_en": FAMILY_INFO[family_id]["name_en"],
+            "family_range": family_range,
+            "family_index": None,
+            "mode": None,
+            "mode_range": None,
+            "base_equation": record["base_equation"],
+            "path": f"core/{family_id}/eq{number}",
+            "epistemic_label": record["epistemic_label"],
+            "physical_validity": PHYSICAL_VALIDITY,
+        }
+    if number <= BASE_EQUATION_COUNT:
+        family_id = record["family"]
+        family_range = list(FAMILY_INFO[family_id]["range"])
+        return {
+            "id": record["id"],
+            "number": number,
+            "layer": "base_hypothesis",
+            "layer_range": [CORE_EQUATION_COUNT + 1, BASE_EQUATION_COUNT],
+            "family": family_id,
+            "family_ja": record["family_ja"],
+            "family_en": record["family_en"],
+            "family_range": family_range,
+            "family_index": None,
+            "mode": None,
+            "mode_range": None,
+            "base_equation": record["base_equation"],
+            "path": f"base_hypothesis/{family_id}/eq{number}",
+            "epistemic_label": HYPOTHESIS_LABEL,
+            "physical_validity": PHYSICAL_VALIDITY,
+        }
+    decoded = decode_lattice(number)
+    family_index = decoded["family_index"]
+    start = CORRECTION_START + family_index * MODES_PER_FAMILY
+    end = start + MODES_PER_FAMILY - 1
+    mode = decoded["mode"]
+    return {
+        "id": record["id"],
+        "number": number,
+        "layer": "correction_hypothesis",
+        "layer_range": [CORRECTION_START, EQUATION_COUNT],
+        "family": decoded["family"],
+        "family_ja": decoded["family_ja"],
+        "family_en": decoded["family_en"],
+        "family_range": [start, end],
+        "family_index": family_index,
+        "mode": mode,
+        "mode_range": [0, MODES_PER_FAMILY - 1],
+        "base_equation": decoded["base_equation"],
+        "path": (
+            f"correction_hypothesis/{decoded['family']}/mode-{mode}/eq{number}"
+        ),
+        "epistemic_label": HYPOTHESIS_LABEL,
+        "physical_validity": PHYSICAL_VALIDITY,
+    }
+
+
+def hierarchy_index() -> dict[str, Any]:
+    """Return a compact machine-readable hierarchy. Does not dump 11111 rows."""
+    base_families = []
+    for family_id, info in FAMILY_INFO.items():
+        start, end = info["range"]
+        layer = "core" if family_id == "core" else "base_hypothesis"
+        label = CORE_LABEL if family_id == "core" else HYPOTHESIS_LABEL
+        base_families.append(
+            {
+                "id": family_id,
+                "name_ja": info["name_ja"],
+                "name_en": info["name_en"],
+                "layer": layer,
+                "range": [start, end],
+                "count": end - start + 1,
+                "epistemic_label": label,
+                "physical_validity": PHYSICAL_VALIDITY,
+            }
+        )
+    correction_families = []
+    for index, family in enumerate(CORRECTION_FAMILIES):
+        start = CORRECTION_START + index * MODES_PER_FAMILY
+        end = start + MODES_PER_FAMILY - 1
+        correction_families.append(
+            {
+                "id": family["id"],
+                "name_ja": family["name_ja"],
+                "name_en": family["name_en"],
+                "layer": "correction_hypothesis",
+                "family_index": index,
+                "range": [start, end],
+                "mode_range": [0, MODES_PER_FAMILY - 1],
+                "count": MODES_PER_FAMILY,
+                "base_equation_rule": "base_number = 1 + (mode % 111)",
+                "epistemic_label": HYPOTHESIS_LABEL,
+                "physical_validity": PHYSICAL_VALIDITY,
+            }
+        )
+    core_count = CORE_EQUATION_COUNT
+    base_hypothesis_count = BASE_HYPOTHESIS_COUNT
+    correction_count = CORRECTION_EQUATION_COUNT
+    return {
+        "name": "sakagami-circulation-equations-11111-hierarchy",
+        "laboratory_version": LABORATORY_VERSION,
+        "catalog_version": CATALOG_VERSION,
+        "equation_count": EQUATION_COUNT,
+        "generated_from": "sakagami_equations_11111.hierarchy_index",
+        "materialization": "STRUCTURAL_RANGES_ONLY",
+        "full_row_dump": False,
+        "counts": {
+            "core": core_count,
+            "base_hypotheses": base_hypothesis_count,
+            "base_catalog": BASE_EQUATION_COUNT,
+            "correction_families": FAMILY_COUNT,
+            "modes_per_family": MODES_PER_FAMILY,
+            "correction_hypotheses": correction_count,
+            "hypotheses": HYPOTHESIS_EQUATION_COUNT,
+            "total": EQUATION_COUNT,
+            "identity": (
+                "11111 = 8 core + 103 base hypotheses + "
+                "11 correction families x 1000 modes"
+            ),
+        },
+        "bijection": lattice_spec(),
+        "layers": [
+            {
+                "id": "core",
+                "range": [1, CORE_EQUATION_COUNT],
+                "count": core_count,
+                "epistemic_label": CORE_LABEL,
+                "physical_validity": PHYSICAL_VALIDITY,
+                "families": [row for row in base_families if row["layer"] == "core"],
+            },
+            {
+                "id": "base_hypothesis",
+                "range": [CORE_EQUATION_COUNT + 1, BASE_EQUATION_COUNT],
+                "count": base_hypothesis_count,
+                "epistemic_label": HYPOTHESIS_LABEL,
+                "physical_validity": PHYSICAL_VALIDITY,
+                "families": [row for row in base_families if row["layer"] == "base_hypothesis"],
+            },
+            {
+                "id": "correction_hypothesis",
+                "range": [CORRECTION_START, EQUATION_COUNT],
+                "count": correction_count,
+                "epistemic_label": HYPOTHESIS_LABEL,
+                "physical_validity": PHYSICAL_VALIDITY,
+                "families": correction_families,
+            },
+        ],
+        "locate": (
+            "Use locate_equation(N). eq1-eq8 -> core; eq9-eq111 -> base family "
+            "from FAMILY_INFO; eq112-eq11111 -> family_index=(N-112)//1000, "
+            "mode=(N-112)%1000."
+        ),
+        "epistemic_policy": {
+            "eq1_eq8": CORE_LABEL,
+            "eq9_eq11111": HYPOTHESIS_LABEL,
+            "physical_validity": PHYSICAL_VALIDITY,
+            "note": (
+                "eq9-eq11111 remain hypotheses. Hierarchy membership is a catalog "
+                "address, not a physical-validity claim. A long numerical run does "
+                "not increase the validity of these entries."
+            ),
+        },
+        "history": [dict(HISTORY_RECORD)],
+        "c_bias_origin": "normalization so that eq8 = 1; geometric origin unconfirmed",
+        "physical_validity": PHYSICAL_VALIDITY,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+    }
+
+
+def write_hierarchy_index(path: Path | str | None = None) -> Path:
+    target = Path(path) if path is not None else HIERARCHY_INDEX_PATH
+    target.write_text(
+        json.dumps(hierarchy_index(), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return target
 
 
 def family_breakdown() -> dict[str, int]:
@@ -738,12 +937,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--range", nargs=2, metavar=("START", "END"), default=None)
     parser.add_argument("--export-json", type=str, default=None)
     parser.add_argument("--write-manifest", action="store_true")
+    parser.add_argument("--hierarchy-json", action="store_true")
+    parser.add_argument("--write-hierarchy", action="store_true")
+    parser.add_argument("--locate", type=str, default=None)
     args = parser.parse_args(argv)
     try:
         points = _require_int("points", args.points, minimum=3)
         if args.write_manifest:
             path = write_manifest(num_points=points)
             print(f"wrote {path}")
+            return 0
+        if args.write_hierarchy:
+            path = write_hierarchy_index()
+            print(f"wrote {path}")
+            return 0
+        if args.hierarchy_json:
+            print(json.dumps(hierarchy_index(), ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
+        if args.locate:
+            payload = locate_equation(args.locate)
+            print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
             return 0
         if args.export_json:
             path = write_json(args.export_json, export_full_catalog(num_points=points))

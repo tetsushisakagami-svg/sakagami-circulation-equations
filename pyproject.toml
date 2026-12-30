@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sakagami-circulation-equations"
-version = "3.900"
+version = "4.000"
 description = "Public research code for Sakagami Circulation Equations numerical checks and labeled hypotheses."
 readme = "README.md"
 license = { text = "MIT" }
@@ -80,6 +80,7 @@ py-modules = [
   "scaling_recipe",
   "scaling_recipe_bridge",
   "sharded_invariant_scale",
+  "sharded_run_guard",
   "symbolic_verification",
   "tetsushi_conjecture_detector",
   "tetsushi_cosmology_v3_00",

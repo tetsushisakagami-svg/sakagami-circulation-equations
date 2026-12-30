@@ -4,6 +4,16 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v4.000 — 2026-12-30
+
+- Hardened the repository's own sharded verification path: process-RSS resource stops record the fired condition, transient resource stops are retryable within a bound, genuine mismatches are never retried, aborted cases are not counted as failed cases, resume rejects finalized or failed ledgers, and checkpoint locks are always released.
+- Host `MemAvailable` is recorded as a diagnostic only. A 10% host-available abort is not used.
+- Reports keep pytest items and sharded cases distinct, record a pre-run prediction, and report average cases per second for this repository's own runs.
+- Added a structural hierarchy for the 11,111-equation catalog: 8 core equations, 103 base hypotheses, and 11 correction families × 1000 modes. eq9–eq11111 remain `仮説` / `NOT_VERIFIED`.
+- Recorded integer-batch digest prefix `SAKAGAMI-INTEGER-BATCH-3.900`, checkpoint magic, Merkle roots, and catalog digests are unchanged.
+- Public pytest collection count: `11378`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts.
+- Hypothesis outputs remain `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`.
+
 ## v3.900 — 2026-12-29
 
 - Added a scaling recipe (`scaling_recipe.py`, `scaling_recipe_bridge.py`) that prepares the sharded invariant audit for a future `10^20`-case run, verified in order `1 → 4 → 6 → 2 → 5 → 7 → 3 → 8`.

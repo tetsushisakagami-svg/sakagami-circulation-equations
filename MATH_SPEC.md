@@ -1,6 +1,6 @@
 # Mathematical Specification
 
-Verification Laboratory v3.900  
+Verification Laboratory v4.000  
 Package: `sakagami-circulation-equations`  
 Author: Tetsushi Sakagami
 
@@ -197,7 +197,7 @@ The CLI `python3 falsification_benchmark.py --verify --json` emits deterministic
 
 ## 6. Arbitrary-precision, interval enclosures, and the C99 reference kernel
 
-Implementation: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "3.900"`) and `kernels/sakagami_kernel.c`.  
+Implementation: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "4.000"`) and `kernels/sakagami_kernel.c`.  
 Scope labels: `観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`.  
 Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
 
@@ -243,7 +243,7 @@ The CLI `python3 precision_and_interval_audit.py --verify --json` emits determin
 
 These checks apply to the written code and selected inputs. They are not physical proofs.
 
-1. **Numeric unit tests** (`pytest`): selected-input comparisons against analytic values and known identities for the core equations; catalog, lattice-address, bridge, HPC, and metadata regression tests. Laboratory v3.500 added a parametrized matrix over all 111 catalog equations, the 9 special bridges across coupling regimes, and lazy `4 × 11^111` boundary samples. Laboratory v3.600 added `property_scale_harness.py` and dense parametrized sweeps for catalog parameters, bridge `(input, λ)` points, and lazy lattice bijections. Laboratory v3.700 adds `sharded_invariant_scale.py`. Laboratory v3.800 adds `kernels/sharded_invariant_kernel.c` and `c99_sharded_audit_bridge.py`. Laboratory v3.900 adds `scaling_recipe.py` and `scaling_recipe_bridge.py`. Pytest collected test items remain distinct from sharded verified invariant cases. Those tests check written invariants, numerical error bounds, and epistemic labels. They are not physical proofs. Test counts are not a physical-validity metric.
+1. **Numeric unit tests** (`pytest`): selected-input comparisons against analytic values and known identities for the core equations; catalog, lattice-address, bridge, HPC, and metadata regression tests. Laboratory v3.500 added a parametrized matrix over all 111 catalog equations, the 9 special bridges across coupling regimes, and lazy `4 × 11^111` boundary samples. Laboratory v3.600 added `property_scale_harness.py` and dense parametrized sweeps for catalog parameters, bridge `(input, λ)` points, and lazy lattice bijections. Laboratory v3.700 adds `sharded_invariant_scale.py`. Laboratory v3.800 adds `kernels/sharded_invariant_kernel.c` and `c99_sharded_audit_bridge.py`. Laboratory v3.900 adds `scaling_recipe.py` and `scaling_recipe_bridge.py`. Laboratory v4.000 adds sharded-run guards and a structural 11,111-equation hierarchy. Pytest collected test items remain distinct from sharded verified invariant cases. Those tests check written invariants, numerical error bounds, and epistemic labels. They are not physical proofs. Test counts are not a physical-validity metric.
 2. **Numeric `λ = 0` recovery** (`earth_1l_special_bridge.py --verify`): each of the 9 bridges recovers its standard 1L evaluator on default open-domain inputs, within the implemented floating-point tolerances. Boundary guards for `λ > 0` return finite values on the listed singular inputs.
 3. **Symbolic `λ → 0` algebraic limits** (`symbolic_verification.py --verify`, extra `symbolic`): SymPy checks `lim_{λ→0} f_λ(x) = f_std(x)` for the 9 written bridge formulas, first-order `O(λ)` series about `λ = 0`, dimensional equality of each standard/bridged pair, and numeric agreement with the floating-point implementation at representative `λ` with relative error `< 10⁻¹²`. Scope label: `ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`. Limit identities are recorded as `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas. Bridge entries remain `仮説`.
 4. **Deterministic SHA-256 HPC sharding** (`hpc_supercomputer_bridge.py --verify`): local multi-shard execution, merge of shards `0..num_shards-1`, rejection of missing/duplicate/tampered shards, digest comparison, `λ = 0` recovery inside sweeps, and lazy lattice sampling. Status: `LOCAL_VERIFIED_READY_FOR_EXTERNAL_HPC`.
@@ -253,6 +253,7 @@ These checks apply to the written code and selected inputs. They are not physica
 8. **Sharded invariant scale** (`sharded_invariant_scale.py --verify`): 1,111,111 deterministic cases across 112 shards, streamed without materializing the full case list. Each case checks epistemic labels, alpha/fatigue ranges, peg deltas, `|S(i,j) − S(j,i)| ≤ 10⁻¹⁵`, finite bounded damped circulation, and rest-guard accounting. Pytest collects one item per shard. The 1,111,111 figure is the sharded invariant-case count, not the pytest collection count. These checks are deterministic regression coverage. They do not establish physical validity.
 9. **C99 sharded audit bridge** (`c99_sharded_audit_bridge.py --verify`): compiles `kernels/sharded_invariant_kernel.c` with `gcc -O3 -Wall -Wextra -Werror -std=c99 -ffp-contract=off -pthread -lm`, cross-checks 1,111,111 cases against the Python engine, checks 1-thread vs multi-thread determinism, and runs an 11,111,111-case C99 scale audit with a Python-recomputed `batch_digest`. Three metrics stay distinct: pytest collected items, CI-verified sharded cases, and an optional local 8-core Intel Xeon reference benchmark of 4,444,444,444 cases. The local benchmark is a single-run observation, not a per-PR CI job and not an external supercomputer run. C vs Python agreement does not establish physical truth.
 10. **Scaling recipe** (`scaling_recipe_bridge.py --verify`): closed-form `rest_gated_cases`, orbit-symmetry reduction, counter-based indexing, integer digested fields with `-ffp-contract=off`, mask-based SIMD digest parity, Merkle aggregation, checkpoint/restart, CUDA source labelled `NOT_EXECUTED`, CPU emulation, and a seeded 0.01% spot-check. The `10^20` core-hour figure is `推論` from measured per-core throughput. No `10^20`-case, GPU, Fugaku, or external supercomputer run occurred.
+11. **Sharded-run guards and 11,111-equation hierarchy** (`sharded_run_guard.py`, `sakagami_equations_11111.py --hierarchy-json`): resource stops are distinct from genuine mismatches and are retryable within a bound; resume rejects finalized or failed ledgers; checkpoint locks are released; host `MemAvailable` is diagnostic only. The 11,111 equations map onto core / base-hypothesis / correction-family / mode ranges. eq9–eq11111 remain `仮説` / `NOT_VERIFIED`. Recorded digests and Merkle roots stay unchanged.
 
 ### 7.2 Not verified
 
@@ -311,7 +312,7 @@ Passing these commands confirms that the selected computational checks ran. It d
 
 ## 9. 日本語要約
 
-本仕様書は、Verification Laboratory v3.900 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
+本仕様書は、Verification Laboratory v4.000 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
 
 - `c_bias = 1/(6√3)` は第8式を 1 にするための正規化であり、幾何学的由来は未確認である。
 - 過去記録 `0.81649658 = sqrt(2/3)` は入力ミスであり、状態は `RESOLVED_INPUT_ERROR` として保持する。
