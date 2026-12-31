@@ -1,4 +1,4 @@
-"""Packaging metadata and MATH_SPEC.md checks for laboratory v4.000."""
+"""Packaging metadata and MATH_SPEC.md checks for laboratory v4.100."""
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ CONSOLE_SCRIPTS = {
     "sakagami-sharded-invariants": "sharded_invariant_scale:main",
     "sakagami-c99-sharded-audit": "c99_sharded_audit_bridge:main",
     "sakagami-scaling-recipe": "scaling_recipe_bridge:main",
+    "sakagami-equation-bridge": "equation_physics_bridge:main",
 }
 
 
@@ -103,7 +104,7 @@ def test_pyproject_declares_v3400_zero_runtime_deps_and_extras():
     data = _load_toml(PYPROJECT)
     project = data["project"]
     assert project["name"] == "sakagami-circulation-equations"
-    assert project["version"] == "4.000"
+    assert project["version"] == "4.100"
     assert project["requires-python"] == ">=3.10"
     assert project.get("dependencies", []) == []
     extras = project["optional-dependencies"]

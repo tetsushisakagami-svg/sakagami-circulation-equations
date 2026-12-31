@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Python-vs-C99 exact cross-verification bridge for sharded invariant audits.
-Verification Laboratory v4.000
+Verification Laboratory v4.100
 
 This module compiles kernels/sharded_invariant_kernel.c with a strict C99
 warning line, runs the multi-threaded kernel, and cross-checks the results
@@ -53,9 +53,9 @@ from sharded_invariant_scale import (
     verify_sharded_invariant_scale,
 )
 
-LABORATORY_VERSION = "4.000"
-PACKAGE_VERSION = "4.000"
-PACKAGE_ID = "C99-SHARDED-AUDIT-BRIDGE-4.000"
+LABORATORY_VERSION = "4.100"
+PACKAGE_VERSION = "4.100"
+PACKAGE_ID = "C99-SHARDED-AUDIT-BRIDGE-4.100"
 AUTHOR = "Tetsushi Sakagami"
 HYPOTHESIS_LABEL = "仮説"
 PHYSICAL_VALIDITY = "NOT_VERIFIED"

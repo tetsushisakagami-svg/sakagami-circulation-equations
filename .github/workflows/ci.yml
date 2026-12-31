@@ -48,6 +48,7 @@ jobs:
           sakagami-sharded-invariants --verify --json
           sakagami-c99-sharded-audit --verify --json
           sakagami-scaling-recipe --verify --json
+          sakagami-equation-bridge --verify --json
       - name: Unit tests
         run: pytest -q
       - name: Compile C sources
@@ -84,6 +85,7 @@ jobs:
           python sharded_invariant_scale.py --verify --json
           python c99_sharded_audit_bridge.py --verify --json
           python scaling_recipe_bridge.py --verify --json
+          python equation_physics_bridge.py --verify --json
           python hpc_supercomputer_bridge.py --verify --json
           python kindrithia_unified_pipeline.py --conjecture TC-CIRC-01 --timestamp 2026-12-27T00:00:00 --json
           python kindrithia_unified_pipeline.py --lattice-4x-index 0 --timestamp 2026-12-27T00:00:00 --json

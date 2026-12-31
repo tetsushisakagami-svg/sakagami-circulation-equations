@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>試作検証プログラムの後続実行記録（2026年12月31日）</title>
+  <meta name="description" content="本リポジトリとは別の試作検証プログラムによる後続実行の観測記録。11,111式すべての検証ではない。物理的妥当性は NOT_VERIFIED。現実への直接適用は意図しない。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/prototype_verification_runs_2026-12-31.html">
+  <style>
+    body { font-family: "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif; line-height: 1.7; max-width: 52rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; color: #1c1915; background: #f7f4ee; }
+    a { color: #0b57d0; }
+    .note { background: #f3efe4; color: #6b3f12; padding: 0.8rem 1rem; border-radius: 0.6rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">GitHub Pages 案内へ戻る</a> · Markdown: <a href="prototype_verification_runs_2026-12-31.md">prototype_verification_runs_2026-12-31.md</a> · 先行記録: <a href="iphone_challenge_2026-12-31.html">iphone_challenge_2026-12-31.html</a></p>
+  <h1>試作検証プログラムの後続実行記録（2026年12月31日）</h1>
+  <ul class="note">
+    <li><strong>区分:</strong> 観測。停滞を除いた速度など、測定から導いた値は推論。仮想マシン停止は仮説。</li>
+    <li><strong>目的:</strong> iPhone 1.005 最終記録のあとに行った、別試作プログラムの実行結果を残す。</li>
+    <li><strong>前提:</strong> これらの試作は本リポジトリの数値検算コードではない。11,111式すべてを検証したものではない。1ケースは1つの入力番号に対する全確認である。試作の pytest 項目数は本リポジトリの pytest 件数と混ぜない。台帳の鍵や個人データは書かない。</li>
+    <li><strong>一文要約:</strong> この記録は計算どうしの整合性の観測メモであり、現実への直接適用を意図しない。</li>
+  </ul>
+  <p>先行する iPhone 1.005 の最終記録は <a href="iphone_challenge_2026-12-31.html">iphone_challenge_2026-12-31.html</a> です。物理的妥当性は <code>NOT_VERIFIED</code> です。</p>
+
+  <h2>iPhone 1.006 長時間モード（観測）</h2>
+  <p>NumPy、1プロセス。Cコンパイラと multiprocessing は使っていません。</p>
+  <ul>
+    <li>通過ケース数：155,000,000</li>
+    <li>pytest項目数：31,000</li>
+    <li>失敗ケース：0</li>
+    <li>検査時間：588秒</li>
+    <li>平均速度：263,516 ケース/秒</li>
+    <li>停止理由：端末が熱くなったため、利用者が手動停止</li>
+  </ul>
+  <p>1.006 はこの手動停止を <code>SHARD_FAILED</code> と表示しました。1.007 では同じ種類の停止を <code>USER_INTERRUPT</code> として分けています。</p>
+
+  <h2>Linux VM 1.006、8プロセス、15分（観測）</h2>
+  <p>C99 と NumPy を使いました。</p>
+  <ul>
+    <li>通過ケース数：1,375,000,000</li>
+    <li>失敗：0</li>
+    <li>平均速度：1,530,499 ケース/秒</li>
+    <li>台帳：検証済み</li>
+  </ul>
+
+  <h2>Linux VM 1.007、8プロセス（観測）</h2>
+  <ul>
+    <li>通過ケース数：10,015,000,000</li>
+    <li>pytest項目数：2,003,000</li>
+    <li>失敗：0</li>
+    <li>停止：100億ケース通過後、外部ウォッチャーが停止</li>
+    <li>検査時間：8,656秒</li>
+    <li>壁時計時間：19,546秒</li>
+    <li>平均速度：1,157,028 ケース/秒</li>
+    <li>10億ケース到達：759.79秒</li>
+    <li>100億ケース到達：シャード開始から 8,612秒</li>
+    <li>シャード：2,003 / 2,003 完了</li>
+    <li>純Python照合：102,153,000、不一致 0</li>
+    <li>台帳：検証済み</li>
+    <li>計画していた10時間実行は完了していません</li>
+  </ul>
+
+  <h2>Linux VM 1.008、8プロセス、100億ケースで内蔵停止（観測）</h2>
+  <ul>
+    <li>100億ケース到達：シャード開始から 9,059秒。同じ区間の壁時計は 13,176秒</li>
+    <li>最終通過ケース数：10,035,000,000</li>
+    <li>pytest項目数：2,007,000</li>
+    <li>失敗：0</li>
+    <li>停止理由：<code>TARGET_REACHED</code></li>
+    <li>10億ケース到達：927.64秒</li>
+    <li>検査時間：9,186.6秒</li>
+    <li>壁時計時間：13,333.4秒</li>
+    <li>平均速度：1,092,352 ケース/秒</li>
+    <li>停滞：32回、合計 2,888.7秒</li>
+    <li>停滞を除いた速度：約 1,593,388 ケース/秒（推論。検査時間から停滞時間を除いて割った値）</li>
+    <li>シャード：2,007 / 2,007 完了</li>
+    <li>純Python照合：102,357,000、不一致 0</li>
+    <li>公開鍵による台帳検証：改ざんなし</li>
+    <li>時刻検査：壁時計と検査時間の差 4,146.8秒は、プログラムの suspend 測定では説明できず、<code>ANOMALY</code> と記録された</li>
+    <li>仮想マシンの一時停止は仮説です。原因未確定の時刻異常として残します</li>
+  </ul>
+  <p>1.008 の VM 実行の最初の1分に、小さく無関係なプロセスが重なった可能性はあります。未確認です。</p>
+
+  <h2>iPhone 1.008 短い試運転（観測）</h2>
+  <p>約1分の試運転です。完了した最大段階は 3,276,800 ケース、16.30秒でした。記録更新ではなく、上の長時間実行と直接比較しません。</p>
+
+  <h2>1.007 と 1.008 の比較</h2>
+  <p>同じ Linux VM、8プロセスの条件で、100億ケース到達は 1.007 がシャード開始から 8,612秒、1.008 が 9,059秒でした。この実行では、1.008 の方が100億ケース到達まで長くかかっています。平均速度も 1.007 の 1,157,028 ケース/秒に対し、1.008 は 1,092,352 ケース/秒でした。1.008 には停滞と、説明できていない時刻異常があります。この比較は今回の観測に限ります。</p>
+
+  <h2>限界</h2>
+  <ul>
+    <li>試作プログラムは本リポジトリの検算コードではありません。</li>
+    <li>11,111式すべての検証ではありません。</li>
+    <li>試作の pytest 項目数と、本リポジトリの pytest 収集件数は別指標です。</li>
+    <li>台帳ファイルと鍵は公開していません。第三者再現も未実施です。</li>
+    <li>確かめたのは計算どうしの整合性です。式の物理的な正しさは <code>NOT_VERIFIED</code> です。</li>
+  </ul>
+</body>
+</html>
