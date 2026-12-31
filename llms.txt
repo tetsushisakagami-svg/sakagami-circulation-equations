@@ -56,6 +56,7 @@
 - [equations_11111_manifest.json](equations_11111_manifest.json): compact metadata, lattice spec, and SHA-256 digest for eq1-eq11111
 - [docs/equations_11111.md](docs/equations_11111.md): 11111-equation catalog notes and limits
 - [docs/equations_11111_hierarchy.md](docs/equations_11111_hierarchy.md): structural hierarchy of eq1-eq11111
+- [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md): iPhone long-run numerical-check observation record (2026-12-31); consistency checks only, physical_validity NOT_VERIFIED
 - [equations_11111_hierarchy.json](equations_11111_hierarchy.json): machine-readable hierarchy index generated from code
 - [sakagami_equations_11_pow_111.py](sakagami_equations_11_pow_111.py): lazy 11^111 BigInt correction lattice (states labeled 仮説)
 - [equations_11_pow_111_manifest.json](equations_11_pow_111_manifest.json): structural metadata and SHA-256 digest for the 11^111 lattice

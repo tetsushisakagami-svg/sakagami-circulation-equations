@@ -471,6 +471,10 @@ python3 sakagami_equations_11111.py --hierarchy-json
 python3 sharded_invariant_scale.py --verify --json
 ```
 
+### iPhone単体での長時間数値検算チャレンジ（2026年12月31日）
+
+2026年12月30日の夜から31日の朝にかけて、iPhone 1台で本リポジトリとは別の試作プログラムによる長時間数値検算を行い、通過 2,110,000,000 ケースの時点で発熱のため打ち切りました。10時間の完走ではなく、途中で区切った観測記録です。確かめたのは計算どうしの整合性であり、式の物理的な正しさは確認していません（`NOT_VERIFIED`）。詳細と限界は [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md) と GitHub Pages の [iphone_challenge_2026-12-31.html](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/iphone_challenge_2026-12-31.html) を参照してください。
+
 ### 阪上循環方程式群 v3.02
 
 `sakagami_equations_v3_01.py`（実行時バージョン `3.02-TetsushiWeb`）は既存の第1〜12式を再利用し、分類とガバナンスを付けた統合版です。`python sakagami_equations_v3_01.py --json` で結果を標準出力に表示します。疲労や前提等の値は入力されたモデル値で、実際の人間の状態や同意を検知しません。入力値の範囲を検査し、警告条件があるときは `ALL_GREEN` と表示しません。
@@ -613,6 +617,7 @@ Verification Laboratory v4.000 時点の公開 pytest 収集件数は `pytest -q
 - パッケージングと数学仕様: [pyproject.toml](pyproject.toml)、[MATH_SPEC.md](MATH_SPEC.md)
 - 静的ランディングページ: [docs/index.html](docs/index.html)（正規 URL は GitHub Pages）
 - 静的案内ページ: [docs/discoverability.html](docs/discoverability.html)
+- iPhone 長時間数値検算の観測記録: [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md)、[docs/iphone_challenge_2026-12-31.html](docs/iphone_challenge_2026-12-31.html)
 - クローラ向け: [docs/robots.txt](docs/robots.txt)、[docs/sitemap.xml](docs/sitemap.xml)
 - 点検スクリプト: `search_discoverability_playbook.py`（標準ライブラリのみ。SEO-01〜SEO-07 の手引きとローカル点検）
 
