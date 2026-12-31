@@ -66,7 +66,7 @@ def test_total_modes_cardinality_and_decimal_digits():
     assert SCIENTIFIC_ORDER_OF_MAGNITUDE == 115
     assert TOTAL_MODES > 10 ** 115
     assert TOTAL_MODES < 10 ** 116
-    assert LABORATORY_VERSION == "4.000"
+    assert LABORATORY_VERSION == "4.100"
     assert CATALOG_VERSION == "2.500"
     assert MATERIALIZATION_MODE == "LAZY_SYMBOLIC_BIGINT_BIJECTION"
 
@@ -343,7 +343,7 @@ def test_cli_json_index_and_manifest_write(tmp_path):
     )
     assert json_run.returncode == 0, json_run.stderr
     payload = json.loads(json_run.stdout)
-    assert payload["laboratory_version"] == "4.000"
+    assert payload["laboratory_version"] == "4.100"
     assert payload["total_modes_str"] == TOTAL_MODES_STR
     assert payload["physical_validity"] == "NOT_VERIFIED"
     assert payload["catalog_digest_sha256"] == catalog_digest()

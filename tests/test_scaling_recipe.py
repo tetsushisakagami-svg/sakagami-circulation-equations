@@ -1,4 +1,4 @@
-"""Scaling-recipe checks for laboratory v4.000.
+"""Scaling-recipe checks for laboratory v4.100.
 
 Pytest collected items remain distinct from sharded invariant cases.
 The 1,111,111 figure is a case count, not a pytest collection count.
@@ -189,7 +189,7 @@ def test_scaling_recipe_bridge_cli_verify_json():
     )
     assert completed.returncode == 0, completed.stderr or completed.stdout
     report = json.loads(completed.stdout)
-    assert report["laboratory_version"] == "4.000"
+    assert report["laboratory_version"] == "4.100"
     assert report["all_steps_passed"] is True
     assert report["observed_step_order"] == [1, 4, 6, 2, 5, 7, 3, 8]
     assert report["gpu_kernel_execution"] == "NOT_EXECUTED"

@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v4.000 — Sharded-run guards and 11,111-equation hierarchy。数値検算・物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v4.100 — Equation bridge catalog, review fixes, and prototype-run records。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -471,9 +471,19 @@ python3 sakagami_equations_11111.py --hierarchy-json
 python3 sharded_invariant_scale.py --verify --json
 ```
 
+### Verification Laboratory v4.100 — Equation bridge catalog and review
+
+Verification Laboratory v4.100 では、第1〜111式について記号・定義域・仮定・SI単位（または無次元であることの明示）、次元整合・有限性・境界挙動の検査、既知の数学への対応、反証可能性を記録します。第112〜11111式は族とモードのパラメータから同じ扱いを引き継ぎます。対応関係は、書かれた式が実際に既知の恒等式・定理・代数極限へ戻る場合だけ記し、対応がない場合はその旨を記します。式の元の意味は変えません。索引は [docs/equation_bridge_catalog.md](docs/equation_bridge_catalog.md) と [docs/equation_bridge_catalog.html](docs/equation_bridge_catalog.html) です。第9〜11111式は `仮説` / `NOT_VERIFIED` のままです。
+
+```bash
+python3 equation_physics_bridge.py --verify --json
+python3 equation_physics_bridge.py --equation eq13 --json
+python3 equation_physics_bridge.py --search Cassini
+```
+
 ### iPhone単体での長時間数値検算チャレンジ（2026年12月31日）
 
-2026年12月30日の夜から31日の朝にかけて、iPhone 1台で本リポジトリとは別の試作プログラムによる長時間数値検算を行い、通過 2,110,000,000 ケースの時点で発熱のため打ち切りました。10時間の完走ではなく、途中で区切った観測記録です。確かめたのは計算どうしの整合性であり、式の物理的な正しさは確認していません（`NOT_VERIFIED`）。詳細と限界は [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md) と GitHub Pages の [iphone_challenge_2026-12-31.html](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/iphone_challenge_2026-12-31.html) を参照してください。
+iPhone 1台で、本リポジトリとは別の試作プログラム（版1.005）が pytest を動かし、最終的に通過 2,130,000,000 ケース、検査時間 8,004 秒で利用者が手動停止しました。以前公開した 2,110,000,000 ケース / 7,920 秒は途中経過です。確かめたのは計算どうしの整合性であり、式の物理的な正しさは確認していません（`NOT_VERIFIED`）。試作の pytest 件数は本リポジトリの pytest 件数とは別です。詳細と限界は [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md) と GitHub Pages の [iphone_challenge_2026-12-31.html](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/iphone_challenge_2026-12-31.html) を参照してください。後続の試作実行は [docs/prototype_verification_runs_2026-12-31.md](docs/prototype_verification_runs_2026-12-31.md) に分けて記録しています。
 
 ### 阪上循環方程式群 v3.02
 
@@ -563,7 +573,7 @@ pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v4.000 時点の公開 pytest 収集件数は `pytest -q` で 11378 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v4.100 時点の公開 pytest 収集件数は `pytest -q` で 11501 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
@@ -618,6 +628,8 @@ Verification Laboratory v4.000 時点の公開 pytest 収集件数は `pytest -q
 - 静的ランディングページ: [docs/index.html](docs/index.html)（正規 URL は GitHub Pages）
 - 静的案内ページ: [docs/discoverability.html](docs/discoverability.html)
 - iPhone 長時間数値検算の観測記録: [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md)、[docs/iphone_challenge_2026-12-31.html](docs/iphone_challenge_2026-12-31.html)
+- 試作検証プログラムの後続実行記録: [docs/prototype_verification_runs_2026-12-31.md](docs/prototype_verification_runs_2026-12-31.md)、[docs/prototype_verification_runs_2026-12-31.html](docs/prototype_verification_runs_2026-12-31.html)
+- 式ブリッジ目録: [docs/equation_bridge_catalog.md](docs/equation_bridge_catalog.md)、[docs/equation_bridge_catalog.html](docs/equation_bridge_catalog.html)、[equations_bridge_index.json](equations_bridge_index.json)
 - クローラ向け: [docs/robots.txt](docs/robots.txt)、[docs/sitemap.xml](docs/sitemap.xml)
 - 点検スクリプト: `search_discoverability_playbook.py`（標準ライブラリのみ。SEO-01〜SEO-07 の手引きとローカル点検）
 

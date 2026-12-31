@@ -4,6 +4,16 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v4.100 — 2026-12-31
+
+- Reviewed repository code, tests, docs, GitHub Pages pages, links, and version markers. Restored duplicated history lines in `VERSIONS.md` as retained records rather than deleting the earlier history block.
+- Added `equation_physics_bridge.py`, a searchable bridge catalog for eq1–eq11111. Each of the 111 main equations has symbols, domains, assumptions, SI units or an explicit dimensionless statement, dimensional/finiteness/boundary checks, a correspondence record, and a falsifiability note. The 11,000 correction equations inherit family and parameter metadata. Correspondences are recorded only when the written formula actually reduces to a named identity, theorem, or algebraic limit. Where no correspondence exists, the catalog says so. Original equation meanings are unchanged.
+- Added `equations_bridge_index.json`, `docs/equation_bridge_catalog.md`, and `docs/equation_bridge_catalog.html`. The index does not dump 11,111 rows.
+- Updated the iPhone 1.005 observation record to the final figures and added a separate record for later prototype runs. Prototype pytest counts stay distinct from this repository's pytest counts. Prototype programs did not verify all 11,111 equations.
+- Public pytest collection count: `11501`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts and from prototype pytest item counts.
+- Hypothesis outputs remain `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`. Physical validity remains `NOT_VERIFIED`.
+- Past record `0.81649658` (`RESOLVED_INPUT_ERROR`) is retained.
+
 ## v4.000 — 2026-12-30
 
 - Hardened the repository's own sharded verification path: process-RSS resource stops record the fired condition, transient resource stops are retryable within a bound, genuine mismatches are never retried, aborted cases are not counted as failed cases, resume rejects finalized or failed ledgers, and checkpoint locks are always released.
