@@ -136,7 +136,16 @@ def verify_phase_stability(
     num_points: int = 10000,
     tolerance: float = DEFAULT_TOLERANCE,
 ) -> VerifiedResult:
-    """第5式（位相場の発散平均）が 0 になることを検証する。"""
+    """第5式（位相場の発散平均）が 0 になることを検証する。
+
+    注意（EQUIVALENT-by-tolerance）:
+    参照値が 0 なので、0 付近の値（|value| <= tolerance）の符号を反転しても
+    abs_error は変わらず、許容誤差の判定では区別できない。
+    例: 約 -1.1e-16 と +1.1e-16 は、どちらも 0 との差が tolerance 以下。
+    これは判定の誤りではなく、許容誤差による照合の性質として記録する。
+    符号そのものを確かめたい場合は、許容誤差とは別の独立した基準が必要だが、
+    ここでは新しい物理的な基準を追加しない。
+    """
     num_points = _validate_points(num_points)
     tolerance = _validate_tolerance(tolerance)
 

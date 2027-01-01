@@ -91,7 +91,9 @@ def check_pythagorean_tensor(model: SakagamiEquationsBridge) -> Dict[str, Any]:
 def check_odd_function(model: SakagamiEquationsBridge) -> Dict[str, Any]:
     """第6式: sin は奇関数。多数の点で第6式が True を返すか確認。"""
     vals = np.linspace(-10, 10, 2001)
-    ok = all(model.eq6_time_reversal_symmetry(float(v)) for v in vals)
+    # 戻り値が本当に True のときだけ合格にする（2, -1, 1.001, NaN など
+    # Python が真とみなすだけの値は不合格）。
+    ok = all(model.eq6_time_reversal_symmetry(float(v)) is True for v in vals)
     return {
         "reference": "sin is an odd function: sin(-x) = -sin(x)",
         "detail": "x in [-10,10] の2001点",
@@ -133,7 +135,11 @@ def check_eq3_analytic_field(model: SakagamiEquationsBridge) -> Dict[str, Any]:
 
 
 def check_derivative_of_cos(model: SakagamiEquationsBridge) -> Dict[str, Any]:
-    """第5式: d/dθ cos θ = -sin θ、およびその周期平均が 0。"""
+    """第5式: d/dθ cos θ = -sin θ、およびその周期平均が 0。
+
+    注意（EQUIVALENT-by-tolerance）: 第5式の平均は参照が 0 なので、
+    0 付近の値の符号反転は abs(mean_val) < TOL では区別できない。
+    """
     theta = model.theta
     num = np.gradient(np.cos(theta), theta)
     err = float(np.max(np.abs(num[1:-1] + np.sin(theta[1:-1]))))

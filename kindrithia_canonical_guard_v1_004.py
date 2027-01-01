@@ -27,6 +27,10 @@ KINDRITHIA-CHARTER-PRACTICAL-1.003 の本文を、
 - status文字列だけで正本判定しない。
 - GitHub commit、SHA-256、本文ハッシュの一致から判定する。
 - SHA-256は改変検出の補助であり、永続性そのものを保証しない。
+- 鍵のないハッシュなので、本文・マニフェスト・期待アンカーを揃えて
+  作り直されると一致してしまう。期待アンカーは、検証するファイルとは
+  別の場所に保管した控え（--pinned-anchor-file）と照合することを勧める。
+  控えまで一緒に差し替えられた場合は、この方法でも検出できない。
 - OpenAI公式認証や独立第三者認証を主張しない。
 ===============================================================================
 """
@@ -444,11 +448,35 @@ def load_manifest(
     return manifest
 
 
+def read_pinned_anchor(path: Path) -> str:
+    """別の場所に保管したマニフェスト SHA-256 の控えを読む（最初の16進トークン）。"""
+
+    text = read_limited_text(path)
+
+    for line in text.splitlines():
+        line = line.strip()
+
+        if not line or line.startswith("#"):
+            continue
+
+        token = line.split()[0].lower()
+
+        if len(token) != 64 or any(c not in "0123456789abcdef" for c in token):
+            raise RuntimeError(
+                "FAIL-CLOSED: pinned anchor file must contain a 64 hex SHA-256"
+            )
+
+        return token
+
+    raise RuntimeError("FAIL-CLOSED: pinned anchor file has no SHA-256")
+
+
 def verify(
     body_path: Path,
     manifest_path: Path,
     expected_manifest_sha256: str,
     report_path: Path,
+    pinned_anchor_file: Path | None = None,
 ) -> int:
 
     manifest_raw = read_limited_text(
@@ -475,6 +503,16 @@ def verify(
         actual_manifest_sha256
         == expected
     )
+
+    pinned_anchor = None
+    pinned_anchor_valid = None
+
+    if pinned_anchor_file is not None:
+        pinned_anchor = read_pinned_anchor(pinned_anchor_file)
+        pinned_anchor_valid = (
+            pinned_anchor == expected
+            and pinned_anchor == actual_manifest_sha256
+        )
 
     manifest = load_manifest(
         manifest_path
@@ -518,7 +556,7 @@ def verify(
             body_length_valid,
             principles_valid,
         )
-    )
+    ) and pinned_anchor_valid is not False
 
     report = {
         "schema":
@@ -548,10 +586,20 @@ def verify(
 
             "gc_core_principles":
                 principles_valid,
+
         },
 
         "expected_manifest_sha256":
             expected,
+
+        "pinned_anchor_sha256":
+            pinned_anchor,
+
+        "anchor_storage": (
+            "SEPARATE_PINNED_FILE"
+            if pinned_anchor_file is not None
+            else "NOT_PINNED_SEPARATELY"
+        ),
 
         "actual_manifest_sha256":
             actual_manifest_sha256,
@@ -700,6 +748,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     verify_parser.add_argument(
+        "--pinned-anchor-file",
+        type=Path,
+        default=None,
+        help=(
+            "Optional file holding the manifest SHA-256 copied to a separate "
+            "location. If given, it must match both the expected and actual "
+            "manifest SHA-256."
+        ),
+    )
+
+    verify_parser.add_argument(
         "--report",
         type=Path,
         default=Path(
@@ -734,6 +793,7 @@ def main() -> int:
             args.manifest,
             args.expected_manifest_sha256,
             args.report,
+            args.pinned_anchor_file,
         )
 
     except Exception as exc:

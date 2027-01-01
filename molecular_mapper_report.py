@@ -2,6 +2,9 @@
 """Read v2 molecular mapper JSON reports without importing private AI code.
 
 The checksum detects accidental changes, not malicious tampering or chemistry.
+A keyless checksum can be recomputed after a change. To notice that, pass the
+report's SHA-256 kept in a separate place (--expected-sha256 or
+--expected-sha256-file). If that separate copy is replaced too, it is not detected.
 """
 from __future__ import annotations
 
@@ -40,8 +43,25 @@ def _number_or_null(value: Any) -> bool:
         return False
 
 
-def load_report(path: Path) -> dict[str, Any]:
-    """Validate report structure and SHA-256; no authenticity is implied."""
+def read_expected_sha256_file(path: Path) -> str:
+    """Read a separately stored report SHA-256 (first token of the first non-comment line)."""
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        token = line.split()[0].lower()
+        if re.fullmatch(r"[0-9a-f]{64}", token) is None:
+            raise ValueError("expected sha256 file must contain a 64 hex SHA-256")
+        return token
+    raise ValueError("expected sha256 file has no SHA-256")
+
+
+def load_report(path: Path, expected_sha256: str | None = None) -> dict[str, Any]:
+    """Validate report structure and SHA-256; no authenticity is implied.
+
+    expected_sha256, if given, is a copy kept separately; the report's own
+    sha256 must equal it.
+    """
     data = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant,
                       object_pairs_hook=_unique_object)
     if not isinstance(data, dict):
@@ -54,6 +74,12 @@ def load_report(path: Path) -> dict[str, Any]:
                            separators=(",", ":"), allow_nan=False).encode("utf-8")
     if not hmac.compare_digest(hashlib.sha256(canonical).hexdigest(), checksum):
         raise ValueError("report checksum mismatch")
+    if expected_sha256 is not None:
+        expected = str(expected_sha256).strip().lower()
+        if re.fullmatch(r"[0-9a-f]{64}", expected) is None:
+            raise ValueError("invalid expected sha256")
+        if not hmac.compare_digest(expected, checksum):
+            raise ValueError("report sha256 differs from separately stored expected sha256")
 
     if data.get("version") != "2.000" or data.get("status") not in {"PASS", "PASS_WITH_WARNINGS", "FAIL"}:
         raise ValueError("unsupported version or status")
@@ -113,14 +139,25 @@ def load_report(path: Path) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--expected-sha256", default=None,
+                        help="report SHA-256 kept in a separate place")
+    parser.add_argument("--expected-sha256-file", type=Path, default=None,
+                        help="file holding the separately kept report SHA-256")
     args = parser.parse_args(argv)
     try:
-        report = load_report(args.report)
+        if args.expected_sha256 is not None and args.expected_sha256_file is not None:
+            raise ValueError("use only one of --expected-sha256 and --expected-sha256-file")
+        expected = args.expected_sha256
+        if args.expected_sha256_file is not None:
+            expected = read_expected_sha256_file(args.expected_sha256_file)
+        report = load_report(args.report, expected_sha256=expected)
     except (OSError, UnicodeError, ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     print(f"REPORT: {report['status']} ({report['molecule_count']} profiles)")
-    print("SHA-256: consistent (not authentication)")
+    print("SHA-256: consistent (not authentication)"
+          + ("; matches separately stored expected sha256" if expected is not None
+             else "; no separately stored expected sha256 given"))
     print("CHEMICAL STATUS: UNVERIFIED")
     return 0
 
