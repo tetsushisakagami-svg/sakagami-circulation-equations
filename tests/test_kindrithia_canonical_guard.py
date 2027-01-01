@@ -62,6 +62,46 @@ def test_read_pinned_anchor_accepts_labeled_manifest_sha_field(tmp_path):
     assert guard.read_pinned_anchor(path) == digest
 
 
+def test_read_pinned_anchor_rejects_manifest_sha_value_with_spaces(tmp_path):
+    digest = "12" * 32
+    path = tmp_path / "spaced_manifest_sha.txt"
+    path.write_text(
+        f"Manifest SHA : {digest}\n"
+        "Manifest SHA : not a valid digest\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError, match="64 hex SHA-256"):
+        guard.read_pinned_anchor(path)
+
+    only_spaced = tmp_path / "only_spaced_manifest_sha.txt"
+    only_spaced.write_text("Manifest SHA : not a valid digest\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="64 hex SHA-256"):
+        guard.read_pinned_anchor(only_spaced)
+
+
+def test_read_pinned_anchor_rejects_duplicate_manifest_sha_fields(tmp_path):
+    valid = "ab" * 32
+    other = "cd" * 32
+
+    valid_then_invalid = tmp_path / "valid_then_invalid.txt"
+    valid_then_invalid.write_text(
+        f"Manifest SHA : {valid}\n"
+        "Manifest SHA : not-a-valid-digest\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError, match="64 hex SHA-256"):
+        guard.read_pinned_anchor(valid_then_invalid)
+
+    two_valid = tmp_path / "two_valid.txt"
+    two_valid.write_text(
+        f"Manifest SHA : {valid}\n"
+        f"Manifest SHA : {other}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError, match="exactly one Manifest SHA-256"):
+        guard.read_pinned_anchor(two_valid)
+
+
 def test_read_pinned_anchor_rejects_malformed_file(tmp_path):
     path = tmp_path / "malformed_anchor.txt"
     path.write_text("KINDRITHIA CANONICAL MANIFEST ANCHOR\nnot-a-sha256\n", encoding="utf-8")
