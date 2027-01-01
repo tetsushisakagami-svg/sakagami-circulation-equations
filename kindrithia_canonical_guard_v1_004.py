@@ -41,6 +41,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import unicodedata
@@ -448,25 +449,89 @@ def load_manifest(
     return manifest
 
 
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+_LABELED_MANIFEST_SHA = re.compile(
+    r"^manifest\s+sha(?:-256)?\s*:\s*(\S+)\s*$",
+    re.IGNORECASE,
+)
+_ANCHOR_HEADING = re.compile(
+    r"^(?:KINDRITHIA CANONICAL MANIFEST ANCHOR|=+)$",
+    re.IGNORECASE,
+)
+
+
 def read_pinned_anchor(path: Path) -> str:
-    """別の場所に保管したマニフェスト SHA-256 の控えを読む（最初の16進トークン）。"""
+    """別の場所に保管したマニフェスト SHA-256 の控えを読む。
+
+    受理する形式:
+    - 64桁の16進 SHA-256 だけのファイル
+    - finalize が出力する見出し付きアンカー文書
+    - `Manifest SHA : <64 hex>` のラベル付き行
+
+    本文ハッシュなど、マニフェスト SHA-256 以外の値は選ばない。
+    64桁の16進 SHA-256 でないものは拒否する。
+    """
 
     text = read_limited_text(path)
+    stripped = text.strip().lower()
 
-    for line in text.splitlines():
-        line = line.strip()
+    if _HEX64.fullmatch(stripped):
+        return stripped
+
+    labeled_values: list[str] = []
+    bare_values: list[str] = []
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
 
         if not line or line.startswith("#"):
             continue
 
+        if _ANCHOR_HEADING.fullmatch(line):
+            continue
+
+        labeled = _LABELED_MANIFEST_SHA.fullmatch(line)
+
+        if labeled:
+            token = labeled.group(1).lower()
+
+            if not _HEX64.fullmatch(token):
+                raise RuntimeError(
+                    "FAIL-CLOSED: pinned anchor file must contain a 64 hex SHA-256"
+                )
+
+            labeled_values.append(token)
+            continue
+
+        # Generated anchor documents also carry Body SHA-256 and other
+        # labeled metadata. Those lines are not the manifest digest.
+        if ":" in line:
+            continue
+
         token = line.split()[0].lower()
 
-        if len(token) != 64 or any(c not in "0123456789abcdef" for c in token):
+        if _HEX64.fullmatch(token) and len(line.split()) == 1:
+            bare_values.append(token)
+            continue
+
+        raise RuntimeError(
+            "FAIL-CLOSED: pinned anchor file must contain a 64 hex SHA-256"
+        )
+
+    if labeled_values:
+        unique_labeled = list(dict.fromkeys(labeled_values))
+
+        if len(labeled_values) != 1 or len(unique_labeled) != 1:
             raise RuntimeError(
-                "FAIL-CLOSED: pinned anchor file must contain a 64 hex SHA-256"
+                "FAIL-CLOSED: pinned anchor file must contain exactly one Manifest SHA-256"
             )
 
-        return token
+        return unique_labeled[0]
+
+    unique_bare = list(dict.fromkeys(bare_values))
+
+    if len(unique_bare) == 1:
+        return unique_bare[0]
 
     raise RuntimeError("FAIL-CLOSED: pinned anchor file has no SHA-256")
 
@@ -549,14 +614,34 @@ def verify(
         )
     )
 
-    passed = all(
-        (
+    checks = {
+        "manifest_sha256":
             manifest_hash_valid,
+
+        "body_sha256":
             body_hash_valid,
+
+        "body_length":
             body_length_valid,
+
+        "gc_core_principles":
             principles_valid,
-        )
-    ) and pinned_anchor_valid is not False
+    }
+
+    pinned_anchor_reason = None
+
+    if pinned_anchor_file is not None:
+        checks["pinned_anchor"] = bool(pinned_anchor_valid)
+
+        if not pinned_anchor_valid:
+            pinned_anchor_reason = (
+                "pinned anchor SHA-256 does not match the expected "
+                "and actual manifest SHA-256"
+            )
+
+    passed = all(
+        checks.values()
+    )
 
     report = {
         "schema":
@@ -574,26 +659,17 @@ def verify(
         "source_commit_sha":
             manifest.source_commit_sha,
 
-        "checks": {
-            "manifest_sha256":
-                manifest_hash_valid,
-
-            "body_sha256":
-                body_hash_valid,
-
-            "body_length":
-                body_length_valid,
-
-            "gc_core_principles":
-                principles_valid,
-
-        },
+        "checks":
+            checks,
 
         "expected_manifest_sha256":
             expected,
 
         "pinned_anchor_sha256":
             pinned_anchor,
+
+        "pinned_anchor_reason":
+            pinned_anchor_reason,
 
         "anchor_storage": (
             "SEPARATE_PINNED_FILE"
@@ -667,6 +743,13 @@ def verify(
         print(
             f"{name:24s}: "
             f"{'PASS' if result else 'FAIL'}"
+        )
+
+    if pinned_anchor_reason is not None:
+        print()
+        print(
+            "REASON:",
+            pinned_anchor_reason,
         )
 
     print()
