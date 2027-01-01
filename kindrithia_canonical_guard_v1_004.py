@@ -451,7 +451,7 @@ def load_manifest(
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _LABELED_MANIFEST_SHA = re.compile(
-    r"^manifest\s+sha(?:-256)?\s*:\s*(\S+)\s*$",
+    r"^manifest\s+sha(?:-256)?\s*:\s*(.*)$",
     re.IGNORECASE,
 )
 _ANCHOR_HEADING = re.compile(
@@ -469,6 +469,9 @@ def read_pinned_anchor(path: Path) -> str:
     - `Manifest SHA : <64 hex>` のラベル付き行
 
     本文ハッシュなど、マニフェスト SHA-256 以外の値は選ばない。
+    `Manifest SHA` の値は行全体を見て、ちょうど1つの64桁16進 SHA-256
+    でなければ拒否する。`Manifest SHA` 欄が重複していれば、別の有効な
+    値があっても拒否する。
     64桁の16進 SHA-256 でないものは拒否する。
     """
 
@@ -493,7 +496,7 @@ def read_pinned_anchor(path: Path) -> str:
         labeled = _LABELED_MANIFEST_SHA.fullmatch(line)
 
         if labeled:
-            token = labeled.group(1).lower()
+            token = labeled.group(1).strip().lower()
 
             if not _HEX64.fullmatch(token):
                 raise RuntimeError(
