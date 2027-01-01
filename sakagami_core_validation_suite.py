@@ -37,6 +37,7 @@ python3 sakagami_core_validation_suite.py [--config config.json]
 
 import json
 import logging
+import math
 import numpy as np
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
@@ -106,6 +107,31 @@ class ValidationConfig:
 # 検証結果データ構造
 # ============================================================
 
+def _finite_float(value) -> bool:
+    """実数として有限か（bool・文字列・NaN・inf は不可）。"""
+    if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)):
+        return False
+    try:
+        return bool(math.isfinite(float(value)))
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
+def _residual_ok(value, tolerance) -> bool:
+    """残差は有限で、0 <= r <= tolerance のときだけ合格。負の値と NaN は不合格。"""
+    return _finite_float(value) and 0 <= value <= tolerance
+
+
+def _is_true(value) -> bool:
+    """真偽フラグは、本当の bool True のときだけ合格（2, -1, 1.001, NaN は不合格）。"""
+    return value is True or (isinstance(value, np.bool_) and bool(value))
+
+
+def _backend_diff_ok(value) -> bool:
+    """backend_diff は有限で、|diff| < 1e-14 のときだけ合格。"""
+    return _finite_float(value) and abs(value) < 1e-14
+
+
 @dataclass
 class ResidualMetrics:
     """残差メトリクス"""
@@ -118,21 +144,21 @@ class ResidualMetrics:
     def all_pass(self, config: ValidationConfig) -> bool:
         """すべての残差がしきい値以下か確認"""
         return (
-            self.gauss_residual <= config.gauss_tolerance and
-            self.div_b_residual <= config.div_b_tolerance and
-            self.continuity_residual <= config.continuity_tolerance and
-            self.poisson_residual <= config.poisson_tolerance and
-            self.energy_drift <= config.energy_tolerance
+            _residual_ok(self.gauss_residual, config.gauss_tolerance) and
+            _residual_ok(self.div_b_residual, config.div_b_tolerance) and
+            _residual_ok(self.continuity_residual, config.continuity_tolerance) and
+            _residual_ok(self.poisson_residual, config.poisson_tolerance) and
+            _residual_ok(self.energy_drift, config.energy_tolerance)
         )
     
     def get_status_dict(self, config: ValidationConfig) -> Dict[str, str]:
         """ステータス辞書を生成"""
         return {
-            "gauss": "PASS" if self.gauss_residual <= config.gauss_tolerance else "FAIL",
-            "div_b": "PASS" if self.div_b_residual <= config.div_b_tolerance else "FAIL",
-            "continuity": "PASS" if self.continuity_residual <= config.continuity_tolerance else "FAIL",
-            "poisson": "PASS" if self.poisson_residual <= config.poisson_tolerance else "FAIL",
-            "energy": "PASS" if self.energy_drift <= config.energy_tolerance else "FAIL"
+            "gauss": "PASS" if _residual_ok(self.gauss_residual, config.gauss_tolerance) else "FAIL",
+            "div_b": "PASS" if _residual_ok(self.div_b_residual, config.div_b_tolerance) else "FAIL",
+            "continuity": "PASS" if _residual_ok(self.continuity_residual, config.continuity_tolerance) else "FAIL",
+            "poisson": "PASS" if _residual_ok(self.poisson_residual, config.poisson_tolerance) else "FAIL",
+            "energy": "PASS" if _residual_ok(self.energy_drift, config.energy_tolerance) else "FAIL"
         }
 
 
@@ -143,14 +169,16 @@ class TensorConsistency:
     t_dot_l: float
     t_dot_g: float
     t7_norm: float
-    
+    # 注意（EQUIVALENT-by-tolerance）: t_dot_l / t_dot_g は絶対値で判定するので、
+    # 0 付近（|x| < 1e-15）の値の符号反転は区別できない。
+
     def all_pass(self) -> bool:
         """すべてのテンソル検証がパスしたか"""
         return (
-            abs(self.circulation_rate - 1.0) < 1e-10 and
-            abs(self.t_dot_l) < 1e-15 and
-            abs(self.t_dot_g) < 1e-15 and
-            abs(self.t7_norm - np.sqrt(3)) < 1e-10
+            _finite_float(self.circulation_rate) and abs(self.circulation_rate - 1.0) < 1e-10 and
+            _finite_float(self.t_dot_l) and abs(self.t_dot_l) < 1e-15 and
+            _finite_float(self.t_dot_g) and abs(self.t_dot_g) < 1e-15 and
+            _finite_float(self.t7_norm) and abs(self.t7_norm - np.sqrt(3)) < 1e-10
         )
     
     def get_status_dict(self) -> Dict[str, str]:
@@ -173,17 +201,17 @@ class SystemReproducibility:
     def all_pass(self) -> bool:
         """すべての再現性検証がパスしたか"""
         return (
-            self.operator_consistency_pass and
-            self.reproducibility_pass and
-            self.backend_diff < 1e-14
+            _is_true(self.operator_consistency_pass) and
+            _is_true(self.reproducibility_pass) and
+            _backend_diff_ok(self.backend_diff)
         )
     
     def get_status_dict(self) -> Dict[str, str]:
         """ステータス辞書を生成"""
         return {
-            "operator_consistency": "PASS" if self.operator_consistency_pass else "FAIL",
-            "reproducibility": "PASS" if self.reproducibility_pass else "FAIL",
-            "backend_agreement": "PASS" if self.backend_diff < 1e-14 else "FAIL"
+            "operator_consistency": "PASS" if _is_true(self.operator_consistency_pass) else "FAIL",
+            "reproducibility": "PASS" if _is_true(self.reproducibility_pass) else "FAIL",
+            "backend_agreement": "PASS" if _backend_diff_ok(self.backend_diff) else "FAIL"
         }
 
 
@@ -380,7 +408,7 @@ class SakagamiCoreValidator:
         r1 = _measure_residuals(self.config)
         r2 = _measure_residuals(self.config)
         reproducibility_pass = r1 == r2
-        operator_pass = bool(self.residuals is not None and self.residuals.div_b_residual <= self.config.div_b_tolerance)
+        operator_pass = bool(self.residuals is not None and _residual_ok(self.residuals.div_b_residual, self.config.div_b_tolerance))
         from sakagami_equations import SakagamiEquationsBridge
         backend_diff = abs(_eq8_pure_python(10000) - SakagamiEquationsBridge(10000).eq8_holonomic_recirculation_integral())
         

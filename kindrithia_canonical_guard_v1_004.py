@@ -27,6 +27,10 @@ KINDRITHIA-CHARTER-PRACTICAL-1.003 の本文を、
 - status文字列だけで正本判定しない。
 - GitHub commit、SHA-256、本文ハッシュの一致から判定する。
 - SHA-256は改変検出の補助であり、永続性そのものを保証しない。
+- 鍵のないハッシュなので、本文・マニフェスト・期待アンカーを揃えて
+  作り直されると一致してしまう。期待アンカーは、検証するファイルとは
+  別の場所に保管した控え（--pinned-anchor-file）と照合することを勧める。
+  控えまで一緒に差し替えられた場合は、この方法でも検出できない。
 - OpenAI公式認証や独立第三者認証を主張しない。
 ===============================================================================
 """
@@ -37,6 +41,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import unicodedata
@@ -444,11 +449,99 @@ def load_manifest(
     return manifest
 
 
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+_LABELED_MANIFEST_SHA = re.compile(
+    r"^manifest\s+sha(?:-256)?\s*:\s*(\S+)\s*$",
+    re.IGNORECASE,
+)
+_ANCHOR_HEADING = re.compile(
+    r"^(?:KINDRITHIA CANONICAL MANIFEST ANCHOR|=+)$",
+    re.IGNORECASE,
+)
+
+
+def read_pinned_anchor(path: Path) -> str:
+    """別の場所に保管したマニフェスト SHA-256 の控えを読む。
+
+    受理する形式:
+    - 64桁の16進 SHA-256 だけのファイル
+    - finalize が出力する見出し付きアンカー文書
+    - `Manifest SHA : <64 hex>` のラベル付き行
+
+    本文ハッシュなど、マニフェスト SHA-256 以外の値は選ばない。
+    64桁の16進 SHA-256 でないものは拒否する。
+    """
+
+    text = read_limited_text(path)
+    stripped = text.strip().lower()
+
+    if _HEX64.fullmatch(stripped):
+        return stripped
+
+    labeled_values: list[str] = []
+    bare_values: list[str] = []
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+
+        if not line or line.startswith("#"):
+            continue
+
+        if _ANCHOR_HEADING.fullmatch(line):
+            continue
+
+        labeled = _LABELED_MANIFEST_SHA.fullmatch(line)
+
+        if labeled:
+            token = labeled.group(1).lower()
+
+            if not _HEX64.fullmatch(token):
+                raise RuntimeError(
+                    "FAIL-CLOSED: pinned anchor file must contain a 64 hex SHA-256"
+                )
+
+            labeled_values.append(token)
+            continue
+
+        # Generated anchor documents also carry Body SHA-256 and other
+        # labeled metadata. Those lines are not the manifest digest.
+        if ":" in line:
+            continue
+
+        token = line.split()[0].lower()
+
+        if _HEX64.fullmatch(token) and len(line.split()) == 1:
+            bare_values.append(token)
+            continue
+
+        raise RuntimeError(
+            "FAIL-CLOSED: pinned anchor file must contain a 64 hex SHA-256"
+        )
+
+    if labeled_values:
+        unique_labeled = list(dict.fromkeys(labeled_values))
+
+        if len(labeled_values) != 1 or len(unique_labeled) != 1:
+            raise RuntimeError(
+                "FAIL-CLOSED: pinned anchor file must contain exactly one Manifest SHA-256"
+            )
+
+        return unique_labeled[0]
+
+    unique_bare = list(dict.fromkeys(bare_values))
+
+    if len(unique_bare) == 1:
+        return unique_bare[0]
+
+    raise RuntimeError("FAIL-CLOSED: pinned anchor file has no SHA-256")
+
+
 def verify(
     body_path: Path,
     manifest_path: Path,
     expected_manifest_sha256: str,
     report_path: Path,
+    pinned_anchor_file: Path | None = None,
 ) -> int:
 
     manifest_raw = read_limited_text(
@@ -475,6 +568,16 @@ def verify(
         actual_manifest_sha256
         == expected
     )
+
+    pinned_anchor = None
+    pinned_anchor_valid = None
+
+    if pinned_anchor_file is not None:
+        pinned_anchor = read_pinned_anchor(pinned_anchor_file)
+        pinned_anchor_valid = (
+            pinned_anchor == expected
+            and pinned_anchor == actual_manifest_sha256
+        )
 
     manifest = load_manifest(
         manifest_path
@@ -511,13 +614,33 @@ def verify(
         )
     )
 
-    passed = all(
-        (
+    checks = {
+        "manifest_sha256":
             manifest_hash_valid,
+
+        "body_sha256":
             body_hash_valid,
+
+        "body_length":
             body_length_valid,
+
+        "gc_core_principles":
             principles_valid,
-        )
+    }
+
+    pinned_anchor_reason = None
+
+    if pinned_anchor_file is not None:
+        checks["pinned_anchor"] = bool(pinned_anchor_valid)
+
+        if not pinned_anchor_valid:
+            pinned_anchor_reason = (
+                "pinned anchor SHA-256 does not match the expected "
+                "and actual manifest SHA-256"
+            )
+
+    passed = all(
+        checks.values()
     )
 
     report = {
@@ -536,22 +659,23 @@ def verify(
         "source_commit_sha":
             manifest.source_commit_sha,
 
-        "checks": {
-            "manifest_sha256":
-                manifest_hash_valid,
-
-            "body_sha256":
-                body_hash_valid,
-
-            "body_length":
-                body_length_valid,
-
-            "gc_core_principles":
-                principles_valid,
-        },
+        "checks":
+            checks,
 
         "expected_manifest_sha256":
             expected,
+
+        "pinned_anchor_sha256":
+            pinned_anchor,
+
+        "pinned_anchor_reason":
+            pinned_anchor_reason,
+
+        "anchor_storage": (
+            "SEPARATE_PINNED_FILE"
+            if pinned_anchor_file is not None
+            else "NOT_PINNED_SEPARATELY"
+        ),
 
         "actual_manifest_sha256":
             actual_manifest_sha256,
@@ -619,6 +743,13 @@ def verify(
         print(
             f"{name:24s}: "
             f"{'PASS' if result else 'FAIL'}"
+        )
+
+    if pinned_anchor_reason is not None:
+        print()
+        print(
+            "REASON:",
+            pinned_anchor_reason,
         )
 
     print()
@@ -700,6 +831,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     verify_parser.add_argument(
+        "--pinned-anchor-file",
+        type=Path,
+        default=None,
+        help=(
+            "Optional file holding the manifest SHA-256 copied to a separate "
+            "location. If given, it must match both the expected and actual "
+            "manifest SHA-256."
+        ),
+    )
+
+    verify_parser.add_argument(
         "--report",
         type=Path,
         default=Path(
@@ -734,6 +876,7 @@ def main() -> int:
             args.manifest,
             args.expected_manifest_sha256,
             args.report,
+            args.pinned_anchor_file,
         )
 
     except Exception as exc:

@@ -1,0 +1,135 @@
+import json
+from pathlib import Path
+
+import pytest
+
+import kindrithia_canonical_guard_v1_004 as guard
+
+
+COMMIT = "a" * 40
+BODY_TEXT = "canonical body for guard tests\n"
+
+
+def _generated_anchor(manifest_sha256: str, body_sha256: str) -> str:
+    return (
+        "KINDRITHIA CANONICAL MANIFEST ANCHOR\n"
+        "====================================\n"
+        f"Canonical ID : {guard.CANONICAL_ID}\n"
+        f"Guard Version: {guard.VERSION}\n"
+        "Runner       : 1.005\n"
+        f"Source Commit: {COMMIT}\n"
+        f"Body SHA-256 : {body_sha256}\n"
+        f"Manifest SHA : {manifest_sha256}\n"
+        "\n"
+        "Scope:\n"
+        "- Physical validation: NOT_PERFORMED\n"
+        "- Independent replication: NOT_PERFORMED\n"
+        "- OpenAI official certification: NONE_CONFIRMED\n"
+        "- Guaranteed eternal storage: FALSE\n"
+    )
+
+
+def _pin_fixture(tmp_path: Path) -> tuple[Path, Path, str, str]:
+    body = tmp_path / "body.txt"
+    body.write_text(BODY_TEXT, encoding="utf-8")
+    manifest = tmp_path / "manifest.json"
+    assert guard.pin(body, manifest, COMMIT) == 0
+    manifest_sha256 = guard.sha256_text(guard.read_limited_text(manifest))
+    body_sha256 = guard.sha256_text(guard.normalize_text(BODY_TEXT))
+    return body, manifest, manifest_sha256, body_sha256
+
+
+def test_read_pinned_anchor_accepts_bare_digest(tmp_path):
+    digest = "ab" * 32
+    path = tmp_path / "anchor.txt"
+    path.write_text(digest + "\n", encoding="utf-8")
+    assert guard.read_pinned_anchor(path) == digest
+
+
+def test_read_pinned_anchor_accepts_generated_anchor_file_with_heading(tmp_path):
+    manifest_sha256 = "cd" * 32
+    body_sha256 = "ef" * 32
+    path = tmp_path / "generated_anchor.txt"
+    path.write_text(_generated_anchor(manifest_sha256, body_sha256), encoding="utf-8")
+    assert guard.read_pinned_anchor(path) == manifest_sha256
+    assert guard.read_pinned_anchor(path) != body_sha256
+
+
+def test_read_pinned_anchor_accepts_labeled_manifest_sha_field(tmp_path):
+    digest = "12" * 32
+    path = tmp_path / "labeled_anchor.txt"
+    path.write_text(f"Manifest SHA : {digest}\n", encoding="utf-8")
+    assert guard.read_pinned_anchor(path) == digest
+
+
+def test_read_pinned_anchor_rejects_malformed_file(tmp_path):
+    path = tmp_path / "malformed_anchor.txt"
+    path.write_text("KINDRITHIA CANONICAL MANIFEST ANCHOR\nnot-a-sha256\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="64 hex SHA-256"):
+        guard.read_pinned_anchor(path)
+
+    empty = tmp_path / "empty_anchor.txt"
+    empty.write_text("# only a comment\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="no SHA-256"):
+        guard.read_pinned_anchor(empty)
+
+    bad_label = tmp_path / "bad_label.txt"
+    bad_label.write_text("Manifest SHA : not-a-valid-digest\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="64 hex SHA-256"):
+        guard.read_pinned_anchor(bad_label)
+
+
+def test_verify_without_pinned_anchor_keeps_default_checks(tmp_path, capsys):
+    body, manifest, manifest_sha256, _body_sha256 = _pin_fixture(tmp_path)
+    report_path = tmp_path / "report.json"
+    capsys.readouterr()
+
+    exit_code = guard.verify(body, manifest, manifest_sha256, report_path)
+    captured = capsys.readouterr()
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+
+    assert exit_code == 0
+    assert report["status"] == "CANONICAL_INTEGRITY_CONFIRMED"
+    assert "pinned_anchor" not in report["checks"]
+    assert all(report["checks"].values())
+    assert "pinned_anchor" not in captured.out
+    assert "FAIL" not in captured.out
+    assert "CANONICAL_INTEGRITY_CONFIRMED" in captured.out
+
+
+def test_verify_mismatched_pinned_anchor_reports_failed_check(tmp_path, capsys):
+    body, manifest, manifest_sha256, body_sha256 = _pin_fixture(tmp_path)
+    pin_path = tmp_path / "pinned_anchor.txt"
+    pin_path.write_text(_generated_anchor("00" * 32, body_sha256), encoding="utf-8")
+    report_path = tmp_path / "report.json"
+    capsys.readouterr()
+
+    exit_code = guard.verify(
+        body,
+        manifest,
+        manifest_sha256,
+        report_path,
+        pin_path,
+    )
+    captured = capsys.readouterr()
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+
+    assert exit_code == 1
+    assert report["status"] == "FAIL_CLOSED"
+    assert report["checks"]["manifest_sha256"] is True
+    assert report["checks"]["body_sha256"] is True
+    assert report["checks"]["pinned_anchor"] is False
+    assert report["pinned_anchor_reason"] == (
+        "pinned anchor SHA-256 does not match the expected "
+        "and actual manifest SHA-256"
+    )
+    assert "pinned_anchor" in captured.out
+    assert "FAIL" in captured.out
+    assert "REASON: pinned anchor SHA-256 does not match" in captured.out
+    assert "FAIL_CLOSED" in captured.out
+    printed_checks = [
+        line for line in captured.out.splitlines() if ": PASS" in line or ": FAIL" in line
+    ]
+    assert printed_checks
+    assert any(line.startswith("pinned_anchor") and line.endswith("FAIL") for line in printed_checks)
+    assert not all(line.endswith("PASS") for line in printed_checks)
