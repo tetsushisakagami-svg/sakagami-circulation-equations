@@ -74,4 +74,6 @@ def test_mutation_testing_record_is_linked_and_states_limits():
     assert "mutation_testing_2027-01-01.md" in readme
     assert "mutation_testing_2027-01-01.html" in index
     assert "mutation_testing_2027-01-01.html" in sitemap
-    assert "docs/mutation_testing_2027-01-01.md" in llms
+    assert "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/mutation_testing_2027-01-01.md" in llms
+    assert "table-wrap" in html
+    assert "overflow-x: auto" in html

@@ -11,10 +11,11 @@
     body { font-family: "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif; line-height: 1.7; max-width: 52rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; color: #1c1915; background: #f7f4ee; }
     a { color: #0b57d0; }
     .note { background: #f3efe4; color: #6b3f12; padding: 0.8rem 1rem; border-radius: 0.6rem; }
+    .table-wrap { box-sizing: border-box; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; background: #fffdf8; font-size: 0.92rem; }
     th, td { border: 1px solid #ddd4c4; padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }
     th { background: #efe8da; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -47,6 +48,7 @@
   </ul>
 
   <h2>主結果の件数（観測。検出率は推論）</h2>
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
@@ -103,6 +105,7 @@
       </tr>
     </tbody>
   </table>
+  </div>
   <p>Step D の主結果 24/24 は、ハッシュや期待アンカーをそのまま残した変異に限る。ハッシュまたはアンカーまで作り直した別枠は、DETECTED 2、MISSED 7、EQUIVALENT 0、NOT_RUN 1、検出率 2/9 = 0.2222。主結果と別枠を合わせると DETECTED 26、MISSED 7、EQUIVALENT 3、NOT_RUN 1、検出率 26/33 = 0.7879。</p>
   <p>suite 確認など、主集計とは別の確認件数は、各段階の記録に分けてあり、上の表には足していない。</p>
 
