@@ -1,6 +1,6 @@
 # Equation bridge catalog / 式ブリッジ目録
 
-Verification Laboratory v4.100.
+Verification Laboratory v4.101.
 
 This catalog records symbols, domains, SI dimensions, correspondences, and falsifiability notes.
 eq1-eq8 remain `観測・数値検算対象`. eq9-eq11111 remain `仮説` / `NOT_VERIFIED`.

@@ -4,6 +4,18 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v4.101 — 2027-01-01
+
+- Patch release after v4.100. The laboratory convention has used hundredths for feature releases (`4.000`, `4.100`); `4.101` marks an audit-fix patch rather than a new feature layer.
+- Recorded PR #49 and PR #50: validation checks were tightened, optional external anchors were added, and malformed or duplicate Manifest SHA fields in pinned anchors are rejected.
+- Search canonical URL is the GitHub Pages site. The interactive site remains the official interactive homepage and is not the search canonical. The interactive site may send `x-robots-tag: noindex`.
+- Prototype ledger statements now say the result was shown on the prototype screen and is not third-party verified, because ledger files and keys are not published.
+- Guard label `SEPARATE_PINNED_FILE` is now `PINNED_FILE_GIVEN`, because the code records that a pinned file was supplied and does not verify a separate storage location.
+- Mapper documentation now states that the checksum is the SHA-256 of canonical JSON, not of the raw file bytes.
+- Public pytest collection count: `11519`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts and from prototype pytest item counts. At HEAD `2221180`, before this patch, collection was `11509`.
+- Hypothesis outputs remain `仮説` / `NOT_VERIFIED`. Physical validity remains `NOT_VERIFIED`.
+- Past record `0.81649658` (`RESOLVED_INPUT_ERROR`) is retained.
+
 ## v4.100 — 2026-12-31
 
 - Reviewed repository code, tests, docs, GitHub Pages pages, links, and version markers. Restored duplicated history lines in `VERSIONS.md` as retained records rather than deleting the earlier history block.

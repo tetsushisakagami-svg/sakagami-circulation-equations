@@ -7,7 +7,7 @@
 | 比較対象 | 照合結果 |
 | --- | --- |
 | NASA Exoplanet Archive の軌道周期 `pl_orbper`（日）と上下の不確かさ | このツールに対応する物理量や予測式がなく、残差や観測との一致を計算できません。[NASA の列定義](https://exoplanet.ipac.caltech.edu/docs/API_exoplanet_columns.html) |
-| 二体問題のケプラー第3法則 `T² = 4π²a³ / [G(M+m)]` | 軌道周期 `T`、相対軌道の長半径 `a`、質量 `M, m` が実装されていないため比較対象外です。式はニュートン重力下の二体モデルです。[参考](https://phys.libretexts.org/Bookshelves/Astronomy__Cosmology/Supplemental_Modules_(Astronomy_and_Cosmology)/Cosmology/Astrophysics_(Richmond)/11%3A_Kepler%27s_Third_Law) |
+| 二体問題のケプラー第3法則 `T² = 4π²a³ / [G(M+m)]` | 軌道周期 `T`、相対軌道の長半径 `a`、質量 `M, m` が実装されていないため比較対象外です。式はニュートン重力下の二体モデルです。参考: Kepler's Third Law, Physics LibreTexts（2027-01-01 に再確認したところ HTTP 200 で該当ページが返った）。URL: https://phys.libretexts.org/Bookshelves/Astronomy__Cosmology/Supplemental_Modules_(Astronomy_and_Cosmology)/Cosmology/Astrophysics_(Richmond)/11%3A_Kepler%27s_Third_Law |
 | JSON と文字コード | 制御文字をエスケープし、無効な UTF-8 は RED として入力を出力しません。[RFC 8259 §7–8](https://www.rfc-editor.org/rfc/rfc8259#section-7)、[RFC 3629 §3–4](https://www.rfc-editor.org/rfc/rfc3629#section-3) |
 | 入力検査 | 4 個の部分文字列の検出に限られ、攻撃の網羅的検出や対策ではありません。文脈別の入力検証・出力エンコード・パラメータ化が別途必要です。[OWASP Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) |
 | ログ管理 | 時刻・ランダム ID・判定を記録し、失敗時はエラーを返します。機密性・完全性・保持管理は別途必要であり、NIST 準拠を主張するものではありません。[NIST SP 800-92](https://csrc.nist.gov/pubs/sp/800/92/final) |
