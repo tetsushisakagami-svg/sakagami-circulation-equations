@@ -101,8 +101,11 @@ def test_full_verify_reproduces_every_row_and_detects_a_tampered_line():
     )
     assert completed.returncode == 0, completed.stdout[-500:] + completed.stderr
     assert "checked=11111" in completed.stdout
-    assert "REPRODUCED=11111" in completed.stdout
+    assert "REPRODUCED=11103" in completed.stdout
+    assert "REPRODUCED_FROM_SPEC=8" in completed.stdout
     assert "MISMATCH=0" in completed.stdout
+    assert "spec_recompute_checked=11111" in completed.stdout
+    assert "spec_recompute_mismatch=0" in completed.stdout
     assert "exact=" in completed.stdout
     assert "within_tolerance=" in completed.stdout
     assert "exceeds_tolerance=0" in completed.stdout
@@ -273,6 +276,69 @@ def test_pinned_digests_rebuild_from_published_jsonl_only():
         if rebuilt != row["canonical"]:
             mismatched_rows += 1
     assert mismatched_rows == 51
+
+
+def test_incomplete_formulas_and_duplicates_are_marked():
+    rows = {row["id"]: row for row in _rows()}
+    incomplete = ("eq12", "eq45", "eq57", "eq72", "eq99", "eq109", "eq110", "eq111")
+    for eq_id in incomplete:
+        assert rows[eq_id]["formula_text_complete"] is False
+        assert rows[eq_id]["normative_source"].startswith("docs/equations_11111_spec.md#")
+    assert rows["eq42"]["duplicate_of"] == "eq14"
+    assert rows["eq98"]["duplicate_of"] == "eq31"
+    assert rows["eq97"]["duplicate_of"] == "eq32"
+    assert rows["eq90"]["duplicate_of"] == "eq77"
+    spec = (ROOT / "docs" / "equations_11111_spec.md").read_text(encoding="utf-8")
+    for eq_id in incomplete:
+        assert f'id="{eq_id}"' in spec
+    docs = (ROOT / "docs" / "verification.md").read_text(encoding="utf-8")
+    assert "tools/spec_recompute.py" in docs
+    assert "REPRODUCED_FROM_SPEC" in docs
+    one = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "verify_equation.py"), "eq12"],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert one.returncode == 0
+    assert "REPRODUCED_FROM_SPEC" in one.stdout
+    assert "formula_text_complete=false" in one.stdout
+
+
+def test_normative_expressions_parse_and_reproduce_base_and_family_samples():
+    import sympy
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    from spec_recompute import evaluate_equation, _BaseCache
+
+    payload = json.loads((ROOT / "verification" / "normative_expressions.json").read_text(encoding="utf-8"))
+    assert payload["latex_role"] == "presentation-only"
+    assert (ROOT / "docs" / "verification" / "normative_expressions.json").read_bytes() == (
+        ROOT / "verification" / "normative_expressions.json"
+    ).read_bytes()
+    assert len(payload["base"]) == 111
+    assert len(payload["families"]) == 11
+    for row in payload["base"] + payload["families"]:
+        parsed = sympy.parse_expr(row["expression"], evaluate=False)
+        assert parsed is not None
+    rows = _rows()
+    cache = _BaseCache(2000)
+    for number in range(1, 112):
+        observed = evaluate_equation(number, cache=cache)
+        expected = float(rows[number - 1]["expected_value"])
+        assert abs(observed - expected) <= 1e-11 + 1e-11 * abs(expected)
+    for start in (112, 1112, 2112, 3112, 4112, 5112, 6112, 7112, 8112, 9112, 10112):
+        for number in (start, start + 17, start + 999):
+            observed = evaluate_equation(number, cache=cache)
+            expected = float(rows[number - 1]["expected_value"])
+            assert abs(observed - expected) <= 1e-11 + 1e-11 * abs(expected)
+    phi = (1 + sympy.sqrt(5)) / 2
+    eq14 = sympy.parse_expr(payload["base"][13]["expression"]).subs({"phi": phi})
+    assert abs(float(eq14) - float(rows[13]["expected_value"])) <= 1e-11
+    family = sympy.parse_expr(payload["families"][0]["expression"])
+    assert family.subs({"amplitude": 0}) == sympy.symbols("b")
 
 
 def test_spec_only_recompute_matches_every_published_row():

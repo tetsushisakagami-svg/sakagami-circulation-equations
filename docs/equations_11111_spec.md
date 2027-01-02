@@ -10,7 +10,7 @@ Verification Laboratory v4.106.
 
 Each JSONL line is one object with keys:
 
-`id`, `layer`, `family`, `epistemic_label`, `physical_validity`, `fixed_input`, `expected_value`, `canonical`, `value_17g`, `significant_digits`, `atol`, `rtol`, `row_sha256`.
+`id`, `layer`, `family`, `epistemic_label`, `physical_validity`, `fixed_input`, `expected_value`, `canonical`, `value_17g`, `significant_digits`, `atol`, `rtol`, `row_sha256`. Incomplete catalog formulas also store `formula_text_complete=false` and `normative_source`. Duplicate equations store `duplicate_of`.
 
 Canonical JSON is UTF-8, `sort_keys=True`, `separators=(',', ':')`, `ensure_ascii=False`. `row_sha256` is SHA-256 of that canonical object after removing `row_sha256`. The file line is the canonical object including `row_sha256`, then a newline.
 
@@ -144,7 +144,7 @@ Unless a line names another grid, `N=2000` and `theta = linspace(0, 2*pi, N)`.
   `||M||_F` is `numpy.linalg.norm(M)` on that 2×2 array, which is the Frobenius norm. The default `input_text` is `Kindrithia_OSeirunessa`.
 - eq10: `abs(tanh(s) + tanh(-s * 1.111)) + PHYSICAL_FLOOR` with default `s=-0.5`.
 - eq11: if `radius_m > 111`, return `PHYSICAL_FLOOR * exp(-(radius_m-111)/10)`; otherwise return `1.111 * phi**(1 - (radius_m/111)**2)`. Default `radius_m=50`.
-- eq12: `eq8(N) - delta`, where the correction `delta` is
+- <a id="eq12"></a>eq12: `eq8(N) - delta`, where the correction `delta` is
   ```
   eq9_default = eq9("Kindrithia_OSeirunessa")
   eq10_shift = eq10 at sentiment_val = -0.8
@@ -184,7 +184,7 @@ Unless a line names another grid, `N=2000` and `theta = linspace(0, 2*pi, N)`.
 - eq42: `abs(phi**2 - phi - 1)`.
 - eq43: `det(Q)`.
 - eq44: `max(abs(Q@Q - Q - I))`.
-- eq45: `abs(a-F(n+1)) + abs(b-F(n)) + abs(c-F(n)) + abs(d-F(n-1))` from the integer power of `Q` with `n=5`.
+- <a id="eq45"></a>eq45: `abs(a-F(n+1)) + abs(b-F(n)) + abs(c-F(n)) + abs(d-F(n-1))` from the integer power of `Q` with `n=5`. The catalog formula `|Q^{n}_{11}-F_{n+1}|+\cdots` is incomplete.
 - eq46: `numpy.linalg.cond(Q)` with the default 2-norm.
 - eq47: `abs(trace(Q^n) - L(n))` with `n=6`.
 - eq48: `abs(product(svdvals(Q)) - abs(det(Q)))`.
@@ -196,7 +196,7 @@ Unless a line names another grid, `N=2000` and `theta = linspace(0, 2*pi, N)`.
 - eq54: `abs(eq8(N) - 1)`.
 - eq55: `6*c_bias*sqrt(3)`.
 - eq56: `c_bias*sqrt(3)`.
-- eq57: `abs(eq8(N, bias=c_bias+delta) - 1)` with `delta=1e-4`.
+- <a id="eq57"></a>eq57: `abs(eq8(N, bias=c_bias+delta) - 1)` with `delta=1e-4`. The catalog formula omits the pinned `delta`.
 - eq58: `abs(6*c_bias*mean(T7(theta)) - 1)`.
 - eq59: `1/(6*sqrt(3))`.
 - eq60: `c_bias / PHYSICAL_FLOOR`.
@@ -211,7 +211,7 @@ Unless a line names another grid, `N=2000` and `theta = linspace(0, 2*pi, N)`.
 - eq69: product of `exp(-fatigue / phi**k)` for `k=1..6`.
 - eq70: `1 - exp(-1/(fatigue+PHYSICAL_FLOOR))`.
 - eq71: `abs(eq5(N))/(1+fatigue)`.
-- eq72: `min(abs(delta), PHYSICAL_FLOOR)`, using the same `delta` as eq12.
+- <a id="eq72"></a>eq72: `min(abs(delta), PHYSICAL_FLOOR)`, using the same `delta` as eq12. The catalog symbol `delta_12` is completed by the eq12 definition.
 - eq73: Pearson correlation `numpy.corrcoef(E_1, E_2)[0,1]`.
 - eq74: `mean(E_1(theta)) * mean(T7(theta))`.
 - eq75: `trapezoid(E_1(theta)*E_2(theta), theta)`.
@@ -238,7 +238,7 @@ Unless a line names another grid, `N=2000` and `theta = linspace(0, 2*pi, N)`.
 - eq96: `abs(mean(cos(theta)) - 0)`. The discrete average is `numpy.mean`.
 - eq97: `abs(sin(val)+sin(-val))` with the pinned `val`.
 - eq98: `abs(cos(val)-cos(-val))` with the pinned `val`.
-- eq99: `0.0` if eq6 is true at the pinned `val`, otherwise `1.0`.
+- <a id="eq99"></a>eq99: `0.0` if eq6 is true at the pinned `val`, otherwise `1.0`. The catalog indicator `1_{eq6}` is completed by the eq6 algorithm.
 - eq100: `abs(trapezoid(gradient(cos(theta), theta), theta))`. The endpoint samples stay in this integral.
 - eq101: recompute the eq8 integrand on `theta[::-1]` and take `abs(forward - backward)`.
 - eq102: `abs(mean(sin(theta)**2 + cos(theta)**2) - 1)`.
@@ -248,9 +248,22 @@ Unless a line names another grid, `N=2000` and `theta = linspace(0, 2*pi, N)`.
 - eq106: `numpy.var(T7(theta))` with the default `ddof=0`.
 - eq107: default eq2 at `+theta_val` and at `-theta_val`, then `abs(forward + backward - 2)`.
 - eq108: `abs(eq8(N) - eq12(N))`. eq12 uses the `delta` defined above.
-- eq109: `mean` of these seven absolute residuals, in this order: `eq13`, `eq14`, `eq27`, `eq50`, `eq54`, `eq97`, `eq104`. The catalog symbols `r_Cassini`, `r_phi`, `r_Pyth`, `r_bias`, `r_8`, `r_rev`, `r_round` are those seven values.
-- eq110: maximum of these seven absolute gaps, in this order: `eq18`, `eq34`, `eq77`, `eq100`, `eq102`, `eq106`, `eq108`. The catalog symbols `g_Cassini`, `g_field`, `g_8`, `g_cons`, `g_energy`, `g_T7`, `g_8,12` are those seven values.
-- eq111: `eq8(N) - min(eq109 + eq110, PHYSICAL_FLOOR)`.
+- <a id="eq109"></a>eq109: `mean` of these seven absolute residuals, in this order: `eq13`, `eq14`, `eq27`, `eq50`, `eq54`, `eq97`, `eq104`. The catalog symbols `r_Cassini`, `r_phi`, `r_Pyth`, `r_bias`, `r_8`, `r_rev`, `r_round` are those seven values.
+- <a id="eq110"></a>eq110: maximum of these seven absolute gaps, in this order: `eq18`, `eq34`, `eq77`, `eq100`, `eq102`, `eq106`, `eq108`. The catalog symbols `g_Cassini`, `g_field`, `g_8`, `g_cons`, `g_energy`, `g_T7`, `g_8,12` are those seven values.
+- <a id="eq111"></a>eq111: `eq8(N) - min(eq109 + eq110, PHYSICAL_FLOOR)`. The catalog symbols `r_109` and `g_110` are eq109 and eq110.
+
+These eight catalog formulas are incomplete: eq12, eq45, eq57, eq72, eq99, eq109, eq110, eq111. Their JSONL rows set `formula_text_complete=false` and `normative_source` to the matching spec anchor. A matching recompute of those rows is `REPRODUCED_FROM_SPEC`. Catalog LaTeX alone does not determine them.
+
+Duplicate equations, not renumbered:
+
+- eq42 duplicates eq14
+- eq98 duplicates eq31
+- eq97 duplicates eq32
+- eq90 duplicates eq77
+
+The later row stores `duplicate_of`.
+
+Machine-readable normative expressions are in `verification/normative_expressions.json`. Catalog LaTeX remains presentation-only.
 
 The 44 non-empty default parameter maps for eq1–eq111 are listed above. Every other equation in eq1–eq111 uses an empty parameter map. Correction rows also pin the base equation's default parameters.
 
@@ -272,21 +285,84 @@ amplitude = 1e-3 * (1 + (mode % 17) / 17)
 
 Let `b` be the default evaluation of `eq{base_number}` at `num_points=2000`. Division uses `safe_div(x, y) = x / y` unless `abs(y) < PHYSICAL_FLOOR`, in which case the denominator is `copysign(PHYSICAL_FLOOR, y or 1)`.
 
-Family formulas, with `family_index` 0..10:
+Family formulas, with `family_index` 0..10. Catalog LaTeX strings are presentation-only. The ASCII `expression` fields below are normative and sympy-parsable. On the published correction domain, `safe_div` is ordinary division because `|1+t| >= 1`, `|phi| > 1`, and `|sqrt3| > 1`.
 
-0. `additive_mode`: `b + amplitude * sin(phase) * c_bias`
-1. `multiplicative_damped`: `b * (1 + amplitude * cos(phase))`
-2. `golden_blend`: `(1 - amplitude) * b + amplitude * safe_div(phi, 1 + t)`
-3. `bias_sensitivity`: `b + amplitude * tanh(b) * c_bias * cos(phase)`
-4. `harmonic_mode`: `b + amplitude * (sin(phase)^2 + cos(phase)^2 - 1) + amplitude * 1e-6 * sin(phase)`
-5. `eq8_residual`: `b + amplitude * tanh(eq8 - b) * sin(phase)`
-6. `phase_rotation`: `b * cos(amplitude * phase) + amplitude * sin(phase)`
-7. `fibonacci_scale`: `b + amplitude * safe_div(sin(phase), phi)`
-8. `core_mix`: `(1 - amplitude) * b + amplitude * mean(eq1..eq8) * cos(phase)`
-9. `grid_decay`: `b * exp(-amplitude * t) + amplitude * PHYSICAL_FLOOR * sin(phase)`
-10. `composite_clip`: `b + amplitude * tanh(eq1 + safe_div(eq7, sqrt3) - 1 + c_bias * sin(phase))`
+### additive_mode
 
-`eq1`, `eq7`, `eq8`, and `mean(eq1..eq8)` are the default evaluations at `num_points=2000`. `mean(eq1..eq8)` is the arithmetic mean of the eight scalar values.
+- family_index: 0
+- range: eq112–eq1111
+- expression: `b + amplitude * sin(phase) * c_bias`
+
+### multiplicative_damped
+
+- family_index: 1
+- range: eq1112–eq2111
+- expression: `b * (1 + amplitude * cos(phase))`
+
+### golden_blend
+
+- family_index: 2
+- range: eq2112–eq3111
+- expression: `(1 - amplitude) * b + amplitude * phi / (1 + t)`
+
+### bias_sensitivity
+
+- family_index: 3
+- range: eq3112–eq4111
+- expression: `b + amplitude * tanh(b) * c_bias * cos(phase)`
+
+### harmonic_mode
+
+- family_index: 4
+- range: eq4112–eq5111
+- expression: `b + amplitude * (sin(phase)**2 + cos(phase)**2 - 1) + amplitude * 1e-6 * sin(phase)`
+
+### eq8_residual
+
+- family_index: 5
+- range: eq5112–eq6111
+- expression: `b + amplitude * tanh(eq8 - b) * sin(phase)`
+
+### phase_rotation
+
+- family_index: 6
+- range: eq6112–eq7111
+- expression: `b * cos(amplitude * phase) + amplitude * sin(phase)`
+
+### fibonacci_scale
+
+- family_index: 7
+- range: eq7112–eq8111
+- expression: `b + amplitude * sin(phase) / phi`
+
+### core_mix
+
+- family_index: 8
+- range: eq8112–eq9111
+- expression: `(1 - amplitude) * b + amplitude * core_mean * cos(phase)`
+
+### grid_decay
+
+- family_index: 9
+- range: eq9112–eq10111
+- expression: `b * exp(-amplitude * t) + amplitude * PHYSICAL_FLOOR * sin(phase)`
+
+### composite_clip
+
+- family_index: 10
+- range: eq10112–eq11111
+- expression: `b + amplitude * tanh(eq1 + eq7 / sqrt3 - 1 + c_bias * sin(phase))`
+
+`eq1`, `eq7`, `eq8`, and `core_mean = mean(eq1..eq8)` are the default evaluations at `num_points=2000`. `mean(eq1..eq8)` is the arithmetic mean of the eight scalar values.
+
+## 補正の参照 / Correction references
+
+eq112–eq11111 do not have one HTML page per equation. Each correction has two stable references:
+
+1. JSONL row. Line `N` of `verification/equations_11111_verification.jsonl` is `eqN`, because the file is written in id order. Pages URL: `https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification/equations_11111_verification.jsonl`. Example: line 1234 is eq1234.
+2. Family section. The family id is the spec anchor. Pages URL pattern: `https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_spec.md#FAMILY`, where `FAMILY` is one of `additive_mode`, `multiplicative_damped`, `golden_blend`, `bias_sensitivity`, `harmonic_mode`, `eq8_residual`, `phase_rotation`, `fibonacci_scale`, `core_mix`, `grid_decay`, `composite_clip`.
+
+Decode `N` with the lattice rule above, then open line `N` and the family anchor.
 
 ## 許容差の測定 / Measured tolerance
 

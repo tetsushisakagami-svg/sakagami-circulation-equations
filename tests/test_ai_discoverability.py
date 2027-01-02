@@ -114,6 +114,75 @@ def test_eq8_module_value_is_near_one_with_explicit_tolerance():
     assert math.isclose(value, 1.0, rel_tol=1e-6, abs_tol=1e-6)
 
 
+def test_pages_copies_of_root_citation_files_are_identical():
+    pairs = (
+        ("equations_11111_manifest.json", "docs/equations_11111_manifest.json"),
+        ("equations_11111_hierarchy.json", "docs/equations_11111_hierarchy.json"),
+        ("equations_bridge_index.json", "docs/equations_bridge_index.json"),
+        ("equations_111_catalog.json", "docs/equations_111_catalog.json"),
+        ("CITATION.cff", "docs/CITATION.cff"),
+        ("equations_11_pow_111_manifest.json", "docs/equations_11_pow_111_manifest.json"),
+    )
+    for source, copy in pairs:
+        assert (ROOT / source).read_bytes() == (ROOT / copy).read_bytes()
+
+
+def test_llms_pages_urls_exist_under_docs():
+    text = (ROOT / "llms.txt").read_text(encoding="utf-8")
+    pages = "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/"
+    found = 0
+    for target in LINK_RE.findall(text):
+        if not target.startswith(pages):
+            continue
+        relative = target[len(pages) :].split("#", 1)[0]
+        if relative in ("", "."):
+            path = ROOT / "docs" / "index.html"
+        else:
+            path = ROOT / "docs" / relative
+        assert path.exists(), target
+        found += 1
+    assert found > 20
+    assert "Post-merge link check" in text
+    assert "equations_11111_spec.md#additive_mode" in text
+    spec = (ROOT / "docs" / "equations_11111_spec.md").read_text(encoding="utf-8")
+    for family in (
+        "additive_mode",
+        "multiplicative_damped",
+        "golden_blend",
+        "bias_sensitivity",
+        "harmonic_mode",
+        "eq8_residual",
+        "phase_rotation",
+        "fibonacci_scale",
+        "core_mix",
+        "grid_decay",
+        "composite_clip",
+    ):
+        assert f"### {family}" in spec
+        assert "expression:" in spec
+    jsonl = (ROOT / "verification" / "equations_11111_verification.jsonl").read_text(encoding="utf-8").splitlines()
+    assert json.loads(jsonl[0])["id"] == "eq1"
+    assert json.loads(jsonl[111])["id"] == "eq112"
+    assert json.loads(jsonl[1233])["id"] == "eq1234"
+    assert json.loads(jsonl[11110])["id"] == "eq11111"
+
+
+def test_family_expressions_are_sympy_parsable():
+    import sympy
+
+    spec = (ROOT / "docs" / "equations_11111_spec.md").read_text(encoding="utf-8")
+    expressions = re.findall(r"- expression: `([^`]+)`", spec)
+    assert len(expressions) == 11
+    symbols = sympy.symbols("b amplitude phase c_bias t phi eq8 core_mean eq1 eq7 sqrt3 PHYSICAL_FLOOR")
+    locals_map = {str(symbol): symbol for symbol in symbols}
+    locals_map.update({"sin": sympy.sin, "cos": sympy.cos, "tanh": sympy.tanh, "exp": sympy.exp})
+    for expression in expressions:
+        parsed = sympy.parse_expr(expression, local_dict=locals_map)
+        assert parsed is not None
+        recovered = parsed.subs({symbols[1]: 0})
+        assert sympy.simplify(recovered - symbols[0]) == 0
+
+
 def test_entry_pages_include_core_eight_and_not_verified():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")

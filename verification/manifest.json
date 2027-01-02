@@ -4,18 +4,18 @@
   "equation_count": 11111,
   "files": [
     {
-      "bytes": 6329358,
+      "bytes": 6330129,
       "pages_path": "docs/verification/equations_11111_verification.jsonl",
       "path": "verification/equations_11111_verification.jsonl",
       "rows": 11111,
-      "sha256": "4d6c323506b5c2c47d233c2ef7691391a5afd12c34c09e1728d7811c43d16c6f"
+      "sha256": "c13c9a735279e201f2f7f34607d8a173df81cbdea7298591ea0742bde9498cf1"
     }
   ],
   "generator": "tools/build_verification_bundle.py",
   "generator_version": "1.0.0",
   "independent_replication": false,
   "laboratory_version": "4.106",
-  "merkle_root": "c06d8c3b4c384befd58c4ef45144b69b65f8c4120243535321213513f71f9552",
+  "merkle_root": "d0ff0bfa19d06bfcc3124a8820a40007a5668661e05f261b7b0e37cd939a631d",
   "merkle_rule": "Leaf i (equation number i+1) is SHA-256 of the canonical row JSON without row_sha256 and without a trailing newline. Parent nodes are SHA-256 of the raw 32-byte left digest followed by the raw 32-byte right digest. Leaves are ordered eq1 through eq11111. If a level has an odd count, the last digest is paired with itself. The Merkle root is the lowercase hex of the final digest.",
   "pages": {
     "catalog_manifest": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_manifest.json",

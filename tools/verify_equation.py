@@ -146,11 +146,20 @@ def classify_row(row: dict[str, Any], context: object | None = None) -> tuple[st
     else:
         band = "exceeds_tolerance"
     matched = band != "exceeds_tolerance" and digest_ok and row.get("physical_validity") == "NOT_VERIFIED"
-    verdict = "REPRODUCED" if matched else "MISMATCH"
+    if matched and row.get("formula_text_complete") is False:
+        verdict = "REPRODUCED_FROM_SPEC"
+    elif matched:
+        verdict = "REPRODUCED"
+    else:
+        verdict = "MISMATCH"
     line = (
         f"{row['id']} observed={observed!r} expected={expected!r} "
         f"abs_diff={abs_diff!r} rel_diff={rel_diff!r} {band} {verdict}"
     )
+    if row.get("formula_text_complete") is False:
+        line += f" formula_text_complete=false normative_source={row.get('normative_source')}"
+    if row.get("duplicate_of"):
+        line += f" duplicate_of={row['duplicate_of']}"
     if not digest_ok:
         line += " row_sha256_mismatch"
     if band == "within_tolerance":
@@ -255,6 +264,7 @@ def main(argv: list[str] | None = None) -> int:
 
     contexts: dict[int, object] = {}
     reproduced = 0
+    reproduced_from_spec = 0
     mismatch = 0
     exact = 0
     within_tolerance = 0
@@ -303,6 +313,8 @@ def main(argv: list[str] | None = None) -> int:
             exceeds_tolerance += 1
         if verdict == "REPRODUCED":
             reproduced += 1
+        elif verdict == "REPRODUCED_FROM_SPEC":
+            reproduced_from_spec += 1
         else:
             mismatch += 1
     if wanted is not None:
@@ -319,7 +331,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"within_tolerance={within_tolerance}")
     print(f"exceeds_tolerance={exceeds_tolerance}")
     print(f"REPRODUCED={reproduced}")
+    print(f"REPRODUCED_FROM_SPEC={reproduced_from_spec}")
     print(f"MISMATCH={mismatch}")
+    print(
+        "expected values were produced by the repository evaluators; "
+        "verify --all also checks them with tools/spec_recompute.py"
+    )
     print(
         "within tolerance means floating-point reproducibility only; "
         "it is not mathematical identity or physical validity"
@@ -336,13 +353,41 @@ def main(argv: list[str] | None = None) -> int:
         and len(seen) == 11111
     )
     digest_file_ok = True
+    spec_ok = True
     if wanted is None:
         digest_file_ok, digest_notes = check_digest_file(canonicals)  # type: ignore[arg-type]
         for note in digest_notes:
             print(note)
-    if mismatch or not digests_ok or not digest_file_ok:
+        spec_ok = check_spec_recompute()
+    if mismatch or not digests_ok or not digest_file_ok or not spec_ok:
         return 1
     return 0
+
+
+def check_spec_recompute() -> bool:
+    """Compare published expected values with the spec-only recompute path."""
+    from spec_recompute import recompute_all
+
+    values = recompute_all()
+    mismatches = 0
+    checked = 0
+    for _lineno, row, error in iter_jsonl(JSONL_PATH):
+        if error is not None or row is None:
+            mismatches += 1
+            continue
+        number = int(str(row["id"])[2:])
+        observed = values[number - 1]
+        expected = float(row["expected_value"])
+        atol = float(row["atol"])
+        rtol = float(row["rtol"])
+        checked += 1
+        if not values_match(observed, expected, atol, rtol) and observed != expected:
+            print(f"{row['id']} SPEC_MISMATCH observed={observed!r} expected={expected!r}")
+            mismatches += 1
+    print(f"spec_recompute_checked={checked}")
+    print(f"spec_recompute_mismatch={mismatches}")
+    print("spec_recompute path: tools/spec_recompute.py, written from the spec, no evaluator imports")
+    return mismatches == 0 and checked == 11111
 
 
 if __name__ == "__main__":

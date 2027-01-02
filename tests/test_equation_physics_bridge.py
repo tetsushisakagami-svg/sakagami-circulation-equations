@@ -17,6 +17,8 @@ from equation_physics_bridge import (
     FAMILY_METADATA,
     MAIN_EQUATIONS,
     PACKAGE_VERSION,
+    _family_formula,
+    _family_value_at_alpha_zero,
     check_boundary,
     check_correspondence,
     check_dimensions,
@@ -27,6 +29,7 @@ from equation_physics_bridge import (
     search_index,
     verify_bridge,
 )
+from sakagami_equations_111 import evaluate_equation as evaluate_equation_111
 from sakagami_equations_11111 import EQUATION_COUNT, decode_lattice
 
 
@@ -165,6 +168,48 @@ def test_verify_bridge_report_is_ok():
     assert report["finite_count"] == 11111
     assert report["physical_validity"] == "NOT_VERIFIED"
     assert report["physical_validity_established"] is False
+
+
+def test_alpha_zero_evaluates_each_family_formula_and_recovers_the_base():
+    representatives = (112, 1112, 2112, 3112, 4112, 5112, 6112, 7112, 8112, 9112, 10112)
+    for number in representatives:
+        decoded = decode_lattice(number)
+        base = evaluate_equation_111(decoded["base_number"])
+        recovered = _family_value_at_alpha_zero(decoded["family_index"], decoded["mode"], base)
+        written = _family_formula(decoded["family_index"], decoded["mode"], base, 0.0)
+        assert recovered == written
+        assert math.isclose(recovered, base, rel_tol=1e-12, abs_tol=1e-12)
+        assert check_boundary(number)["ok"] is True
+        assert check_correspondence(number)["passed"] is True
+
+
+def test_near_zero_correspondences_reject_a_wrong_sign(monkeypatch):
+    import equation_physics_bridge as bridge
+
+    for number in (14, 27, 50, 95):
+        monkeypatch.setattr(
+            bridge,
+            "evaluate_equation_111",
+            lambda _number, _n=number, **_params: -1.0e-6,
+        )
+        result = bridge.check_correspondence(number)
+        assert result["passed"] is False, number
+        monkeypatch.undo()
+
+
+def test_broken_family_formula_fails_the_alpha_zero_check(monkeypatch):
+    import equation_physics_bridge as bridge
+
+    def broken(family_index, mode, base, amplitude, invariants=None):
+        return base + 0.25
+
+    monkeypatch.setattr(bridge, "_family_formula", broken)
+    decoded = decode_lattice(112)
+    base = evaluate_equation_111(decoded["base_number"])
+    recovered = bridge._family_value_at_alpha_zero(decoded["family_index"], decoded["mode"], base)
+    assert recovered != base
+    assert bridge.check_boundary(112)["ok"] is False
+    assert bridge.check_correspondence(112)["passed"] is False
 
 
 def test_docs_and_index_exist_after_generation():

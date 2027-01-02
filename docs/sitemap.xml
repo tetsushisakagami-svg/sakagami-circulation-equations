@@ -73,4 +73,34 @@
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_hierarchy.json</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_bridge_index.json</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111_catalog.json</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/CITATION.cff</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11_pow_111_manifest.json</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
 </urlset>

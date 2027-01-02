@@ -522,6 +522,25 @@ def recompute_all(num_points: int = N_DEFAULT) -> list[float]:
     return [evaluate_equation(number, num_points, cache) for number in range(1, 11112)]
 
 
+def check_against_jsonl(path: str | None = None) -> int:
+    import json
+    from pathlib import Path
+
+    jsonl = Path(path) if path else Path(__file__).resolve().parents[1] / "verification" / "equations_11111_verification.jsonl"
+    values = recompute_all()
+    mismatches = 0
+    with jsonl.open(encoding="utf-8") as handle:
+        for index, line in enumerate(handle, 1):
+            row = json.loads(line)
+            expected = float(row["expected_value"])
+            observed = values[index - 1]
+            atol = float(row["atol"])
+            rtol = float(row["rtol"])
+            if abs(observed - expected) > atol + rtol * abs(expected):
+                mismatches += 1
+    return mismatches
+
+
 def module_imports_evaluators() -> bool:
     banned = (
         "sakagami_equations",
@@ -531,3 +550,11 @@ def module_imports_evaluators() -> bool:
     )
     source = open(__file__, encoding="utf-8").read()
     return any(f"import {name}" in source or f"from {name}" in source for name in banned)
+
+
+if __name__ == "__main__":
+    import sys
+
+    failed = check_against_jsonl()
+    print(f"spec_recompute_mismatch={failed}")
+    raise SystemExit(0 if failed == 0 else 1)

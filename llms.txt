@@ -57,6 +57,8 @@ English: This repository publishes Python implementations and selected-input num
 - Equation bridge catalog: `equation_physics_bridge.py` (`PACKAGE_VERSION = "4.106"`) records symbols, domains, SI dimensions, finiteness/boundary checks, correspondences that actually hold, and falsifiability notes for eq1–eq11111. Correction equations inherit family metadata. Where no correspondence exists, the catalog says so. The searchable index does not dump 11,111 rows. Physical validity remains `NOT_VERIFIED`.
 - GitHub Pages: `docs/index.html` is the search-indexable static landing page at https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/. `docs/robots.txt` and `docs/sitemap.xml` support crawling. Enable Pages with Deploy from a branch, `main`, `/docs`. The interactive homepage remains https://circulation-equations.apps.grok.bot.
 - Verification bundle: [docs/verification.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification.md) explains the compact eq1–eq11111 rows. JSONL: [docs/verification/equations_11111_verification.jsonl](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification/equations_11111_verification.jsonl). Manifest: [docs/verification/manifest.json](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification/manifest.json). Generation rules: [docs/equations_11111_spec.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_spec.md). `reference_bundle.json` covers eq1–eq111 only. `REPRODUCED` means numerical reproducibility only.
+- Correction references: eq112–eq11111 have no per-equation HTML page. Line `N` of the JSONL is `eqN`. Family anchors are `https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_spec.md#additive_mode` and the other ten family ids listed in the spec. Catalog LaTeX strings are presentation-only; the spec ASCII expressions are normative.
+- Post-merge link check: after this laboratory version is on `main` and Pages has deployed, every absolute URL in this file must return HTTP 200. Root files cited on Pages are identical copies under `docs/`.
 
 <!-- BEGIN GENERATED EQUATIONS -->
 ## Core equations
@@ -78,7 +80,7 @@ eq9–eq111 are hypotheses (`仮説` / `HYPOTHESIS`) listed with stable anchors 
 ## Key files
 - [README.md](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/README.md): overview and limitations
 - [llms-full.txt](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/llms-full.txt): concise citation summary of the equation set, epistemic labels, and how to cite
-- [CITATION.cff](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/CITATION.cff): citation metadata; MIT license; no personal contact fields
+- [CITATION.cff](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/CITATION.cff): citation metadata; MIT license; no personal contact fields. Pages copy: [docs/CITATION.cff](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/CITATION.cff)
 - [VERSIONS.md](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/VERSIONS.md): current module versions on main
 - Search canonical URL / GitHub Pages landing page: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
 - Official interactive homepage: https://circulation-equations.apps.grok.bot
@@ -91,7 +93,7 @@ eq9–eq111 are hypotheses (`仮説` / `HYPOTHESIS`) listed with stable anchors 
 - [sakagami_equations.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations.py): the 8 equations (`SakagamiEquationsBridge`)
 - [sakagami_equations_extension.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations_extension.py): equations 9-12, hypotheses
 - [sakagami_equations_111.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations_111.py): 111-equation catalog and evaluators (eq9-eq111 labeled 仮説)
-- [equations_111_catalog.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_111_catalog.json): machine-readable metadata for eq1-eq111
+- [equations_111_catalog.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_111_catalog.json): machine-readable metadata for eq1-eq111. Pages copy: [docs/equations_111_catalog.json](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111_catalog.json)
 - [sakagami_equations_11111.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations_11111.py): 11111-equation catalog and evaluators (eq9-eq11111 labeled 仮説)
 - [equations_11111_manifest.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_11111_manifest.json): compact metadata, lattice spec, and a structure-only SHA-256 digest for eq1-eq11111. The digest hashes formula text and integer metadata, not evaluated floating-point values. Pages copy: [docs/equations_11111_manifest.json](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_manifest.json)
 - [docs/equations_11111.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111.md): 11111-equation catalog notes and limits
@@ -101,9 +103,11 @@ eq9–eq111 are hypotheses (`仮説` / `HYPOTHESIS`) listed with stable anchors 
 - [docs/equation_bridge_catalog.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equation_bridge_catalog.md): symbols, SI dimensions, correspondences, and falsifiability notes
 - [docs/mutation_testing_2027-01-01.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/mutation_testing_2027-01-01.md): 2027-01-01 mutation-testing observation record; missed checks, later public fixes, and remaining limits; physical_validity NOT_VERIFIED
 - [equation_physics_bridge.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equation_physics_bridge.py): equation bridge catalog and checks
-- [equations_11111_hierarchy.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_11111_hierarchy.json): machine-readable hierarchy index generated from code
+- [equations_11111_hierarchy.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_11111_hierarchy.json): machine-readable hierarchy index generated from code. Pages copy: [docs/equations_11111_hierarchy.json](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_hierarchy.json)
+- [equations_bridge_index.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_bridge_index.json): searchable equation-bridge index without an 11,111-row dump. Pages copy: [docs/equations_bridge_index.json](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_bridge_index.json)
 - [sakagami_equations_11_pow_111.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations_11_pow_111.py): lazy 11^111 BigInt correction lattice (states labeled 仮説)
-- [equations_11_pow_111_manifest.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_11_pow_111_manifest.json): structural metadata and SHA-256 digest for the 11^111 lattice
+- [equations_11_pow_111_manifest.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_11_pow_111_manifest.json): structural metadata and SHA-256 digest for the 11^111 lattice. Pages copy: [docs/equations_11_pow_111_manifest.json](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11_pow_111_manifest.json)
+- The 11^111 lattice is not yet covered by the verification bundle. Planned for v4.107: an index-to-state spec, fixed and seeded sample vectors, and a stdlib single-index verifier. This v4.106 bundle covers eq1–eq11111 only.
 - [docs/equations_11_pow_111.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11_pow_111.md): 11^111 lattice notes, embedding, and computability limits
 - [kindrithia_unified_pipeline.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/kindrithia_unified_pipeline.py): Kindrithia Unified Pipeline v1.0; per-equation annotation reports and AI logs
 - [docs/kindrithia_unified_pipeline.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/kindrithia_unified_pipeline.md): annotation-report and AI-log usage for humans and external AI systems
@@ -139,7 +143,7 @@ eq9–eq111 are hypotheses (`仮説` / `HYPOTHESIS`) listed with stable anchors 
 ## Run
 pip install -r requirements.txt && pip install -e . && pytest -q
 # Measured on this machine: pytest -q about 134 s, peak child RSS 225576 KB. scaling_recipe_bridge.py --verify about 28 s, peak child RSS 105100 KB.
-# v4.106 public pytest collection count: 11648 collected tests. Count is not a physical-validity metric.
+# v4.106 public pytest collection count: 11656 collected tests. Count is not a physical-validity metric.
 # Separately, sharded_invariant_scale.py verifies 1,111,111 invariant cases across 112 shards.
 # C99 cross-check covers the same 1,111,111 cases and an 11,111,111-case CI scale audit.
 sakagami-sharded-invariants --verify --json

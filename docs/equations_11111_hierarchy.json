@@ -1,0 +1,438 @@
+{
+  "name": "sakagami-circulation-equations-11111-hierarchy",
+  "laboratory_version": "4.106",
+  "catalog_version": "2.400",
+  "equation_count": 11111,
+  "generated_from": "sakagami_equations_11111.hierarchy_index",
+  "materialization": "STRUCTURAL_RANGES_ONLY",
+  "full_row_dump": false,
+  "counts": {
+    "core": 8,
+    "base_hypotheses": 103,
+    "base_catalog": 111,
+    "correction_families": 11,
+    "modes_per_family": 1000,
+    "correction_hypotheses": 11000,
+    "hypotheses": 11103,
+    "total": 11111,
+    "identity": "11111 = 8 core + 103 base hypotheses + 11 correction families x 1000 modes"
+  },
+  "bijection": {
+    "bijection": "For N in 112..11111: offset=N-112, family_index=offset//1000, mode=offset%1000, base_number=1+(mode%111)",
+    "family_count": 11,
+    "modes_per_family": 1000,
+    "correction_start": 112,
+    "correction_end": 11111,
+    "correction_count": 11000,
+    "base_cycle": 111
+  },
+  "layers": [
+    {
+      "id": "core",
+      "range": [
+        1,
+        8
+      ],
+      "count": 8,
+      "epistemic_label": "観測・数値検算対象",
+      "physical_validity": "NOT_VERIFIED",
+      "families": [
+        {
+          "id": "core",
+          "name_ja": "主要8式",
+          "name_en": "Core 8 equations",
+          "layer": "core",
+          "range": [
+            1,
+            8
+          ],
+          "count": 8,
+          "epistemic_label": "観測・数値検算対象",
+          "physical_validity": "NOT_VERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "base_hypothesis",
+      "range": [
+        9,
+        111
+      ],
+      "count": 103,
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED",
+      "families": [
+        {
+          "id": "existing_supplement",
+          "name_ja": "既存補講式（第9〜12式）",
+          "name_en": "Existing supplementary hypotheses (eq9-eq12)",
+          "layer": "base_hypothesis",
+          "range": [
+            9,
+            12
+          ],
+          "count": 4,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "fibonacci_golden",
+          "name_ja": "フィボナッチ・カッシーニ・黄金比",
+          "name_en": "Fibonacci, Cassini, and golden-ratio identities",
+          "layer": "base_hypothesis",
+          "range": [
+            13,
+            24
+          ],
+          "count": 12,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "harmonic_trig",
+          "name_ja": "調和・三角循環モード",
+          "name_en": "Harmonic and trigonometric circulation modes",
+          "layer": "base_hypothesis",
+          "range": [
+            25,
+            36
+          ],
+          "count": 12,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "matrix_spectral",
+          "name_ja": "行列・行列式・スペクトル不変量",
+          "name_en": "Matrix, determinant, and spectral invariants",
+          "layer": "base_hypothesis",
+          "range": [
+            37,
+            48
+          ],
+          "count": 12,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "bias_normalization",
+          "name_ja": "c_bias 正規化と感度",
+          "name_en": "Normalization and c_bias sensitivity",
+          "layer": "base_hypothesis",
+          "range": [
+            49,
+            60
+          ],
+          "count": 12,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "damping_fatigue",
+          "name_ja": "有界減衰・疲労モデル循環",
+          "name_en": "Bounded damping and fatigue-aware circulation",
+          "layer": "base_hypothesis",
+          "range": [
+            61,
+            72
+          ],
+          "count": 12,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "coupled_modes",
+          "name_ja": "多モード結合項",
+          "name_en": "Coupled multi-mode interaction terms",
+          "layer": "base_hypothesis",
+          "range": [
+            73,
+            84
+          ],
+          "count": 12,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "grid_refinement",
+          "name_ja": "離散格子・細分化診断",
+          "name_en": "Discrete-time and grid-refinement diagnostics",
+          "layer": "base_hypothesis",
+          "range": [
+            85,
+            96
+          ],
+          "count": 12,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "conservation_gap",
+          "name_ja": "可逆性・保存ギャップ診断",
+          "name_en": "Reversible and conservation-gap diagnostics",
+          "layer": "base_hypothesis",
+          "range": [
+            97,
+            108
+          ],
+          "count": 12,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "composite_hypothesis",
+          "name_ja": "複合仮説診断",
+          "name_en": "Composite hypothesis diagnostics",
+          "layer": "base_hypothesis",
+          "range": [
+            109,
+            111
+          ],
+          "count": 3,
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "correction_hypothesis",
+      "range": [
+        112,
+        11111
+      ],
+      "count": 11000,
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED",
+      "families": [
+        {
+          "id": "additive_mode",
+          "name_ja": "加算モード補正",
+          "name_en": "Additive mode correction",
+          "layer": "correction_hypothesis",
+          "family_index": 0,
+          "range": [
+            112,
+            1111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "multiplicative_damped",
+          "name_ja": "乗法減衰補正",
+          "name_en": "Multiplicative damped correction",
+          "layer": "correction_hypothesis",
+          "family_index": 1,
+          "range": [
+            1112,
+            2111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "golden_blend",
+          "name_ja": "黄金比ブレンド補正",
+          "name_en": "Golden-ratio blend correction",
+          "layer": "correction_hypothesis",
+          "family_index": 2,
+          "range": [
+            2112,
+            3111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "bias_sensitivity",
+          "name_ja": "c_bias 感度補正",
+          "name_en": "c_bias sensitivity correction",
+          "layer": "correction_hypothesis",
+          "family_index": 3,
+          "range": [
+            3112,
+            4111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "harmonic_mode",
+          "name_ja": "調和モード補正",
+          "name_en": "Harmonic mode correction",
+          "layer": "correction_hypothesis",
+          "family_index": 4,
+          "range": [
+            4112,
+            5111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "eq8_residual",
+          "name_ja": "第8式残差補正",
+          "name_en": "Equation-8 residual correction",
+          "layer": "correction_hypothesis",
+          "family_index": 5,
+          "range": [
+            5112,
+            6111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "phase_rotation",
+          "name_ja": "位相回転補正",
+          "name_en": "Phase-rotation correction",
+          "layer": "correction_hypothesis",
+          "family_index": 6,
+          "range": [
+            6112,
+            7111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "fibonacci_scale",
+          "name_ja": "フィボナッチ尺度補正",
+          "name_en": "Fibonacci-scale correction",
+          "layer": "correction_hypothesis",
+          "family_index": 7,
+          "range": [
+            7112,
+            8111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "core_mix",
+          "name_ja": "主要8式混合補正",
+          "name_en": "Major-8 mixture correction",
+          "layer": "correction_hypothesis",
+          "family_index": 8,
+          "range": [
+            8112,
+            9111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "grid_decay",
+          "name_ja": "格子減衰補正",
+          "name_en": "Grid-decay correction",
+          "layer": "correction_hypothesis",
+          "family_index": 9,
+          "range": [
+            9112,
+            10111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        },
+        {
+          "id": "composite_clip",
+          "name_ja": "複合クリップ補正",
+          "name_en": "Composite clipped correction",
+          "layer": "correction_hypothesis",
+          "family_index": 10,
+          "range": [
+            10112,
+            11111
+          ],
+          "mode_range": [
+            0,
+            999
+          ],
+          "count": 1000,
+          "base_equation_rule": "base_number = 1 + (mode % 111)",
+          "epistemic_label": "仮説",
+          "physical_validity": "NOT_VERIFIED"
+        }
+      ]
+    }
+  ],
+  "locate": "Use locate_equation(N). eq1-eq8 -> core; eq9-eq111 -> base family from FAMILY_INFO; eq112-eq11111 -> family_index=(N-112)//1000, mode=(N-112)%1000.",
+  "epistemic_policy": {
+    "eq1_eq8": "観測・数値検算対象",
+    "eq9_eq11111": "仮説",
+    "physical_validity": "NOT_VERIFIED",
+    "note": "eq9-eq11111 remain hypotheses. Hierarchy membership is a catalog address, not a physical-validity claim. A long numerical run does not increase the validity of these entries."
+  },
+  "history": [
+    {
+      "value": 0.81649658,
+      "status": "RESOLVED_INPUT_ERROR",
+      "note": "sqrt3 was checked as sqrt2; record kept"
+    }
+  ],
+  "c_bias_origin": "normalization so that eq8 = 1; geometric origin unconfirmed",
+  "physical_validity": "NOT_VERIFIED",
+  "physical_validity_established": false,
+  "independent_replication": false,
+  "peer_reviewed": false
+}

@@ -1295,33 +1295,69 @@ def check_boundary(eq_id: str | int) -> dict[str, Any]:
     return {"id": f"eq{number}", "ok": ok, "notes": notes}
 
 
-def _family_value_at_alpha_zero(family_index: int, mode: int, base: float) -> float:
-    """Evaluate the written family formula at alpha=0 without changing the catalog evaluator."""
-    t, phase, _amplitude = _mode_parameters(mode)
+def _safe_div(numerator: float, denominator: float) -> float:
+    if abs(denominator) < PHYSICAL_FLOOR:
+        signed = math.copysign(PHYSICAL_FLOOR, denominator if denominator != 0.0 else 1.0)
+        return numerator / signed
+    return numerator / denominator
+
+
+def _family_invariants() -> dict[str, float]:
+    core = [evaluate_equation_111(number) for number in range(1, 9)]
+    return {
+        "eq1": core[0],
+        "eq7": core[6],
+        "eq8": core[7],
+        "core_mean": sum(core) / 8.0,
+        "phi": PHI,
+        "c_bias": C_BIAS,
+        "sqrt3": SQRT3,
+    }
+
+
+def _family_formula(
+    family_index: int,
+    mode: int,
+    base: float,
+    amplitude: float,
+    invariants: dict[str, float] | None = None,
+) -> float:
+    """Evaluate the written family formula at the given amplitude."""
+    t, phase, _mode_amplitude = _mode_parameters(mode)
+    values = invariants if invariants is not None else _family_invariants()
+    sine = math.sin(phase)
+    cosine = math.cos(phase)
     family_id = CORRECTION_FAMILIES[family_index]["id"]
     if family_id == "additive_mode":
-        return base
+        return base + amplitude * sine * values["c_bias"]
     if family_id == "multiplicative_damped":
-        return base
+        return base * (1.0 + amplitude * cosine)
     if family_id == "golden_blend":
-        return base
+        return (1.0 - amplitude) * base + amplitude * _safe_div(values["phi"], 1.0 + t)
     if family_id == "bias_sensitivity":
-        return base
+        return base + amplitude * math.tanh(base) * values["c_bias"] * cosine
     if family_id == "harmonic_mode":
-        return base
+        return base + amplitude * (sine * sine + cosine * cosine - 1.0) + amplitude * 1.0e-6 * sine
     if family_id == "eq8_residual":
-        return base
+        return base + amplitude * math.tanh(values["eq8"] - base) * sine
     if family_id == "phase_rotation":
-        return base
+        return base * math.cos(amplitude * phase) + amplitude * sine
     if family_id == "fibonacci_scale":
-        return base
+        return base + amplitude * _safe_div(sine, values["phi"])
     if family_id == "core_mix":
-        return base
+        return (1.0 - amplitude) * base + amplitude * values["core_mean"] * cosine
     if family_id == "grid_decay":
-        return base
+        return base * math.exp(-amplitude * t) + amplitude * PHYSICAL_FLOOR * sine
     if family_id == "composite_clip":
-        return base
+        mix = values["eq1"] + _safe_div(values["eq7"], values["sqrt3"]) - 1.0
+        mix += values["c_bias"] * sine
+        return base + amplitude * math.tanh(mix)
     raise ValueError(family_id)
+
+
+def _family_value_at_alpha_zero(family_index: int, mode: int, base: float) -> float:
+    """Evaluate the written family formula at alpha=0 without changing the catalog evaluator."""
+    return _family_formula(family_index, mode, base, 0.0)
 
 
 def check_correspondence(eq_id: str | int) -> dict[str, Any]:
@@ -1363,11 +1399,11 @@ def check_correspondence(eq_id: str | int) -> dict[str, Any]:
         elif number == 14:
             observed = evaluate_equation_111(14)
             expected = 0.0
-            passed = observed < 1e-12
+            passed = abs(observed - expected) < 1e-12
         elif number == 27:
             observed = evaluate_equation_111(27)
             expected = 0.0
-            passed = observed < 1e-12
+            passed = abs(observed - expected) < 1e-12
         elif number == 37:
             observed = evaluate_equation_111(37)
             expected = 1.0
@@ -1379,7 +1415,7 @@ def check_correspondence(eq_id: str | int) -> dict[str, Any]:
         elif number == 50:
             observed = evaluate_equation_111(50)
             expected = 0.0
-            passed = observed < 1e-12
+            passed = abs(observed - expected) < 1e-12
         elif number == 55:
             observed = evaluate_equation_111(55)
             expected = 1.0
@@ -1391,7 +1427,7 @@ def check_correspondence(eq_id: str | int) -> dict[str, Any]:
         elif number == 95:
             observed = evaluate_equation_111(95)
             expected = 0.0
-            passed = observed < 1e-12
+            passed = abs(observed - expected) < 1e-12
         else:
             observed = evaluate_equation_111(number)
             passed = _finite(observed)

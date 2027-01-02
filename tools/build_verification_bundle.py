@@ -55,6 +55,22 @@ BUNDLE_DIR = ROOT / "verification"
 DOCS_BUNDLE_DIR = ROOT / "docs" / "verification"
 JSONL_NAME = "equations_11111_verification.jsonl"
 MANIFEST_NAME = "manifest.json"
+INCOMPLETE_FORMULA_SOURCES = {
+    12: "docs/equations_11111_spec.md#eq12",
+    45: "docs/equations_11111_spec.md#eq45",
+    57: "docs/equations_11111_spec.md#eq57",
+    72: "docs/equations_11111_spec.md#eq72",
+    99: "docs/equations_11111_spec.md#eq99",
+    109: "docs/equations_11111_spec.md#eq109",
+    110: "docs/equations_11111_spec.md#eq110",
+    111: "docs/equations_11111_spec.md#eq111",
+}
+DUPLICATE_OF = {
+    42: "eq14",
+    98: "eq31",
+    97: "eq32",
+    90: "eq77",
+}
 
 
 def laboratory_version() -> str:
@@ -181,6 +197,11 @@ def build_rows() -> list[dict[str, Any]]:
             "atol": "1e-11",
             "rtol": "1e-11",
         }
+        if number in INCOMPLETE_FORMULA_SOURCES:
+            row["formula_text_complete"] = False
+            row["normative_source"] = INCOMPLETE_FORMULA_SOURCES[number]
+        if number in DUPLICATE_OF:
+            row["duplicate_of"] = DUPLICATE_OF[number]
         row["row_sha256"] = row_sha256(row)
         rows.append(row)
     return rows
