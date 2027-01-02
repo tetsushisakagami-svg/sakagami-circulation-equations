@@ -472,8 +472,10 @@ def test_sigint_stress_never_exits_zero_or_reports_pass():
     import time
 
     delays = (0.0, 0.01, 0.03, 0.05, 0.1, 0.3)
+    # Direct execution uses the script shebang, python3 -S, so handlers
+    # can be installed before the site import. A signal before that still
+    # has to exit non-zero.
     command = [
-        sys.executable,
         str(ROOT / "sharded_invariant_scale.py"),
         "--verify",
         "--json",

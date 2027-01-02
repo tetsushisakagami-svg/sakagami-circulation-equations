@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S python3 -S
 # -*- coding: utf-8 -*-
 """
 Memory-efficient sharded invariant verification engine.
@@ -99,10 +99,26 @@ def _reexec_without_site() -> None:
     os.execv(sys.executable, [sys.executable, "-S", script, *sys.argv[1:]])
 
 
+def _block_interrupt_signals() -> None:
+    """Hold SIGINT/SIGTERM until the restarted process installs handlers."""
+    if hasattr(signal, "pthread_sigmask"):
+        signal.pthread_sigmask(signal.SIG_BLOCK, [signal.SIGINT, signal.SIGTERM])
+
+
+def _unblock_interrupt_signals() -> None:
+    if hasattr(signal, "pthread_sigmask"):
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, [signal.SIGINT, signal.SIGTERM])
+
+
 def _bootstrap_cli_process() -> None:
     global _INTERRUPT_REQUESTED
+    # Block before re-exec so the restarted interpreter cannot receive SIGINT
+    # during its own startup. The mask survives exec. After handlers are
+    # installed, unblocking delivers any signal that arrived while blocked.
+    _block_interrupt_signals()
     _reexec_without_site()
     install_interrupt_handlers()
+    _unblock_interrupt_signals()
     try:
         import site
 

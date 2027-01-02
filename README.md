@@ -484,7 +484,7 @@ Verification Laboratory v4.102 は、README の名称、LibreTexts の Markdown 
 | 3 | `--require-complete` が PARTIAL 実行を拒否した |
 | 130 | SIGINT / SIGTERM で中断した（`INTERRUPTED`）。シャード後の集計中の中断でも JSON 報告を出す。C99 監査は Python 段階が中断したらスケールカーネルを始めない |
 
-インタプリタ起動前、またはハンドラ設置前に届いた SIGINT / SIGTERM は INTERRUPTED JSON を出せない。その窓でも終了コードは 0 にならず、非 0 で終わる。観測される値は 1 または -2 になり得る。CLI は `python -S` で再起動し、site の import より前にハンドラを置く。ハンドラ設置後の中断は終了コード 130 とし、PASS とは書かない。このエンジンは単一プロセスで動く。
+インタプリタ起動前、またはハンドラ設置前に届いた SIGINT / SIGTERM は INTERRUPTED JSON を出せない。その窓でも終了コードは 0 にならず、非 0 で終わる。観測される値は 1 または -2 になり得る。スクリプトを直接実行すると shebang が `python3 -S` で起動する。`python3 sharded_invariant_scale.py` で起動した場合も `python3 -S` へ再実行し、site の import より前にハンドラを置く。ハンドラ設置後の中断は終了コード 130 とし、PASS とは書かない。このエンジンは単一プロセスで動く。
 
 ### Verification Laboratory v4.101 — Audit wording and label fixes
 
