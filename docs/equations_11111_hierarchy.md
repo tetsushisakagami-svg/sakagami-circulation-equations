@@ -1,8 +1,8 @@
 # 11111式の階層 / 11,111-equation hierarchy
 
-Verification Laboratory v4.104 の構造索引です。件数と範囲は `sakagami_equations_11111.py` のカタログ構造から取ります。個々の式に新しい意味は付けません。
+Verification Laboratory v4.105 の構造索引です。件数と範囲は `sakagami_equations_11111.py` のカタログ構造から取ります。個々の式に新しい意味は付けません。
 
-機械可読索引: [`equations_11111_hierarchy.json`](../equations_11111_hierarchy.json)  
+機械可読索引: [`equations_11111_hierarchy.json`](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_11111_hierarchy.json)  
 生成: `python3 sakagami_equations_11111.py --hierarchy-json`
 
 ## 位置づけ

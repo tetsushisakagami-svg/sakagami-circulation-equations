@@ -1,6 +1,6 @@
 /*
  * CUDA scaling-recipe kernel source.
- * Verification Laboratory v4.104
+ * Verification Laboratory v4.105
  *
  * STATUS: NOT_EXECUTED / UNVERIFIED
  *

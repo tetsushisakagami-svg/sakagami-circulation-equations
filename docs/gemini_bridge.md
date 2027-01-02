@@ -4,6 +4,8 @@ Gemini API との実験用ブリッジです。既定は通信しないドライ
 
 ```sh
 python sakagami_gemini_bridge.py --output /path/to/report.json
+
+同じ `--output` へ2回目を実行すると、既存ファイルがあるため終了コード 1 になります。
 ```
 
 実際の API 利用には Google が発行した Gemini API キーを、利用者の安全な秘密情報管理手段から `GEMINI_API_KEY` として注入し、`--live-api` を明示します。キーをコード・ファイル・会話・公開リポジトリに貼らないでください。環境変数も同じ環境のプロセス等から見える可能性があります。利用するモデル・料金・サービスの取り扱いは Google 側の設定を確認してください。

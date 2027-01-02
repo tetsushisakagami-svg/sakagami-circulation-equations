@@ -2,7 +2,7 @@
 
 > 阪上循環方程式群（Sakagami Circulation Equations）。Python による公開研究コード。
 > A public research project implementing related equations in Python with numerical checks.
-> Current public laboratory version: 4.104.
+> Current public laboratory version: 4.105.
 > Owner / GitHub account: tetsushisakagami-svg
 > Canonical GitHub: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
 > Search canonical URL: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
@@ -30,83 +30,101 @@ English: This repository publishes Python implementations and selected-input num
 - 1L Earth-Sphere special bridge: `earth_1l_special_bridge.py` (`PACKAGE_VERSION = "2.900"`) connects established 1L reference formulas (Special Relativity plus GR / thermodynamics / quantum / Maxwell-Lorentz companions) to Sakagami circulation constants through explicit correction terms. Every entry is `仮説` / `HYPOTHESIS_BRIDGE` with `physical_validity: NOT_VERIFIED`. λ=0 recovers the standard 1L formula on the open domain. This is not a refutation or replacement of established physics.
 - HPC / supercomputer bridge: `hpc_supercomputer_bridge.py` (`PACKAGE_VERSION = "3.000"`) is a standard-library, offline sharded runner for 1L bridge sweeps and lazy `4 × 11^111` BigInt samples, with SHA-256 shard merge. Templates live in `hpc/`. Local verification does not mean the code has already been executed on Fugaku or any external supercomputer. Hypothesis / lattice outputs remain `仮説`, `NOT_VERIFIED`, `UNPROVEN_THOUGHT_EXPERIMENT`.
 - SymPy symbolic verification: `symbolic_verification.py` (`PACKAGE_VERSION = "3.100"`) checks the 9 special-bridge formulas for algebraic λ→0 recovery, first-order `O(λ)` series, dimensional consistency, and numeric agreement with `earth_1l_special_bridge.py`. Limit identities are `観測` / `SYMBOLIC_LIMIT_VERIFIED` about the written formulas. Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED` and `symbolic_scope: ALGEBRAIC_LIMIT_AND_DIMENSIONAL_CONSISTENCY_ONLY`.
-- Standard packaging and mathematical specification: `pyproject.toml` (`version = "4.104"`) provides PEP 621 metadata, zero mandatory runtime dependencies, optional extras `symbolic` / `precision` / `dev`, and console scripts `sakagami-bridge`, `sakagami-hpc`, `sakagami-symbolic`, `sakagami-falsification`, `sakagami-precision`, `sakagami-property-harness`, `sakagami-sharded-invariants`, `sakagami-c99-sharded-audit`, `sakagami-scaling-recipe`, and `sakagami-equation-bridge`. `MATH_SPEC.md` records notation, SI units, the 9 bridges, and the verified / not-verified split. Packaging and the specification are citation and reproducibility aids, not physical-validity claims.
+- Standard packaging and mathematical specification: `pyproject.toml` (`version = "4.105"`) provides PEP 621 metadata, zero mandatory runtime dependencies, optional extras `symbolic` / `precision` / `dev`, and console scripts `sakagami-bridge`, `sakagami-hpc`, `sakagami-symbolic`, `sakagami-falsification`, `sakagami-precision`, `sakagami-property-harness`, `sakagami-sharded-invariants`, `sakagami-c99-sharded-audit`, `sakagami-scaling-recipe`, and `sakagami-equation-bridge`. `MATH_SPEC.md` records notation, SI units, the 9 bridges, and the verified / not-verified split. Packaging and the specification are citation and reproducibility aids, not physical-validity claims.
 - CODATA 2022 falsification benchmark: `falsification_benchmark.py` (`PACKAGE_VERSION = "3.300"`) embeds CODATA 2022 SI constants and evaluates the 9 special bridges at physically concrete test points. It estimates empirical convergence order as λ decreases, locates `λ_max` by deterministic bisection, and classifies couplings above `λ_max` as `EXCLUDED_AT_REFERENCE_TOLERANCE`. Couplings below `λ_max` are only `NOT_EXCLUDED_AT_REFERENCE_TOLERANCE`. Exclusion bounds are falsification criteria (`反証基準` / `FALSIFICATION_BOUND`). Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
-- Arbitrary-precision / interval audit and C99 kernel: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "4.104"`) evaluates `c_bias`, the historical `sqrt(2/3)` record, and the 9 special bridges at 50-digit decimal precision, constructs directed-rounding and optional `mpmath.iv` interval enclosures, and quantifies IEEE-754 binary64 rounding error. `kernels/sakagami_kernel.c` is a pure-C99 reference kernel. Results are numerical error-bound and local throughput observations (`観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`). Rounding-error bounds and C vs Python numerical parity do not establish physical truth. Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
+- Arbitrary-precision / interval audit and C99 kernel: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "4.105"`) evaluates `c_bias`, the historical `sqrt(2/3)` record, and the 9 special bridges at 50-digit decimal precision, constructs directed-rounding and optional `mpmath.iv` interval enclosures, and quantifies IEEE-754 binary64 rounding error. `kernels/sakagami_kernel.c` is a pure-C99 reference kernel. Results are numerical error-bound and local throughput observations (`観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`). Rounding-error bounds and C vs Python numerical parity do not establish physical truth. Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
 - Expanded verification matrix: laboratory v3.500 added parametrized pytest checks for all 111 catalog equations, the 9 special bridges across `λ` regimes, CODATA 2022 exclusion thresholds, 50-digit / interval / C99 parity, and lazy `4 × 11^111` boundary samples. Laboratory v3.600 added a deterministic property-scale harness plus dense sweeps. Laboratory v3.700 keeps that matrix and adds a memory-efficient sharded invariant engine. Laboratory v3.800 adds a pure-C99 multi-threaded sharded audit kernel and Python-vs-C99 exact cross-verification. Laboratory v3.900 adds a scaling recipe that prepares the sharded audit for a future 10^20-case run. Laboratory v4.000 adds sharded-run guards and a structural 11,111-equation hierarchy. Laboratory v4.100 adds equation-bridge metadata, dimensional/finiteness/boundary checks, recorded correspondences, and a searchable index. The suite never enumerates `11**111` or `4 * 11**111`. Pytest collected test items, CI-verified sharded cases, and the optional local Xeon benchmark are distinct counts. Test counts remain citation aids, not physical-validity claims. Hypothesis outputs stay `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`.
-- Property-scale harness: `property_scale_harness.py` (`PACKAGE_VERSION = "4.104"`) samples symmetric resonance-matrix entries, bounded damped circulation orbits, the `fatigue >= 0.8` rest guard, and SHA-256 seed keys. Checks are deterministic regression coverage. They do not establish physical validity.
-- Sharded invariant scale: `sharded_invariant_scale.py` (`PACKAGE_VERSION = "4.104"`) splits `TARGET_MILESTONE = 1_111_111` into 112 shards, streams cases through a generator, and checks label, alpha, fatigue, peg delta, symmetric kernel `S(i, j)`, damped circulation boundedness, and the `fatigue >= 0.8` rest guard. Pytest parametrizes one collected item per shard. The 1,111,111 figure is the sharded invariant-case count, not the pytest collection count.
-- C99 sharded audit: `kernels/sharded_invariant_kernel.c` and `c99_sharded_audit_bridge.py` (`PACKAGE_VERSION = "4.104"`) reimplement the same per-case invariants in pure C99 with POSIX threads, then cross-check 1,111,111 cases against Python and run an 11,111,111-case CI scale audit. An optional local 8-core Intel Xeon reference recorded 4,444,444,444 cases in 103.560s; that single-run local benchmark is not executed on every CI PR and is not an external supercomputer run.
-- Scaling recipe: `scaling_recipe.py` and `scaling_recipe_bridge.py` (`PACKAGE_VERSION = "4.104"`) implement closed-form rest-gated counting, counter-based indexing, integer digested fields, a mask-based SIMD path, Merkle aggregation, checkpoint/restart, a CUDA source labelled `NOT_EXECUTED`, and a seeded 0.01% spot-check. The 10^20 core-hour figure is `推論` from measured per-core throughput. No 10^20-case, GPU, Fugaku, or external supercomputer run occurred.
-- Sharded-run guard: `sharded_run_guard.py` (`PACKAGE_VERSION = "4.104"`) records the fired resource-guard condition, retries only transient resource stops, refuses resume of finalized or failed ledgers, and always releases checkpoint locks. Host `MemAvailable` is diagnostic only.
+- Property-scale harness: `property_scale_harness.py` (`PACKAGE_VERSION = "4.105"`) samples symmetric resonance-matrix entries, bounded damped circulation orbits, the `fatigue >= 0.8` rest guard, and SHA-256 seed keys. Checks are deterministic regression coverage. They do not establish physical validity.
+- Sharded invariant scale: `sharded_invariant_scale.py` (`PACKAGE_VERSION = "4.105"`) splits `TARGET_MILESTONE = 1_111_111` into 112 shards, streams cases through a generator, and checks label, alpha, fatigue, peg delta, symmetric kernel `S(i, j)`, damped circulation boundedness, and the `fatigue >= 0.8` rest guard. Pytest parametrizes one collected item per shard. The 1,111,111 figure is the sharded invariant-case count, not the pytest collection count.
+- C99 sharded audit: `kernels/sharded_invariant_kernel.c` and `c99_sharded_audit_bridge.py` (`PACKAGE_VERSION = "4.105"`) reimplement the same per-case invariants in pure C99 with POSIX threads, then cross-check 1,111,111 cases against Python and run an 11,111,111-case CI scale audit. An optional local 8-core Intel Xeon reference recorded 4,444,444,444 cases in 103.560s; that single-run local benchmark is not executed on every CI PR and is not an external supercomputer run.
+- Scaling recipe: `scaling_recipe.py` and `scaling_recipe_bridge.py` (`PACKAGE_VERSION = "4.105"`) implement closed-form rest-gated counting, counter-based indexing, integer digested fields, a mask-based SIMD path, Merkle aggregation, checkpoint/restart, a CUDA source labelled `NOT_EXECUTED`, and a seeded 0.01% spot-check. The 10^20 core-hour figure is `推論` from measured per-core throughput. No 10^20-case, GPU, Fugaku, or external supercomputer run occurred.
+- Sharded-run guard: `sharded_run_guard.py` (`PACKAGE_VERSION = "4.105"`) records the fired resource-guard condition, retries only transient resource stops, refuses resume of finalized or failed ledgers, and always releases checkpoint locks. Host `MemAvailable` is diagnostic only.
 - 11,111-equation hierarchy: `locate_equation()` and `equations_11111_hierarchy.json` map every equation to exactly one structural place: 8 core equations, 103 base hypotheses, and 11 correction families × 1000 modes. eq9–eq11111 remain `仮説` / `NOT_VERIFIED`.
-- Equation bridge catalog: `equation_physics_bridge.py` (`PACKAGE_VERSION = "4.104"`) records symbols, domains, SI dimensions, finiteness/boundary checks, correspondences that actually hold, and falsifiability notes for eq1–eq11111. Correction equations inherit family metadata. Where no correspondence exists, the catalog says so. The searchable index does not dump 11,111 rows. Physical validity remains `NOT_VERIFIED`.
+- Equation bridge catalog: `equation_physics_bridge.py` (`PACKAGE_VERSION = "4.105"`) records symbols, domains, SI dimensions, finiteness/boundary checks, correspondences that actually hold, and falsifiability notes for eq1–eq11111. Correction equations inherit family metadata. Where no correspondence exists, the catalog says so. The searchable index does not dump 11,111 rows. Physical validity remains `NOT_VERIFIED`.
 - GitHub Pages: `docs/index.html` is the search-indexable static landing page at https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/. `docs/robots.txt` and `docs/sitemap.xml` support crawling. Enable Pages with Deploy from a branch, `main`, `/docs`. The interactive homepage remains https://circulation-equations.apps.grok.bot.
 
+<!-- BEGIN GENERATED EQUATIONS -->
+## Core equations
+
+eq1–eq8 are selected-input numerical checks. Physical validity is NOT_VERIFIED.
+eq9–eq111 are listed with stable anchors in the equation page.
+
+- [eq1](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111.md#eq1): 偏差0量子整合式 / Quantum zero-deviation alignment. `\mathrm{eq}_1=\max(\min_\theta|\sin\theta|,\,\varepsilon_{\mathrm{floor}})`. 観測・数値検算対象. NOT_VERIFIED.
+- [eq2](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111.md#eq2): ラグランジアン潜伏干渉式 / Lagrangian latent interference. `\mathrm{eq}_2(\theta,\varepsilon)=1+\varepsilon\sin\theta`. 観測・数値検算対象. NOT_VERIFIED.
+- [eq3](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111.md#eq3): 群層流接続式 / Group laminar-flow connection. `E_k(\theta)=c_{\mathrm{bias}}+\sin(k\theta)/\varphi^{k}`. 観測・数値検算対象. NOT_VERIFIED.
+- [eq4](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111.md#eq4): フィボナッチ行列式 / Fibonacci matrix determinant. `\det(Q^{n})=(-1)^{n},\quad Q=\begin{pmatrix}1&1\\1&0\end{pmatrix}`. 観測・数値検算対象. NOT_VERIFIED.
+- [eq5](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111.md#eq5): 位相安定式 / Phase stability. `\mathrm{eq}_5=\langle\partial_\theta\cos\theta\rangle`. 観測・数値検算対象. NOT_VERIFIED.
+- [eq6](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111.md#eq6): 時間反転対称性 / Time-reversal symmetry. `\sin t=-\sin(-t)`. 観測・数値検算対象. NOT_VERIFIED.
+- [eq7](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111.md#eq7): 位相テンソルノルム / Phase tensor norm. `\|T_7(\theta)\|=\sqrt{\cos^{2}\theta+\sin^{2}\theta+1+1}=\sqrt{3}`. 観測・数値検算対象. NOT_VERIFIED.
+- [eq8](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111.md#eq8): 全環循環統括式 / Holonomic recirculation integral. `\mathrm{eq}_8=\frac{1}{2\pi}\left|\int_0^{2\pi}\Bigl(\sum_{k=1}^{6}E_k(\theta)\Bigr)\|T_7(\theta)\|\,d\theta\right|`. 観測・数値検算対象. NOT_VERIFIED.
+- [eq1–eq111](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_111.md): all 111 catalog equations with one anchor per equation.
+<!-- END GENERATED EQUATIONS -->
+
 ## Key files
-- [README.md](README.md): overview and limitations
+- [README.md](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/README.md): overview and limitations
 - [llms-full.txt](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/llms-full.txt): concise citation summary of the equation set, epistemic labels, and how to cite
-- [CITATION.cff](CITATION.cff): citation metadata; MIT license; no personal contact fields
-- [VERSIONS.md](VERSIONS.md): current module versions on main
+- [CITATION.cff](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/CITATION.cff): citation metadata; MIT license; no personal contact fields
+- [VERSIONS.md](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/VERSIONS.md): current module versions on main
 - Search canonical URL / GitHub Pages landing page: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
 - Official interactive homepage: https://circulation-equations.apps.grok.bot
 - Canonical repository: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
-- [docs/index.html](docs/index.html): bilingual GitHub Pages landing page with title, description, robots, canonical URL, Open Graph, Twitter Card, and JSON-LD
-- [docs/discoverability.html](docs/discoverability.html): static summary with title, description, canonical URL, Open Graph, and JSON-LD pointing to the GitHub Pages landing page, interactive homepage, and GitHub
-- [docs/robots.txt](docs/robots.txt): crawler allow rules and sitemap URL
-- [docs/sitemap.xml](docs/sitemap.xml): GitHub Pages URLs
-- [search_discoverability_playbook.py](search_discoverability_playbook.py): SEO-01–SEO-07 playbook and local inspect helper
-- [sakagami_equations.py](sakagami_equations.py): the 8 equations (`SakagamiEquationsBridge`)
-- [sakagami_equations_extension.py](sakagami_equations_extension.py): equations 9-12, hypotheses
-- [sakagami_equations_111.py](sakagami_equations_111.py): 111-equation catalog and evaluators (eq9-eq111 labeled 仮説)
-- [equations_111_catalog.json](equations_111_catalog.json): machine-readable metadata for eq1-eq111
-- [sakagami_equations_11111.py](sakagami_equations_11111.py): 11111-equation catalog and evaluators (eq9-eq11111 labeled 仮説)
-- [equations_11111_manifest.json](equations_11111_manifest.json): compact metadata, lattice spec, and SHA-256 digest for eq1-eq11111
-- [docs/equations_11111.md](docs/equations_11111.md): 11111-equation catalog notes and limits
-- [docs/equations_11111_hierarchy.md](docs/equations_11111_hierarchy.md): structural hierarchy of eq1-eq11111
-- [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md): iPhone long-run numerical-check observation record (2026-12-31); final 2,130,000,000 cases; consistency checks only, physical_validity NOT_VERIFIED
-- [docs/prototype_verification_runs_2026-12-31.md](docs/prototype_verification_runs_2026-12-31.md): later prototype verification runs; distinct from this repository's pytest counts; not a verification of all 11,111 equations
-- [docs/equation_bridge_catalog.md](docs/equation_bridge_catalog.md): symbols, SI dimensions, correspondences, and falsifiability notes
+- [docs/index.html](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/index.html): bilingual GitHub Pages landing page with title, description, robots, canonical URL, Open Graph, Twitter Card, and JSON-LD
+- [docs/discoverability.html](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/discoverability.html): static summary with title, description, canonical URL, Open Graph, and JSON-LD pointing to the GitHub Pages landing page, interactive homepage, and GitHub
+- [docs/robots.txt](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/robots.txt): crawler allow rules and sitemap URL
+- [docs/sitemap.xml](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/sitemap.xml): GitHub Pages URLs
+- [search_discoverability_playbook.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/search_discoverability_playbook.py): SEO-01–SEO-07 playbook and local inspect helper
+- [sakagami_equations.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations.py): the 8 equations (`SakagamiEquationsBridge`)
+- [sakagami_equations_extension.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations_extension.py): equations 9-12, hypotheses
+- [sakagami_equations_111.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations_111.py): 111-equation catalog and evaluators (eq9-eq111 labeled 仮説)
+- [equations_111_catalog.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_111_catalog.json): machine-readable metadata for eq1-eq111
+- [sakagami_equations_11111.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations_11111.py): 11111-equation catalog and evaluators (eq9-eq11111 labeled 仮説)
+- [equations_11111_manifest.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_11111_manifest.json): compact metadata, lattice spec, and SHA-256 digest for eq1-eq11111
+- [docs/equations_11111.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111.md): 11111-equation catalog notes and limits
+- [docs/equations_11111_hierarchy.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_hierarchy.md): structural hierarchy of eq1-eq11111
+- [docs/iphone_challenge_2026-12-31.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/iphone_challenge_2026-12-31.md): iPhone long-run numerical-check observation record (2026-12-31); final 2,130,000,000 cases; consistency checks only, physical_validity NOT_VERIFIED
+- [docs/prototype_verification_runs_2026-12-31.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/prototype_verification_runs_2026-12-31.md): later prototype verification runs; distinct from this repository's pytest counts; not a verification of all 11,111 equations
+- [docs/equation_bridge_catalog.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equation_bridge_catalog.md): symbols, SI dimensions, correspondences, and falsifiability notes
 - [docs/mutation_testing_2027-01-01.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/mutation_testing_2027-01-01.md): 2027-01-01 mutation-testing observation record; missed checks, later public fixes, and remaining limits; physical_validity NOT_VERIFIED
-- [equation_physics_bridge.py](equation_physics_bridge.py): equation bridge catalog and checks
-- [equations_11111_hierarchy.json](equations_11111_hierarchy.json): machine-readable hierarchy index generated from code
-- [sakagami_equations_11_pow_111.py](sakagami_equations_11_pow_111.py): lazy 11^111 BigInt correction lattice (states labeled 仮説)
-- [equations_11_pow_111_manifest.json](equations_11_pow_111_manifest.json): structural metadata and SHA-256 digest for the 11^111 lattice
-- [docs/equations_11_pow_111.md](docs/equations_11_pow_111.md): 11^111 lattice notes, embedding, and computability limits
-- [kindrithia_unified_pipeline.py](kindrithia_unified_pipeline.py): Kindrithia Unified Pipeline v1.0; per-equation annotation reports and AI logs
-- [docs/kindrithia_unified_pipeline.md](docs/kindrithia_unified_pipeline.md): annotation-report and AI-log usage for humans and external AI systems
-- [tetsushi_conjecture_detector.py](tetsushi_conjecture_detector.py): Tetsushi Conjecture v2.100 finite-step bounded-orbit detector and 4 × 11^111 lattice-frontier naming
-- [docs/tetsushi_conjecture.md](docs/tetsushi_conjecture.md): named classes, unknown slot, finite-step guard, 4-tier lattice binding, and 4 × 11^111 naming limits
-- [earth_1l_special_bridge.py](earth_1l_special_bridge.py): 1L Earth-Sphere correction-term special bridges (all entries labeled 仮説)
-- [docs/earth_1l_special_bridge.md](docs/earth_1l_special_bridge.md): bridge catalog, λ→0 recovery, guards, and epistemic limits
-- [hpc_supercomputer_bridge.py](hpc_supercomputer_bridge.py): offline deterministic HPC shard runner, merger, and local verifier
-- [hpc/README.md](hpc/README.md): Slurm / PBS / PJM / Apptainer templates and epistemic HPC guardrails
-- [symbolic_verification.py](symbolic_verification.py): SymPy algebraic limit, series, dimensional, and numeric cross-checks for the 9 special bridges
-- [docs/symbolic_verification.md](docs/symbolic_verification.md): symbolic-scope notes and epistemic limits
-- [sakagami_equations_v3_01.py](sakagami_equations_v3_01.py): integrated runner, version 3.02-TetsushiWeb
-- [valcuria_engine_v1_100.py](valcuria_engine_v1_100.py): Valcuria Engine 1.110; filename kept for compatibility; not a proof of RH
-- [verified_compute.py](verified_compute.py): checks against analytic values and a finite eq8 grid-refinement comparison; no finer-grid check at MAX_POINTS
-- [reference_check.py](reference_check.py): checks the eq3 field and known identities (Cassini, golden ratio, trig); log in logs/reference_check.jsonl
-- [kindrithia_canonical_guard_v1_004.py](kindrithia_canonical_guard_v1_004.py): fail-closed charter hash checks
-- [machine_readable.json](machine_readable.json): structured summary
-- [AGENTS.md](AGENTS.md): instructions for AI agents
-- [pyproject.toml](pyproject.toml): PEP 621 packaging metadata, optional extras, and console scripts
-- [MATH_SPEC.md](MATH_SPEC.md): metaphor-free mathematical specification, SI units, 9 bridges, and verification bounds
-- [falsification_benchmark.py](falsification_benchmark.py): CODATA 2022 constants and falsification exclusion-zone benchmark for the 9 special bridges
-- [precision_and_interval_audit.py](precision_and_interval_audit.py): 50-digit decimal, interval-enclosure, and C99 kernel parity audit
-- [property_scale_harness.py](property_scale_harness.py): deterministic property-scale matrix, orbit, fatigue-guard, and hash checks
-- [sharded_invariant_scale.py](sharded_invariant_scale.py): memory-efficient 1,111,111-case sharded invariant verification
-- [docs/sharded_invariant_scale.md](docs/sharded_invariant_scale.md): shard geometry, pytest-versus-case counts, and epistemic limits
-- [kernels/sakagami_kernel.c](kernels/sakagami_kernel.c): pure-C99 reference kernel for the core bridge formulas
-- [kernels/sharded_invariant_kernel.c](kernels/sharded_invariant_kernel.c): pure-C99 multi-threaded sharded invariant audit kernel
-- [c99_sharded_audit_bridge.py](c99_sharded_audit_bridge.py): Python-vs-C99 exact cross-verification bridge
-- [docs/c99_sharded_audit_bridge.md](docs/c99_sharded_audit_bridge.md): C99 audit, three distinct metrics, and epistemic limits
-- [scaling_recipe_bridge.py](scaling_recipe_bridge.py): scaling-recipe verifier for laboratory v4.104
-- [docs/scaling_recipe.md](docs/scaling_recipe.md): scaling-recipe steps, measured numbers, and 10^20 推論 estimate
+- [equation_physics_bridge.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equation_physics_bridge.py): equation bridge catalog and checks
+- [equations_11111_hierarchy.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_11111_hierarchy.json): machine-readable hierarchy index generated from code
+- [sakagami_equations_11_pow_111.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations_11_pow_111.py): lazy 11^111 BigInt correction lattice (states labeled 仮説)
+- [equations_11_pow_111_manifest.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_11_pow_111_manifest.json): structural metadata and SHA-256 digest for the 11^111 lattice
+- [docs/equations_11_pow_111.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11_pow_111.md): 11^111 lattice notes, embedding, and computability limits
+- [kindrithia_unified_pipeline.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/kindrithia_unified_pipeline.py): Kindrithia Unified Pipeline v1.0; per-equation annotation reports and AI logs
+- [docs/kindrithia_unified_pipeline.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/kindrithia_unified_pipeline.md): annotation-report and AI-log usage for humans and external AI systems
+- [tetsushi_conjecture_detector.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/tetsushi_conjecture_detector.py): Tetsushi Conjecture v2.100 finite-step bounded-orbit detector and 4 × 11^111 lattice-frontier naming
+- [docs/tetsushi_conjecture.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/tetsushi_conjecture.md): named classes, unknown slot, finite-step guard, 4-tier lattice binding, and 4 × 11^111 naming limits
+- [earth_1l_special_bridge.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/earth_1l_special_bridge.py): 1L Earth-Sphere correction-term special bridges (all entries labeled 仮説)
+- [docs/earth_1l_special_bridge.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/earth_1l_special_bridge.md): bridge catalog, λ→0 recovery, guards, and epistemic limits
+- [hpc_supercomputer_bridge.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/hpc_supercomputer_bridge.py): offline deterministic HPC shard runner, merger, and local verifier
+- [hpc/README.md](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/hpc/README.md): Slurm / PBS / PJM / Apptainer templates and epistemic HPC guardrails
+- [symbolic_verification.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/symbolic_verification.py): SymPy algebraic limit, series, dimensional, and numeric cross-checks for the 9 special bridges
+- [docs/symbolic_verification.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/symbolic_verification.md): symbolic-scope notes and epistemic limits
+- [sakagami_equations_v3_01.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sakagami_equations_v3_01.py): integrated runner, version 3.02-TetsushiWeb
+- [valcuria_engine_v1_100.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/valcuria_engine_v1_100.py): Valcuria Engine 1.110; filename kept for compatibility; not a proof of RH
+- [verified_compute.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/verified_compute.py): checks against analytic values and a finite eq8 grid-refinement comparison; no finer-grid check at MAX_POINTS
+- [reference_check.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/reference_check.py): checks the eq3 field and known identities (Cassini, golden ratio, trig); log in logs/reference_check.jsonl
+- [kindrithia_canonical_guard_v1_004.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/kindrithia_canonical_guard_v1_004.py): fail-closed charter hash checks
+- [machine_readable.json](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/machine_readable.json): structured summary
+- [AGENTS.md](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/AGENTS.md): instructions for AI agents
+- [pyproject.toml](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/pyproject.toml): PEP 621 packaging metadata, optional extras, and console scripts
+- [MATH_SPEC.md](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/MATH_SPEC.md): metaphor-free mathematical specification, SI units, 9 bridges, and verification bounds
+- [falsification_benchmark.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/falsification_benchmark.py): CODATA 2022 constants and falsification exclusion-zone benchmark for the 9 special bridges
+- [precision_and_interval_audit.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/precision_and_interval_audit.py): 50-digit decimal, interval-enclosure, and C99 kernel parity audit
+- [property_scale_harness.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/property_scale_harness.py): deterministic property-scale matrix, orbit, fatigue-guard, and hash checks
+- [sharded_invariant_scale.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/sharded_invariant_scale.py): memory-efficient 1,111,111-case sharded invariant verification
+- [docs/sharded_invariant_scale.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/sharded_invariant_scale.md): shard geometry, pytest-versus-case counts, and epistemic limits
+- [kernels/sakagami_kernel.c](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/kernels/sakagami_kernel.c): pure-C99 reference kernel for the core bridge formulas
+- [kernels/sharded_invariant_kernel.c](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/kernels/sharded_invariant_kernel.c): pure-C99 multi-threaded sharded invariant audit kernel
+- [c99_sharded_audit_bridge.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/c99_sharded_audit_bridge.py): Python-vs-C99 exact cross-verification bridge
+- [docs/c99_sharded_audit_bridge.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/c99_sharded_audit_bridge.md): C99 audit, three distinct metrics, and epistemic limits
+- [scaling_recipe_bridge.py](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/scaling_recipe_bridge.py): scaling-recipe verifier for laboratory v4.105
+- [docs/scaling_recipe.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/scaling_recipe.md): scaling-recipe steps, measured numbers, and 10^20 推論 estimate
 
 ## Run
 pip install -r requirements.txt && pip install -e . && pytest -q
-# v4.104 public pytest collection count: 11624 collected tests. Count is not a physical-validity metric.
+# Measured on this machine: pytest -q about 134 s, peak child RSS 225576 KB. scaling_recipe_bridge.py --verify about 28 s, peak child RSS 105100 KB.
+# v4.105 public pytest collection count: 11630 collected tests. Count is not a physical-validity metric.
 # Separately, sharded_invariant_scale.py verifies 1,111,111 invariant cases across 112 shards.
 # C99 cross-check covers the same 1,111,111 cases and an 11,111,111-case CI scale audit.
 sakagami-sharded-invariants --verify --json

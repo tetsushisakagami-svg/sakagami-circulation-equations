@@ -35,7 +35,7 @@ def test_license_and_history_records_exist():
 
 def test_machine_readable_matches_runtime_versions():
     data = json.loads((ROOT / "machine_readable.json").read_text(encoding="utf-8"))
-    assert data["laboratory_version"] == "4.104"
+    assert data["laboratory_version"] == "4.105"
     assert data["modules"]["earth_1l_special_bridge"]["file"] == "earth_1l_special_bridge.py"
     assert data["modules"]["earth_1l_special_bridge"]["version"] == "2.900"
     assert data["modules"]["symbolic_verification"]["file"] == "symbolic_verification.py"

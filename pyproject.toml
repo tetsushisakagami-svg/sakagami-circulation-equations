@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sakagami-circulation-equations"
-version = "4.104"
+version = "4.105"
 description = "Public research code for Sakagami Circulation Equations numerical checks and labeled hypotheses."
 readme = "README.md"
 license = { text = "MIT" }
@@ -33,7 +33,7 @@ precision = ["mpmath>=1.3"]
 dev = ["pytest>=8.0", "sympy>=1.12"]
 
 [project.urls]
-Homepage = "https://circulation-equations.apps.grok.bot"
+Homepage = "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/"
 Documentation = "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/"
 Repository = "https://github.com/tetsushisakagami-svg/sakagami-circulation-equations"
 "Bug Tracker" = "https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/issues"

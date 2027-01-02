@@ -37,6 +37,7 @@ def _json_ld_objects(html: str) -> list[dict]:
 
 
 def _resolve_llms_target(target: str) -> Path | None:
+    target = target.split("#", 1)[0]
     if target.startswith(PAGES + "/"):
         rel = target[len(PAGES) + 1 :]
         return ROOT / "docs" / rel
@@ -45,6 +46,9 @@ def _resolve_llms_target(target: str) -> Path | None:
     blob_prefix = GITHUB + "/blob/main/"
     if target.startswith(blob_prefix):
         return ROOT / target[len(blob_prefix) :]
+    raw_prefix = "https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/"
+    if target.startswith(raw_prefix):
+        return ROOT / target[len(raw_prefix) :]
     if target.startswith("https://") or target.startswith("http://"):
         allowed = {
             GITHUB,
@@ -69,12 +73,12 @@ def test_index_json_ld_parses_and_states_honest_limits():
     assert software["name"]
     assert software["author"]["name"] == "Tetsushi Sakagami"
     assert software["codeRepository"] == GITHUB
-    assert software["version"] == "4.104"
+    assert software["version"] == "4.105"
     assert "MIT" in software["license"]
     assert "NOT_VERIFIED" in software["description"]
     assert "unverified" in software["description"]
     dataset = next(item for item in objects if item.get("@type") == "Dataset")
-    assert dataset["version"] == "4.104"
+    assert dataset["version"] == "4.105"
     assert dataset["creator"]["name"] == "Tetsushi Sakagami"
     assert "NOT_VERIFIED" in dataset["description"]
     dumped = json.dumps(objects, ensure_ascii=False)
@@ -100,7 +104,7 @@ def test_citation_cff_has_required_keys_and_no_contact_fields():
     assert "Sakagami" in text
     assert "Tetsushi" in text
     assert "MIT" in text
-    assert "version: 4.104" in text
+    assert "version: 4.105" in text
     assert GITHUB in text
     assert "email:" not in text
     assert "orcid:" not in text
@@ -136,7 +140,7 @@ def test_both_llms_copies_link_mutation_record_in_neighbour_style():
     )
     assert link in root
     assert (ROOT / "docs" / "mutation_testing_2027-01-01.md").exists()
-    assert "Current public laboratory version: 4.104." in root
+    assert "Current public laboratory version: 4.105." in root
     assert "NOT_VERIFIED" in root
     assert "観測" in root and "推論" in root and "仮説" in root and "比喩" in root
 
@@ -169,12 +173,12 @@ def test_robots_and_sitemap_allow_public_docs_and_current_version():
     assert "Allow: /" in robots
     assert "Disallow:" not in robots
     assert "Sitemap: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/sitemap.xml" in robots
-    assert "Verification Laboratory v4.104" in sitemap
+    assert "Verification Laboratory v4.105" in sitemap
     assert "2027-01-02" in sitemap
     assert "mutation_testing_2027-01-01.html" in sitemap
     assert "llms-full.txt" in sitemap
     data = json.loads((ROOT / "machine_readable.json").read_text(encoding="utf-8"))
-    assert data["laboratory_version"] == "4.104"
+    assert data["laboratory_version"] == "4.105"
     assert data["license"] == "MIT"
     assert data["verification"]["physical_validity_established"] is False
     assert data["verification"]["epistemic_labels"] == ["観測", "推論", "仮説", "比喩"]

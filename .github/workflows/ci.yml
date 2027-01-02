@@ -82,7 +82,7 @@ jobs:
           python falsification_benchmark.py --verify --json
           python precision_and_interval_audit.py --verify --json
           python property_scale_harness.py --verify --json
-          python sharded_invariant_scale.py --verify --json
+          ./sharded_invariant_scale.py --verify --json
           python c99_sharded_audit_bridge.py --verify --json
           python scaling_recipe_bridge.py --verify --json
           python equation_physics_bridge.py --verify --json

@@ -4,6 +4,16 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v4.105 — 2027-01-02
+
+- Patch release after v4.104. This patch makes the public repository and GitHub Pages easier to find, read, and cite. Physical validity remains `NOT_VERIFIED`.
+- `llms.txt` and `docs/llms.txt` use absolute URLs. Root files use `raw.githubusercontent.com/main`. Files under `docs/` use the GitHub Pages URL. Two parent-relative links in `docs/*.md` now use raw GitHub URLs.
+- The README and the Pages index list the core eight equations from `equations_111_catalog.json`. `docs/equations_111.md` lists eq1–eq111 with a stable anchor per equation.
+- `tools/build_reference_bundle.py` generates `reference_bundle.json` and the equation section of `llms.txt` from the catalog and the pyproject version. The bundle records `physical_law_proven`, `independent_reproduction`, and `peer_reviewed` as false.
+- The catalog field `laboratory_version` `2.300` stays the catalog's own version.
+- Public pytest collection count: `11630`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts.
+- Interrupted JSON keeps `shards_done`, `shards_total`, `cases_checked`, and `cases_aborted`. The temporary interrupted report file is removed after the stderr note, including under a custom `TMPDIR`. The primary verify example is direct execution of `./sharded_invariant_scale.py`.
+
 ## v4.104 — 2027-01-02
 
 - Patch release after v4.103. `4.102` was never released. The interrupt, partial-run, and council follow-up work previously labeled `4.102` is part of `4.104`. Equation-bridge metadata and the searchable index remain the v4.100 additions. v4.101 remains the 2027-01-02 audit-fix patch. v4.103 remains the mutation-test regression-lock and citation-surface patch that landed on main.
@@ -11,12 +21,12 @@ Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 - The LibreTexts Kepler reference is a Markdown link. The URL returned HTTP 200 on 2027-01-02.
 - A `sharded_invariant_scale.py` run limited with `--max-shards` now reports `status=PARTIAL` and `shards_done/shards_total`. That partial result is not labelled PASS for the whole requested range. The default exit code stays 0 when the selected shards pass. `--require-complete` rejects a partial run with exit code 3. A check failure still exits 1.
 - SIGINT or SIGTERM now ends a shard run with `status=INTERRUPTED`, `partial=true`, `shards_done/shards_total`, the cases actually checked, and exit code 130. Handlers are installed before the heavier imports, and the exit code is decided from the interrupt flag last. Direct execution does not forward PASS after the supervisor records the interrupt. On the `python3` route, CPython can swallow a startup interrupt; that run can still exit 0 with a full-range PASS. `cases_aborted` counts only the cases not yet checked in the unfinished shard. PARTIAL and INTERRUPTED runs set `all_checks_passed` to false and keep `checks_passed_in_completed_shards` separate. An interrupt during post-shard accounting still emits the INTERRUPTED JSON report. The C99 audit stops before the scale kernel when the Python phase is interrupted. Direct execution starts a `/bin/sh` supervisor before Python. The supervisor records SIGINT and SIGTERM and does not forward a PASS report if it saw the interrupt. `python3 sharded_invariant_scale.py`, `python3 -B`, and the console script start Python before that supervisor. A KeyboardInterrupt swallowed during that Python startup can still exit 0 with PASS. The PASS reports observed in that residual window had checked the full requested range. A signal before the handlers are installed may omit the INTERRUPTED JSON report.
-- Public pytest collection count: `11624`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts and from prototype pytest item counts.
+- Public pytest collection count on the merged v4.104 tree was `11624`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts and from prototype pytest item counts.
 
 ## v4.103 — 2027-01-02
 
-- Patch recorded as `4.103`. The interrupt work previously labeled `4.102` was never released and is recorded under `4.104`. Equation-bridge metadata and the searchable index remain the v4.100 additions.
-- Public laboratory markers on this branch now read `4.103`: README status, GitHub Pages landing page, `laboratory_version`, `CITATION.cff`, and `llms.txt`. Module `LABORATORY_VERSION` constants that still say `4.101` stay at the current `main` values until the rebase onto v4.104.
+- Patch recorded as `4.103`. The interrupt work previously labeled `4.102` was never released and is recorded under `4.105`. Equation-bridge metadata and the searchable index remain the v4.100 additions.
+- Public laboratory markers on this branch now read `4.103`: README status, GitHub Pages landing page, `laboratory_version`, `CITATION.cff`, and `llms.txt`. Module `LABORATORY_VERSION` constants that still say `4.101` stay at the current `main` values until the rebase onto v4.105.
 - Added regression tests that lock the 2027-01-01 mutation-test fixes: `check_odd_function` requires `True`; validation-suite residuals reject negative or NaN values; stored `backend_diff` rejects a negative value; `operator_consistency` / `reproducibility` require `True`; guard and mapper reject a mismatching separately given pin / expected SHA-256; `verified_compute` and `reference_check` reject `+1`, `-1`, `+0.001`, NaN, and sign flip on eq8 and eq7.
 - Tightened those locks so small loosenings also fail: residual limit `x1.000001`, `backend_diff` limit `1e-13`, eq8 tolerance widening, `== True`, `any` in the odd check, removed finiteness checks, removed `abs` on eq8, one-sided pin comparison, and prefix-only or case-sensitive expected SHA-256. Existing tolerances were not loosened. Validation-suite flags still accept `numpy.bool_` `True`, matching the current code.
 - Added `docs/mutation_testing_2027-01-01.md` and `docs/mutation_testing_2027-01-01.html`. Counts are taken from the 2027-01-01 observation records. Physical validity remains `NOT_VERIFIED`.

@@ -1,13 +1,13 @@
 # Equation bridge catalog / 式ブリッジ目録
 
-Verification Laboratory v4.104.
+Verification Laboratory v4.105. The catalog file `equations_111_catalog.json` keeps its own `laboratory_version` `2.300`; that field is the catalog version, not the public laboratory version.
 
 This catalog records symbols, domains, SI dimensions, correspondences, and falsifiability notes.
 eq1-eq8 remain `観測・数値検算対象`. eq9-eq11111 remain `仮説` / `NOT_VERIFIED`.
 A correspondence is listed only when the written formula actually reduces to a named identity or theorem.
 Where no correspondence exists, the record says so. Correspondences are not physical proofs.
 
-Machine-readable index: [`equations_bridge_index.json`](../equations_bridge_index.json).
+Machine-readable index: [`equations_bridge_index.json`](https://raw.githubusercontent.com/tetsushisakagami-svg/sakagami-circulation-equations/main/equations_bridge_index.json).
 Lookup: `python3 equation_physics_bridge.py --equation eq13 --json`.
 Search: `python3 equation_physics_bridge.py --search Cassini`.
 

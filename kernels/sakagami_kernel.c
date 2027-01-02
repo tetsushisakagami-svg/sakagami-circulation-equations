@@ -1,6 +1,6 @@
 /*
  * Pure-C99 reference kernel for Sakagami 1L special-bridge formulas.
- * Verification Laboratory v4.104
+ * Verification Laboratory v4.105
  *
  * Numerical evaluations only. Matching IEEE-754 binary64 results is a
  * local parity observation (観測 / LOCAL_BENCHMARK_ONLY). It is not a
@@ -217,7 +217,7 @@ static void print_verify_json(double lam)
     printf("{\n");
     printf("  \"kernel\": \"sakagami_kernel\",\n");
     printf("  \"language\": \"C99\",\n");
-    printf("  \"laboratory_version\": \"4.104\",\n");
+    printf("  \"laboratory_version\": \"4.105\",\n");
     printf("  \"epistemic_label\": \"仮説\",\n");
     printf("  \"observation_label\": \"観測\",\n");
     printf("  \"audit_scope\": \"NUMERICAL_PRECISION_AUDIT\",\n");
@@ -288,7 +288,7 @@ static void print_bench_json(long n)
     printf("{\n");
     printf("  \"kernel\": \"sakagami_kernel\",\n");
     printf("  \"language\": \"C99\",\n");
-    printf("  \"laboratory_version\": \"4.104\",\n");
+    printf("  \"laboratory_version\": \"4.105\",\n");
     printf("  \"benchmark_scope\": \"LOCAL_BENCHMARK_ONLY\",\n");
     printf("  \"physical_validity\": \"NOT_VERIFIED\",\n");
     printf("  \"n\": %ld,\n", n);
