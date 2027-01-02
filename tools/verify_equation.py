@@ -13,11 +13,12 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -26,24 +27,31 @@ if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 
 from verification_lib import (  # noqa: E402
-    merkle_root,
+    SPEC,
+    digest_sha256,
+    merkle_root_bytes,
     normalize_zero,
     row_sha256,
-    sha256_bytes,
+    spec_payload,
     values_match,
 )
 
 JSONL_PATH = ROOT / "verification" / "equations_11111_verification.jsonl"
 MANIFEST_PATH = ROOT / "verification" / "manifest.json"
-
-
-def load_rows() -> list[dict[str, Any]]:
-    rows = []
-    with JSONL_PATH.open(encoding="utf-8") as handle:
-        for line in handle:
-            if line.strip():
-                rows.append(json.loads(line))
-    return rows
+DIGEST_PATH = ROOT / "verification" / "numeric_digests_n2000.json"
+FAMILY_RANGES = (
+    ("additive_mode", 112, 1111),
+    ("multiplicative_damped", 1112, 2111),
+    ("golden_blend", 2112, 3111),
+    ("bias_sensitivity", 3112, 4111),
+    ("harmonic_mode", 4112, 5111),
+    ("eq8_residual", 5112, 6111),
+    ("phase_rotation", 6112, 7111),
+    ("fibonacci_scale", 7112, 8111),
+    ("core_mix", 8112, 9111),
+    ("grid_decay", 9112, 10111),
+    ("composite_clip", 10112, 11111),
+)
 
 
 def parse_id(token: str) -> int:
@@ -150,17 +158,99 @@ def classify_row(row: dict[str, Any], context: object | None = None) -> tuple[st
     return band, verdict, line
 
 
+def iter_jsonl(path: Path) -> Iterator[tuple[int, dict[str, Any] | None, str | None]]:
+    with path.open("rb") as handle:
+        for lineno, raw in enumerate(handle, 1):
+            if not raw.strip():
+                continue
+            try:
+                text = raw.decode("utf-8")
+                row = json.loads(text)
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                yield lineno, None, f"malformed row: {exc}"
+                continue
+            if not isinstance(row, dict) or "id" not in row:
+                yield lineno, None, "malformed row: missing object or id"
+                continue
+            yield lineno, row, None
+
+
+def file_sha256_incremental(path: Path) -> str:
+    hasher = hashlib.sha256()
+    with path.open("rb") as handle:
+        while True:
+            chunk = handle.read(65536)
+            if not chunk:
+                break
+            hasher.update(chunk)
+    return hasher.hexdigest()
+
+
+def _digest_entries(canonicals: list[str], start: int, end: int) -> list[dict[str, str]]:
+    return [
+        {"id": f"eq{number}", "canonical": canonicals[number - 1]}
+        for number in range(start, end + 1)
+    ]
+
+
+def check_digest_file(canonicals: list[str]) -> tuple[bool, list[str]]:
+    notes: list[str] = []
+    if len(canonicals) != 11111 or any(item is None for item in canonicals):
+        notes.append("digest_rebuild_missing_canonical")
+        return False, notes
+    try:
+        pinned = json.loads(DIGEST_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        notes.append(f"digest_file_unreadable: {exc}")
+        return False, notes
+    ok = True
+    if pinned.get("num_points") != SPEC.num_points:
+        notes.append(
+            f"digest_num_points_mismatch published={pinned.get('num_points')!r} expected={SPEC.num_points}"
+        )
+        ok = False
+    if pinned.get("spec") != spec_payload(SPEC):
+        notes.append("digest_spec_mismatch")
+        ok = False
+    expected_whole = digest_sha256(_digest_entries(canonicals, 1, 11111))
+    published_whole = pinned.get("whole_set", {}).get("digest")
+    if published_whole != expected_whole:
+        notes.append("digest_whole_set_mismatch")
+        ok = False
+    if pinned.get("whole_set", {}).get("num_points") != SPEC.num_points:
+        notes.append("digest_whole_set_num_points_mismatch")
+        ok = False
+    tiers = {item.get("id"): item for item in pinned.get("tiers", [])}
+    for tier_id, start, end in (("base", 1, 111), ("corrections", 112, 11111)):
+        item = tiers.get(tier_id, {})
+        if item.get("num_points") != SPEC.num_points:
+            notes.append(f"digest_tier_{tier_id}_num_points_mismatch")
+            ok = False
+        if item.get("digest") != digest_sha256(_digest_entries(canonicals, start, end)):
+            notes.append(f"digest_tier_{tier_id}_mismatch")
+            ok = False
+    families = {item.get("id"): item for item in pinned.get("families", [])}
+    for family_id, start, end in FAMILY_RANGES:
+        item = families.get(family_id, {})
+        if item.get("num_points") != SPEC.num_points:
+            notes.append(f"digest_family_{family_id}_num_points_mismatch")
+            ok = False
+        if item.get("digest") != digest_sha256(_digest_entries(canonicals, start, end)):
+            notes.append(f"digest_family_{family_id}_mismatch")
+            ok = False
+    if ok:
+        notes.append("digest_file_ok")
+    return ok, notes
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if not args:
         raise SystemExit(
             "usage: python3 tools/verify_equation.py eq1234 | eqSTART eqEND | --all"
         )
-    rows = load_rows()
-    by_number = {int(row["id"][2:]): row for row in rows}
     numbers = selected_numbers(args)
-    if numbers is None:
-        numbers = list(range(1, 11112))
+    wanted = None if numbers is None else set(numbers)
     from sakagami_equations_11111 import _EvalContext
 
     contexts: dict[int, object] = {}
@@ -169,12 +259,35 @@ def main(argv: list[str] | None = None) -> int:
     exact = 0
     within_tolerance = 0
     exceeds_tolerance = 0
-    for number in numbers:
-        row = by_number.get(number)
-        if row is None:
-            print(f"eq{number} MISMATCH missing_row")
+    checked = 0
+    leaves: list[bytes] = []
+    canonicals: list[str | None] = []
+    seen: set[int] = set()
+    for lineno, row, error in iter_jsonl(JSONL_PATH):
+        if error is not None or row is None:
+            print(f"line{lineno} MISMATCH {error or 'malformed row'}")
             mismatch += 1
+            exceeds_tolerance += 1
             continue
+        try:
+            number = int(str(row["id"])[2:])
+        except (TypeError, ValueError):
+            print(f"line{lineno} MISMATCH malformed row: invalid id")
+            mismatch += 1
+            exceeds_tolerance += 1
+            continue
+        digest_hex = row.get("row_sha256")
+        if isinstance(digest_hex, str) and len(digest_hex) == 64:
+            leaves.append(bytes.fromhex(digest_hex))
+        else:
+            print(f"{row.get('id', f'line{lineno}')} MISMATCH malformed row: missing row_sha256")
+            mismatch += 1
+            exceeds_tolerance += 1
+        canonicals.append(row.get("canonical"))
+        seen.add(number)
+        if wanted is not None and number not in wanted:
+            continue
+        checked += 1
         num_points = int(row["fixed_input"]["num_points"])
         context = contexts.get(num_points)
         if context is None:
@@ -192,10 +305,16 @@ def main(argv: list[str] | None = None) -> int:
             reproduced += 1
         else:
             mismatch += 1
+    if wanted is not None:
+        for number in numbers or []:
+            if number not in seen:
+                print(f"eq{number} MISMATCH missing_row")
+                mismatch += 1
+                checked += 1
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    file_digest = sha256_bytes(JSONL_PATH.read_bytes())
-    root = merkle_root(row["row_sha256"] for row in rows)
-    print(f"checked={len(numbers)}")
+    file_digest = file_sha256_incremental(JSONL_PATH)
+    root = merkle_root_bytes(leaves) if leaves else ""
+    print(f"checked={checked if wanted is not None else len(seen)}")
     print(f"exact={exact}")
     print(f"within_tolerance={within_tolerance}")
     print(f"exceeds_tolerance={exceeds_tolerance}")
@@ -213,9 +332,15 @@ def main(argv: list[str] | None = None) -> int:
     digests_ok = (
         file_digest == manifest["files"][0]["sha256"]
         and root == manifest["merkle_root"]
-        and len(rows) == 11111
+        and len(leaves) == 11111
+        and len(seen) == 11111
     )
-    if mismatch or not digests_ok:
+    digest_file_ok = True
+    if wanted is None:
+        digest_file_ok, digest_notes = check_digest_file(canonicals)  # type: ignore[arg-type]
+        for note in digest_notes:
+            print(note)
+    if mismatch or not digests_ok or not digest_file_ok:
         return 1
     return 0
 

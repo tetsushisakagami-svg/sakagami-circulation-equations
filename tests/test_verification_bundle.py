@@ -214,6 +214,147 @@ def test_negative_zero_and_nonfinite_values_are_handled():
         pass
 
 
+def test_jsonl_copies_are_identical():
+    assert JSONL.read_bytes() == DOCS_JSONL.read_bytes()
+    assert (ROOT / "docs" / "verification" / "manifest.json").read_bytes() == MANIFEST.read_bytes()
+
+
+def test_pinned_digests_rebuild_from_published_jsonl_only():
+    import hashlib
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    from verification_lib import SPEC, canonical_json, digest_payload, spec_payload
+
+    rows = []
+    with JSONL.open(encoding="utf-8") as handle:
+        for line in handle:
+            rows.append(json.loads(line))
+    assert len(rows) == 11111
+    for row in rows:
+        assert "canonical" in row
+        assert "value_17g" in row
+
+    def rebuild(start, end):
+        expected = [{"id": row["id"], "canonical": row["canonical"]} for row in rows[start - 1 : end]]
+        payload = digest_payload(expected, SPEC)
+        assert list(payload) == ["spec", "expected"] or set(payload) == {"spec", "expected"}
+        assert payload["spec"] == spec_payload(SPEC)
+        assert payload["expected"][0]["canonical"] == rows[start - 1]["canonical"]
+        return hashlib.sha256(canonical_json(payload).encode("utf-8")).hexdigest()
+
+    pinned = json.loads((ROOT / "verification" / "numeric_digests_n2000.json").read_text(encoding="utf-8"))
+    assert pinned["num_points"] == 2000
+    assert pinned["spec"] == spec_payload(SPEC)
+    matched = 0
+    if pinned["whole_set"]["digest"] == rebuild(1, 11111):
+        matched += 1
+    for tier in pinned["tiers"]:
+        start = int(tier["range"][0][2:])
+        end = int(tier["range"][1][2:])
+        if tier["digest"] == rebuild(start, end):
+            matched += 1
+    for family in pinned["families"]:
+        start = int(family["range"][0][2:])
+        end = int(family["range"][1][2:])
+        if family["digest"] == rebuild(start, end):
+            matched += 1
+    assert matched == 14
+
+    # Rounding the 12-digit expected_value to 10 digits is not the digest rule.
+    from verification_lib import canonical_digest_value
+
+    mismatched_rows = 0
+    for row in rows:
+        if row["expected_value"] == "0":
+            rebuilt = canonical_digest_value(0.0)
+        else:
+            rebuilt = canonical_digest_value(float(row["expected_value"]))
+        if rebuilt != row["canonical"]:
+            mismatched_rows += 1
+    assert mismatched_rows == 51
+
+
+def test_spec_only_recompute_matches_every_published_row():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import spec_recompute
+
+    assert spec_recompute.module_imports_evaluators() is False
+    source = (ROOT / "tools" / "spec_recompute.py").read_text(encoding="utf-8")
+    for banned in (
+        "sakagami_equations_11111",
+        "sakagami_equations_111",
+        "sakagami_equations_extension",
+        "sakagami_equations",
+    ):
+        assert f"import {banned}" not in source
+        assert f"from {banned}" not in source
+    values = spec_recompute.recompute_all()
+    assert len(values) == 11111
+    rows = _rows()
+    mismatches = []
+    for row, observed in zip(rows, values):
+        expected = float(row["expected_value"])
+        atol = float(row["atol"])
+        rtol = float(row["rtol"])
+        if abs(observed - expected) > atol + rtol * abs(expected):
+            mismatches.append(row["id"])
+    assert mismatches == []
+    spec = (ROOT / "docs" / "equations_11111_spec.md").read_text(encoding="utf-8")
+    assert "numpy.mean" in spec
+    assert "Kindrithia_OSeirunessa" in spec
+    assert "sentiment_val = -0.8" in spec
+    assert "radius_m = 0" in spec
+    assert "slice(1, -1)" in spec
+    assert "eq13" in spec and "eq108" in spec
+    assert "mean(E_k(theta))" in spec
+    assert "see sakagami_equations_111.py" not in spec
+
+
+def test_verify_all_detects_digest_file_and_truncated_jsonl():
+    digest_path = ROOT / "verification" / "numeric_digests_n2000.json"
+    original_digest = digest_path.read_text(encoding="utf-8")
+    original_jsonl = JSONL.read_text(encoding="utf-8")
+    try:
+        tampered = json.loads(original_digest)
+        tampered["num_points"] = 1000
+        digest_path.write_text(json.dumps(tampered, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        digest_run = subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "verify_equation.py"), "--all"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert digest_run.returncode != 0
+        assert "digest_num_points_mismatch" in digest_run.stdout
+    finally:
+        digest_path.write_text(original_digest, encoding="utf-8")
+
+    try:
+        lines = original_jsonl.splitlines()
+        lines[-1] = lines[-1][:40]
+        JSONL.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        truncated = subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "verify_equation.py"), "--all"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert truncated.returncode != 0
+        assert "MISMATCH" in truncated.stdout
+        assert "malformed row" in truncated.stdout
+        assert "JSONDecodeError" not in truncated.stderr
+    finally:
+        JSONL.write_text(original_jsonl, encoding="utf-8")
+        DOCS_JSONL.write_text(original_jsonl, encoding="utf-8")
+
+
 def test_reference_bundle_states_eq1_eq111_scope():
     bundle = json.loads((ROOT / "reference_bundle.json").read_text(encoding="utf-8"))
     assert bundle["scope"] == "eq1-eq111 only"

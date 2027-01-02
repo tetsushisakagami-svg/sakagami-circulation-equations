@@ -30,14 +30,28 @@ if [ "${SAKAGAMI_DONT_WRITE_BYTECODE:-}" = 1 ]; then
   bflag=-B
 fi
 want_json=0
+total_cases=1111111
+shard_size=10000
+prev=
 for arg in "$@"; do
   if [ "$arg" = "--json" ]; then
     want_json=1
   fi
+  if [ "$prev" = "--total-cases" ]; then
+    total_cases=$arg
+  fi
+  if [ "$prev" = "--shard-size" ]; then
+    shard_size=$arg
+  fi
+  prev=$arg
 done
+planned_shards=0
+if [ "$shard_size" -gt 0 ] 2>/dev/null; then
+  planned_shards=$(( (total_cases + shard_size - 1) / shard_size ))
+fi
 if [ "$interrupted" -eq 1 ]; then
   if [ "$want_json" -eq 1 ]; then
-    echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":0,"shards_total":0,"cases_checked":0,"cases_aborted":0,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}'
+    printf '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":0,"shards_total":%s,"cases_checked":0,"cases_aborted":0,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}\n' "$planned_shards"
   else
     echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."
   fi
@@ -76,7 +90,7 @@ if [ "$interrupted" -eq 1 ] || { [ "$status" -eq 0 ] && grep -q "KeyboardInterru
       if [ -z "$shards_done" ]; then shards_done=`json_count shards_executed`; fi
       if [ -z "$shards_total" ]; then shards_total=`json_count planned_shards`; fi
       if [ -z "$shards_done" ]; then shards_done=0; fi
-      if [ -z "$shards_total" ]; then shards_total=0; fi
+      if [ -z "$shards_total" ] || [ "$shards_total" -eq 0 ]; then shards_total=$planned_shards; fi
       if [ -z "$cases_checked" ]; then cases_checked=0; fi
       if [ -z "$cases_aborted" ]; then cases_aborted=0; fi
       if [ "$finished_pass" -eq 1 ]; then

@@ -1059,6 +1059,47 @@ def test_completed_interrupt_reports_real_shard_counts():
     assert observed >= 1, "no completed interrupt race was observed"
 
 
+def test_early_interrupt_reports_planned_shards_total():
+    import signal
+    import time
+
+    command = [
+        str(ROOT / "sharded_invariant_scale.py"),
+        "--verify",
+        "--json",
+        "--total-cases",
+        "1111111",
+        "--shard-size",
+        "10000",
+    ]
+    observed = 0
+    for _index in range(12):
+        proc = subprocess.Popen(
+            command,
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
+        time.sleep(0.002)
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGINT)
+        stdout, stderr = proc.communicate(timeout=15)
+        if proc.returncode != 130 or not stdout.strip().startswith("{"):
+            continue
+        report = json.loads(stdout)
+        if report.get("status") != "INTERRUPTED":
+            continue
+        observed += 1
+        assert report["shards_total"] == 112, report
+        assert report["shards_total"] != 0
+        assert report["shards_done"] in (0, 112) or report["shards_done"] >= 0
+        if report["shards_done"] == 0:
+            break
+    assert observed >= 1, "no early interrupt was observed"
+
+
 def test_supervisor_sigkill_does_not_leave_worker_processes():
     import signal
     import time

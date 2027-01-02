@@ -10,7 +10,7 @@ Verification Laboratory v4.106.
 
 Each JSONL line is one object with keys:
 
-`id`, `layer`, `family`, `epistemic_label`, `physical_validity`, `fixed_input`, `expected_value`, `significant_digits`, `atol`, `rtol`, `row_sha256`.
+`id`, `layer`, `family`, `epistemic_label`, `physical_validity`, `fixed_input`, `expected_value`, `canonical`, `value_17g`, `significant_digits`, `atol`, `rtol`, `row_sha256`.
 
 Canonical JSON is UTF-8, `sort_keys=True`, `separators=(',', ':')`, `ensure_ascii=False`. `row_sha256` is SHA-256 of that canonical object after removing `row_sha256`. The file line is the canonical object including `row_sha256`, then a newline.
 
@@ -21,7 +21,11 @@ Canonical JSON is UTF-8, `sort_keys=True`, `separators=(',', ':')`, `ensure_asci
 
 `expected_value` is the default evaluation rounded to 12 significant digits with `format(value, '.11e')`. If `abs(value) < 1e-12`, the stored value is `0`.
 
-A recompute matches when `abs(observed - expected) <= atol + rtol * abs(expected)`.
+`canonical` is the digest value: 10 significant digits, round-half-even, `format(value, '.9e')` after normalizing `-0.0` to `0.0`. If `abs(value) < 1e-12`, the stored canonical string is `0.000000000e+00`. The 14 pinned digests consume this `canonical` string. They do not consume `expected_value`.
+
+`value_17g` is the full-precision evaluation stored with `format(value, '.17g')` after normalizing `-0.0` to `0.0`.
+
+A recompute matches when `abs(observed - expected) <= atol + rtol * abs(expected)`. The comparison uses `expected_value`.
 
 ## 固定入力 / Fixed input
 
@@ -74,7 +78,181 @@ For eq1–eq111, `fixed_input.parameters` is the evaluator default map. Equation
 - eq105: k=3
 - eq107: theta_val=0.7853981633974483, epsilon=0.01
 
-eq1–eq111 formula text is the `formula` field of `equations_111_catalog.json`. The numerical algorithm is the matching evaluator in `sakagami_equations_111.py`, using the pinned `num_points` and the default parameters above. Some evaluators also hard-code a second grid: eq85 uses `points=1000`, eq86 uses `points=2000`, and eq87, eq88, eq93 compare 1000-point and 2000-point grids.
+eq1–eq111 formula text is the `formula` field of `equations_111_catalog.json`. The numerical algorithm for every base equation is written below. Catalog formula text alone is not enough to recompute the published values.
+
+## 格子と数値積分 / Grid and quadrature
+
+The catalog default grid is `N = num_points = 2000`. The grid is
+
+```
+theta = numpy.linspace(0, 2*pi, N)
+```
+
+Both endpoints are included. `N` must be an integer `>= 3`.
+
+Integrals use the trapezoid rule: `numpy.trapezoid` when that name exists, otherwise `numpy.trapz`. Discrete derivatives use `numpy.gradient(values, theta)`.
+
+Averages written `⟨·⟩` in catalog formulas are `numpy.mean` over the grid samples. They are not `trapezoid / 2π`. This rule applies to eq5, eq25, eq26, eq28, eq33, eq34, eq36, eq58, eq74, eq76, eq79, eq80, eq81, eq82, eq83, eq84, eq96, eq102, and eq109.
+
+Constants used below:
+
+```
+phi = (1 + sqrt(5)) / 2
+c_bias = 1 / (6 * sqrt(3))
+sqrt3 = sqrt(3)
+PHYSICAL_FLOOR = 1e-9
+harmony_constant = 1.111
+resonance_radius_m = 111.0
+```
+
+`c_bias` is a normalization chosen so that eq8 evaluates near 1. Its geometric origin is unconfirmed.
+
+Helper fields on a grid `theta` of length `N`:
+
+```
+E_k(theta) = c_bias + sin(k * theta) / phi**k
+T7(theta) = sqrt(cos(theta)**2 + sin(theta)**2 + 1 + 1)
+E_sum(theta) = E_1 + E_2 + E_3 + E_4 + E_5 + E_6
+eq8(N, bias=c_bias) = abs(trapezoid(E_sum_with_that_bias * T7, theta)) / (2*pi)
+eq5(N) = mean(gradient(cos(theta), theta))
+eq1(N) = max(min(abs(sin(theta))), PHYSICAL_FLOOR)
+```
+
+Fibonacci numbers use `F(0)=0`, `F(1)=1`, `F(n)=F(n-1)+F(n-2)`. Lucas numbers use `L(0)=2` and `L(n)=F(n-1)+F(n+1)`. The integer matrix power of `Q=[[1,1],[1,0]]` starts from the identity and multiplies `Q` exactly `n` times: `(a,b,c,d) <- (a+b, a, c+d, c)`. `det(Q^n) = a*d - b*c`.
+
+The floating matrix is `Q = numpy.array([[1.0, 1.0], [1.0, 0.0]])`.
+
+## 基底式の数値算法 / Base-equation algorithms
+
+Unless a line names another grid, `N=2000` and `theta = linspace(0, 2*pi, N)`.
+
+- eq1: `eq1(N)`.
+- eq2: `1 + epsilon * sin(theta_val)` with the pinned defaults.
+- eq3: the published scalar is `mean(E_k(theta))` with `k=1`. The catalog formula writes the field `E_k(theta)`; the verification scalar is the mean of that field.
+- eq4: integer `det(Q^n)` with `n=5`.
+- eq5: `eq5(N)`.
+- eq6: `1.0` if `numpy.isclose(sin(val), -sin(-val))` is true, otherwise `0.0`.
+- eq7: the first sample `T7(theta)[0]`.
+- eq8: `eq8(N)`.
+- eq9: `M(h)` is built from the SHA-256 of `input_text`. Encode the text as UTF-8, compute `digest = hashlib.sha256(utf8_bytes).hexdigest()`, then
+  ```
+  val_a = int(digest[0:8], 16) / 16**8
+  val_b = int(digest[8:16], 16) / 16**8
+  M = [[val_a, val_b], [val_b, -val_a]]
+  eq9 = ||M||_F * log(||M||_F + 1)
+  ```
+  `||M||_F` is `numpy.linalg.norm(M)` on that 2×2 array, which is the Frobenius norm. The default `input_text` is `Kindrithia_OSeirunessa`.
+- eq10: `abs(tanh(s) + tanh(-s * 1.111)) + PHYSICAL_FLOOR` with default `s=-0.5`.
+- eq11: if `radius_m > 111`, return `PHYSICAL_FLOOR * exp(-(radius_m-111)/10)`; otherwise return `1.111 * phi**(1 - (radius_m/111)**2)`. Default `radius_m=50`.
+- eq12: `eq8(N) - delta`, where the correction `delta` is
+  ```
+  eq9_default = eq9("Kindrithia_OSeirunessa")
+  eq10_shift = eq10 at sentiment_val = -0.8
+  eq11_origin = eq11 at radius_m = 0
+  delta = (eq10_shift / (eq9_default + eq11_origin)) * PHYSICAL_FLOOR
+  ```
+  eq12 does not use the default eq10 sentiment `-0.5` or the default eq11 radius `50`.
+- eq13: `F(n+1)*F(n-1) - F(n)**2 - (-1)**n` with `n=5`.
+- eq14: `abs(phi**2 - phi - 1)`.
+- eq15: `abs(round(Binet(n)) - F(n))` with `n=10` and `Binet(n) = (phi**n - (1-phi)**n) / sqrt(5)`. `round` is Python round-half-even to the nearest integer.
+- eq16: `phi**(-k)` with `k=6`.
+- eq17: `abs(F(n+1)/F(n) - phi)` with `n=20`.
+- eq18: maximum of `abs(F(n+1)*F(n-1) - F(n)**2 - (-1)**n)` for `n=1..n_max` with `n_max=12`.
+- eq19: `abs(phi*(phi-1) - 1)`.
+- eq20: `sum(phi**(-k) for k=1..k_max)` with `k_max=6`.
+- eq21: `L(n)` with `n=8`.
+- eq22: `abs(det(Q^n)**2 - 1)` with `n=5`.
+- eq23: `abs(phi + psi - 1)` with `psi = (1-sqrt(5))/2`.
+- eq24: `abs(F(n) - F(n-1) - F(n-2))` with `n=12`.
+- eq25: `mean(sin(theta))`.
+- eq26: `mean(cos(theta))`. This is `numpy.mean`, not `trapezoid/2π`.
+- eq27: `max(abs(sin(theta)**2 + cos(theta)**2 - 1))`.
+- eq28: `abs(mean(E_1(theta)) - c_bias)`.
+- eq29: `abs(trapezoid(sin(k*theta), theta))` with `k=1`.
+- eq30: `sum(1/phi**k for k=1..6)`.
+- eq31: `abs(cos(val) - cos(-val))` with the pinned `val`.
+- eq32: `abs(sin(val) + sin(-val))` with the pinned `val`.
+- eq33: `sqrt(mean(sin(theta)**2))`. The RMS uses `numpy.mean`.
+- eq34: `abs(mean(E_sum(theta)) - 6*c_bias)`.
+- eq35: `max(abs(E_k(theta) - c_bias))` with `k=6`.
+- eq36: `mean(sin(theta)*cos(theta))`.
+- eq37: `trace(Q)`.
+- eq38: largest value of `sort(real(eigvals(Q)))`.
+- eq39: smallest value of `sort(real(eigvals(Q)))`.
+- eq40: `abs(max(abs(eigvals(Q^n))) - phi**n)` with `n=5` and `numpy.linalg.matrix_power`.
+- eq41: Frobenius norm `numpy.linalg.norm(Q, ord="fro")`.
+- eq42: `abs(phi**2 - phi - 1)`.
+- eq43: `det(Q)`.
+- eq44: `max(abs(Q@Q - Q - I))`.
+- eq45: `abs(a-F(n+1)) + abs(b-F(n)) + abs(c-F(n)) + abs(d-F(n-1))` from the integer power of `Q` with `n=5`.
+- eq46: `numpy.linalg.cond(Q)` with the default 2-norm.
+- eq47: `abs(trace(Q^n) - L(n))` with `n=6`.
+- eq48: `abs(product(svdvals(Q)) - abs(det(Q)))`.
+- eq49: `c_bias`.
+- eq50: `abs(6*c_bias*sqrt(3) - 1)`.
+- eq51: `eq8(N)`.
+- eq52: `abs(1/c_bias - 6*sqrt(3))`.
+- eq53: `eq8(N, bias=c_bias*scale)` with `scale=1.01`.
+- eq54: `abs(eq8(N) - 1)`.
+- eq55: `6*c_bias*sqrt(3)`.
+- eq56: `c_bias*sqrt(3)`.
+- eq57: `abs(eq8(N, bias=c_bias+delta) - 1)` with `delta=1e-4`.
+- eq58: `abs(6*c_bias*mean(T7(theta)) - 1)`.
+- eq59: `1/(6*sqrt(3))`.
+- eq60: `c_bias / PHYSICAL_FLOOR`.
+- eq61: `exp(-fatigue)` with `fatigue=0.2`.
+- eq62: `(1/phi)*exp(-fatigue)`.
+- eq63: `eq8(N)*exp(-PHYSICAL_FLOOR*fatigue)`.
+- eq64: `max(PHYSICAL_FLOOR, fatigue*PHYSICAL_FLOOR)`.
+- eq65: `1/(1+fatigue)`.
+- eq66: start at `energy=1`, then multiply `steps=8` times by `exp(-fatigue/steps)`.
+- eq67: `tanh(1-fatigue)`.
+- eq68: `phi**(-k)*exp(-fatigue)` with `k=3`.
+- eq69: product of `exp(-fatigue / phi**k)` for `k=1..6`.
+- eq70: `1 - exp(-1/(fatigue+PHYSICAL_FLOOR))`.
+- eq71: `abs(eq5(N))/(1+fatigue)`.
+- eq72: `min(abs(delta), PHYSICAL_FLOOR)`, using the same `delta` as eq12.
+- eq73: Pearson correlation `numpy.corrcoef(E_1, E_2)[0,1]`.
+- eq74: `mean(E_1(theta)) * mean(T7(theta))`.
+- eq75: `trapezoid(E_1(theta)*E_2(theta), theta)`.
+- eq76: `sum(mean(E_k(theta)**2) for k=1..6)`. Each average is `numpy.mean`.
+- eq77: `abs(eq8(N) - 6*c_bias*sqrt(3))`.
+- eq78: default eq2 at `theta=pi/4`, `epsilon=0.01`, plus `eq5(N)`.
+- eq79: weighted mean of `mean(E_k)` for `k=1..6` with weights `phi**(-k)`, computed as `dot(weights, means)/sum(weights)`.
+- eq80: `sum(abs(mean(E_k*E_{k+1})) for k=1..5)`.
+- eq81: `sum(F(k)*mean(sin(k*theta)) for k=1..6)`.
+- eq82: `mean(E_sum(theta)*T7(theta))`.
+- eq83: `abs(mean(sin(theta)+sin(2*theta)))`.
+- eq84: `sqrt(mean((E_1*E_2)**2))`. The RMS uses `numpy.mean`.
+- eq85: `eq8(points)` with the pinned `points=1000`. This grid is independent of the row `num_points=2000`.
+- eq86: `eq8(points)` with the pinned `points=2000`.
+- eq87: `abs(eq8(2000) - eq8(1000))`. The two grids are hard-coded.
+- eq88: `abs(eq5(2000) - eq5(1000))`. The two grids are hard-coded.
+- eq89: `max(abs(T7(linspace(0,2*pi,2000)) - sqrt(3)))`. The 2000-point grid is hard-coded.
+- eq90: `abs(eq8(N) - 6*c_bias*sqrt(3))`.
+- eq91: `2*pi/(N-1)`.
+- eq92: `eq1(2000)`. The 2000-point grid is hard-coded.
+- eq93: `abs(eq8(1000)-1) / (abs(eq8(2000)-1) + PHYSICAL_FLOOR)`. The two grids are hard-coded.
+- eq94: `numeric = gradient(cos(theta), theta)`, `analytic = -sin(theta)`, then `max(abs(numeric[1:-1] - analytic[1:-1]))`. The first and last samples are dropped. The slice is `slice(1, -1)`.
+- eq95: `abs(sin(0) - sin(2*pi))`.
+- eq96: `abs(mean(cos(theta)) - 0)`. The discrete average is `numpy.mean`.
+- eq97: `abs(sin(val)+sin(-val))` with the pinned `val`.
+- eq98: `abs(cos(val)-cos(-val))` with the pinned `val`.
+- eq99: `0.0` if eq6 is true at the pinned `val`, otherwise `1.0`.
+- eq100: `abs(trapezoid(gradient(cos(theta), theta), theta))`. The endpoint samples stay in this integral.
+- eq101: recompute the eq8 integrand on `theta[::-1]` and take `abs(forward - backward)`.
+- eq102: `abs(mean(sin(theta)**2 + cos(theta)**2) - 1)`.
+- eq103: `abs(det(Q^n) + det(Q^(n+1)))` with `n=5`.
+- eq104: `abs(phi*(1/phi) - 1)`.
+- eq105: `max(abs( (c_bias + sin(-k*theta)/phi**k) - (c_bias - sin(k*theta)/phi**k) ))` with `k=3`.
+- eq106: `numpy.var(T7(theta))` with the default `ddof=0`.
+- eq107: default eq2 at `+theta_val` and at `-theta_val`, then `abs(forward + backward - 2)`.
+- eq108: `abs(eq8(N) - eq12(N))`. eq12 uses the `delta` defined above.
+- eq109: `mean` of these seven absolute residuals, in this order: `eq13`, `eq14`, `eq27`, `eq50`, `eq54`, `eq97`, `eq104`. The catalog symbols `r_Cassini`, `r_phi`, `r_Pyth`, `r_bias`, `r_8`, `r_rev`, `r_round` are those seven values.
+- eq110: maximum of these seven absolute gaps, in this order: `eq18`, `eq34`, `eq77`, `eq100`, `eq102`, `eq106`, `eq108`. The catalog symbols `g_Cassini`, `g_field`, `g_8`, `g_cons`, `g_energy`, `g_T7`, `g_8,12` are those seven values.
+- eq111: `eq8(N) - min(eq109 + eq110, PHYSICAL_FLOOR)`.
+
+The 44 non-empty default parameter maps for eq1–eq111 are listed above. Every other equation in eq1–eq111 uses an empty parameter map. Correction rows also pin the base equation's default parameters.
 
 ## 補正格子 / Correction lattice
 
@@ -92,7 +270,7 @@ amplitude = 1e-3 * (1 + (mode % 17) / 17)
 
 `fixed_input` stores `num_points`, `family_index`, `mode`, `base_equation`, `base_parameters`, and the `.17g` strings of `t`, `phase`, and `amplitude`.
 
-Let `b` be the default evaluation of `eq{base_number}` at `num_points=2000`. Let `phi = (1+sqrt(5))/2`, `c_bias = 1/(6*sqrt(3))`, `sqrt3 = sqrt(3)`, `floor = 1e-9`. Division uses `safe_div(x, y) = x / y` unless `abs(y) < floor`, in which case the denominator is `copysign(floor, y or 1)`.
+Let `b` be the default evaluation of `eq{base_number}` at `num_points=2000`. Division uses `safe_div(x, y) = x / y` unless `abs(y) < PHYSICAL_FLOOR`, in which case the denominator is `copysign(PHYSICAL_FLOOR, y or 1)`.
 
 Family formulas, with `family_index` 0..10:
 
@@ -105,34 +283,49 @@ Family formulas, with `family_index` 0..10:
 6. `phase_rotation`: `b * cos(amplitude * phase) + amplitude * sin(phase)`
 7. `fibonacci_scale`: `b + amplitude * safe_div(sin(phase), phi)`
 8. `core_mix`: `(1 - amplitude) * b + amplitude * mean(eq1..eq8) * cos(phase)`
-9. `grid_decay`: `b * exp(-amplitude * t) + amplitude * floor * sin(phase)`
+9. `grid_decay`: `b * exp(-amplitude * t) + amplitude * PHYSICAL_FLOOR * sin(phase)`
 10. `composite_clip`: `b + amplitude * tanh(eq1 + safe_div(eq7, sqrt3) - 1 + c_bias * sin(phase))`
 
-`eq1`, `eq7`, `eq8`, and `mean(eq1..eq8)` are the default evaluations at `num_points=2000`.
+`eq1`, `eq7`, `eq8`, and `mean(eq1..eq8)` are the default evaluations at `num_points=2000`. `mean(eq1..eq8)` is the arithmetic mean of the eight scalar values.
 
 ## 許容差の測定 / Measured tolerance
 
 On this machine, Python 3.10.22 with NumPy 2.2.6 and Python 3.12.3 with NumPy 2.5.5 produced identical 12-significant-digit rows. Full binary64 values differed on 300 equations. The largest absolute difference was `4.45e-16`. The largest relative difference was `2.92e-16`. Rounding a full value to 12 significant digits changed it by at most `5.0e-12` relative and `5.0e-5` absolute. `atol=1e-11` and `rtol=1e-11` sit above those measured differences and the storage rounding.
 
-## 格子と数値積分 / Grid and quadrature
-
-The catalog default grid is `N = num_points = 2000`. The core bridge builds
-
-```
-theta = numpy.linspace(0, 2*pi, N)
-```
-
-Both endpoints are included. `N` must be an integer `>= 3`.
-
-Integrals use the trapezoid rule: `numpy.trapezoid` when that name exists, otherwise `numpy.trapz`. Discrete derivatives use `numpy.gradient(values, theta)`.
-
-The 44 non-empty default parameter maps for eq1–eq111 are listed above. Every other equation in eq1–eq111 uses an empty parameter map. Correction rows also pin the base equation's default parameters.
-
 ## 数値ダイジェスト / Numeric digest
 
 Always state `N` next to a digest. The structural catalog digest `3c1824a904eb0600050797139057d8a22bd2ba4ca33dabc4a39fda25a830c0bf` hashes formula text and integer metadata only. It is not a digest of evaluated values.
 
-The numeric digest at `N=2000` canonicalizes each value with 10 significant digits, round-half-even, `abs(x) < 1e-12` becoming `0.000000000e+00`, and `-0.0` normalized to `0.0` before formatting. The digest payload is canonical JSON of the frozen verification spec plus the expected canonical values only. Observed values and status are not included. Canonical JSON uses `sort_keys=True`, `separators=(',', ':')`, `ensure_ascii=False`, UTF-8, and `allow_nan=False`.
+The numeric digest at `N=2000` consumes each row's published `canonical` string. That string is the 10-significant-digit, round-half-even value of the full-precision evaluation. Rebuilding a digest from the 12-digit `expected_value` strings is not the published rule: on 51 rows, rounding the 12-digit string to 10 digits differs from rounding the full-precision value.
+
+The digest payload is canonical JSON of this object:
+
+```
+{
+  "spec": {
+    "num_points": 2000,
+    "significant_digits": 10,
+    "rounding": "round-half-even",
+    "zero_cutoff": "1e-12",
+    "negative_zero": "normalize -0.0 to 0.0 before formatting",
+    "mode_t": "(mode+1)/1000",
+    "mode_phase": "2*pi*t",
+    "mode_alpha": "1e-3*(1+(mode%17)/17)",
+    "grid": "linspace(0,2*pi,N) including both endpoints",
+    "quadrature": "trapezoid",
+    "derivative": "np.gradient",
+    "atol": "1e-11",
+    "rtol": "1e-11",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  "expected": [
+    {"id": "eq1", "canonical": "<row canonical>"},
+    {"id": "eq2", "canonical": "<row canonical>"}
+  ]
+}
+```
+
+The `expected` list follows equation order for the digest range. Observed values and status are not included. Canonical JSON uses `sort_keys=True`, `separators=(',', ':')`, `ensure_ascii=False`, UTF-8, and `allow_nan=False`. The digest is SHA-256 of that UTF-8 payload.
 
 The previous runtime digest `8795d0e3a4d4f8d413a5b5357aa813a5004c6279b560a5a7d3c7d0c242b0f66e` remains the older value-only digest at `N=2000`. The pinned digest in `verification/numeric_digests_n2000.json` is the spec-bound digest.
 
@@ -143,15 +336,6 @@ Per-row checks still use `atol` and `rtol`. They do not exact-compare binary64 v
 At `N=2000`, Python 3.10 and 3.12 differed at bit level on 300 equations, and all of those matched after the 10-significant-digit canonicalization used by the digest. At `N=10000`, a 3.10 difference was observed together with a different NumPy version, so that cause is not isolated.
 
 ## 定数と族の範囲 / Constants and family ranges
-
-```
-phi = (1 + sqrt(5)) / 2
-c_bias = 1 / (6 * sqrt(3))
-sqrt3 = sqrt(3)
-PHYSICAL_FLOOR = 1e-9
-```
-
-`c_bias` is a normalization chosen so that eq8 evaluates near 1. Its geometric origin is unconfirmed.
 
 Correction family ranges, each with 1000 modes:
 
@@ -181,13 +365,13 @@ Base catalog ranges:
 - conservation_gap: eq97–eq108
 - composite_hypothesis: eq109–eq111
 
-An independent reimplementation should reproduce the 48 spot vectors in `tests/fixtures/equation_spot_vectors.json` and the pinned digests in `verification/numeric_digests_n2000.json` at `N=2000`. Full-precision base values are in `verification/base_equations_n2000.json`.
+An independent reimplementation should reproduce the 48 spot vectors in `tests/fixtures/equation_spot_vectors.json` and the pinned digests in `verification/numeric_digests_n2000.json` at `N=2000`. Full-precision base values are in `verification/base_equations_n2000.json`. `tools/spec_recompute.py` is a spec-only recompute written from this note; it does not import the repository evaluators.
 
-The compact JSONL remains the per-row recompute layer. It is generated deterministically and published on Pages. The full formula-and-name export is not committed. Each compact row stores the fixed input, including `num_points` and every default parameter that changes the value, plus the expected value, significant digits, atol, rtol, epistemic label, and `physical_validity: NOT_VERIFIED`.
+The compact JSONL remains the per-row recompute layer. It is generated deterministically and published on Pages. The full formula-and-name export is not committed. Each compact row stores the fixed input, including `num_points` and every default parameter that changes the value, plus the expected value, the digest `canonical` string, the `.17g` value, significant digits, atol, rtol, epistemic label, and `physical_validity: NOT_VERIFIED`.
 
 ## 予算 / Budget
 
-A verification check should stay under 1 second and 70 MB RSS. Streaming evaluation, the numeric digest, and the spot-vector check are intended to stay inside that budget. The full 11,111-row export is generated on request and is not the committed verification basis.
+A verification check should stay under 1 second and 70 MB RSS. Here 70 MB means 70,000,000 bytes, which is 70 decimal megabytes. Linux `ru_maxrss` and `/proc` `VmHWM` report kibibytes. 70,000,000 bytes is 68,359 KiB. Streaming evaluation, the numeric digest, and the spot-vector check are intended to stay inside that budget. The full 11,111-row export is generated on request and is not the committed verification basis.
 
 ## Merkle root
 

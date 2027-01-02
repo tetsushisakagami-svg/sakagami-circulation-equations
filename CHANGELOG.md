@@ -6,13 +6,14 @@ Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
 ## v4.106 — 2027-01-02
 
-- Public pytest collection count: `11643`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts.
+- Public pytest collection count: `11648`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts.
 
 - Patch release after v4.105. This patch publishes a deterministic verification bundle for eq1–eq11111. Physical validity remains `NOT_VERIFIED`.
-- `tools/build_verification_bundle.py` writes `verification/equations_11111_verification.jsonl` and the same file under `docs/verification/` for GitHub Pages. Each row records a fixed input, the expected value, atol/rtol, the epistemic label, and `physical_validity: NOT_VERIFIED`.
-- `tools/verify_equation.py` recomputes one id, a range, or all rows and prints `REPRODUCED` or `MISMATCH`. `REPRODUCED` means numerical reproducibility only.
+- `tools/build_verification_bundle.py` writes `verification/equations_11111_verification.jsonl` and the same file under `docs/verification/` for GitHub Pages. Each row records a fixed input, the expected value, the 10-digit digest `canonical` string, the `.17g` value, atol/rtol, the epistemic label, and `physical_validity: NOT_VERIFIED`.
+- `tools/verify_equation.py` recomputes one id, a range, or all rows and prints `REPRODUCED` or `MISMATCH`. `--all` also checks `numeric_digests_n2000.json`. A truncated JSONL line is `MISMATCH` with reason `malformed row`. `REPRODUCED` means numerical reproducibility only.
 - The bundle manifest records file SHA-256 values and a Merkle root over the per-row SHA-256 values. `docs/equations_11111_manifest.json` publishes the catalog manifest on GitHub Pages.
-- `docs/equations_11111_spec.md` and `docs/verification.md` describe the generation rules, tolerances, and the meaning of `REPRODUCED`.
+- `docs/equations_11111_spec.md` and `docs/verification.md` describe the generation rules, per-equation algorithms, digest payload, tolerances, and the meaning of `REPRODUCED`.
+- An interrupt before the worker reports progress now keeps the planned `shards_total` instead of `0`. Some interrupt stops still wait several seconds for the worker to notice the signal and exit; that delay is an observed stop cost, not a completed PASS.
 - `llms.txt` adds a Terms section for shard-run status words and for `REPRODUCED`.
 - An interrupt that arrives after the requested shards finish now keeps the real `shards_done` and `shards_total` instead of `0/0`.
 - The Linux VM 1.008 record states 249 stalls and 2,812.389037 seconds as the definitive figures behind about 1,573,870 cases/s. Older stall figures stay marked as historical.

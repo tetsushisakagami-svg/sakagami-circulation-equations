@@ -139,8 +139,8 @@ def row_sha256(row: Mapping[str, Any]) -> str:
     return sha256_text(canonical_json(row_without_hash(row)))
 
 
-def merkle_root(leaf_hexes: Iterable[str]) -> str:
-    level = [bytes.fromhex(item) for item in leaf_hexes]
+def merkle_root_bytes(leaves: Iterable[bytes]) -> str:
+    level = list(leaves)
     if not level:
         raise ValueError("Merkle tree needs at least one leaf")
     while len(level) > 1:
@@ -151,6 +151,10 @@ def merkle_root(leaf_hexes: Iterable[str]) -> str:
             nxt.append(hashlib.sha256(level[index] + level[index + 1]).digest())
         level = nxt
     return level[0].hex()
+
+
+def merkle_root(leaf_hexes: Iterable[str]) -> str:
+    return merkle_root_bytes(bytes.fromhex(item) for item in leaf_hexes)
 
 
 def values_match(observed: float, expected: float, atol: float, rtol: float) -> bool:

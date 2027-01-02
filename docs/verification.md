@@ -23,9 +23,14 @@ python3 tools/verify_equation.py eq112 eq130
 python3 tools/verify_equation.py --all
 ```
 
-`--all` は検査件数、`REPRODUCED` 件数、`MISMATCH` 件数、JSONL の SHA-256、Merkle root を表示します。不一致があれば終了コードは 0 以外です。
+`--all` は検査件数、`REPRODUCED` 件数、`MISMATCH` 件数、JSONL の SHA-256、Merkle root、および `verification/numeric_digests_n2000.json` の `num_points` / spec / 14 digest を表示または照合します。不一致があれば終了コードは 0 以外です。切れた JSONL 行は `MISMATCH` と `malformed row` を出し、終了コードは 0 以外です。
 
-この環境での `--all` 実測は約 0.473 秒、子プロセスのピーク RSS は 94904 KB です。件数は回帰確認用であり、物理的妥当性の指標ではありません。
+この環境での `--all` 実測は次のとおりです。単位は decimal MB（1 MB = 1,000,000 bytes）です。Linux のピーク RSS は KiB で測り、bytes = KiB × 1024 として換算しました。70 MB 予算は 70,000,000 bytes です。
+
+- Python 3.10.22 / NumPy 2.2.6: 約 0.49 秒、ピーク RSS 46168–46248 KiB（47.276–47.358 MB）
+- Python 3.12.3 / NumPy 2.5.5: 約 0.43–0.45 秒、ピーク RSS 41032–41452 KiB（42.017–42.447 MB）
+
+件数は回帰確認用であり、物理的妥当性の指標ではありません。
 
 ## 許容差 / Tolerance
 
@@ -37,7 +42,7 @@ python3 tools/verify_equation.py --all
 
 検証出力は `exact`、`within_tolerance`、`exceeds_tolerance` を数えます。`exact` または `within_tolerance` の行は `REPRODUCED`、それ以外は `MISMATCH` です。`within tolerance` は浮動小数点の再現だけを意味し、数学的恒等や物理的妥当性ではありません。NaN と inf は拒否し、`MISMATCH` にします。`-0.0` は整形前に `0.0` にします。
 
-数値ダイジェストは、凍結した検証仕様と期待される正規化値だけを、正規 JSON でハッシュします。観測値と status は入れません。
+数値ダイジェストは、凍結した検証仕様と各行の `canonical` だけを、正規 JSON でハッシュします。payload のキーは `spec` と `expected` で、`expected` の各要素は `{"id": ..., "canonical": ...}` です。ダイジェストは 10 有効数字の `canonical` を使い、12 有効数字の `expected_value` は使いません。観測値と status は入れません。
 
 ## ラベル / Labels
 

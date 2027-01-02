@@ -1,7 +1,7 @@
 {
   "num_points": 2000,
   "rounding": "10 significant digits, round-half-even, abs(x)<1e-12 -> 0, -0.0 -> 0.0",
-  "digest_payload": "canonical JSON of frozen verification spec plus expected canonical values only",
+  "digest_payload": "canonical JSON of {\"spec\": asdict(SPEC), \"expected\": [{\"id\": row[\"id\"], \"canonical\": row[\"canonical\"]}, ...]}; the digest consumes the published 10-digit canonical string, not expected_value",
   "spec": {
     "num_points": 2000,
     "significant_digits": 10,

@@ -29,13 +29,17 @@ from verification_lib import (  # noqa: E402
     MERKLE_RULE,
     RTOL,
     SIGNIFICANT_DIGITS,
+    SPEC,
     TOLERANCE_REASON,
+    canonical_digest_value,
     canonical_expected,
     canonical_float,
     canonical_json,
+    digest_sha256,
     merkle_root,
     row_sha256,
     sha256_bytes,
+    spec_payload,
 )
 
 SOURCE_COMMIT = "00f31326295dc7f37a36d4e22a9d5f534732c2b2"
@@ -171,6 +175,8 @@ def build_rows() -> list[dict[str, Any]]:
             "physical_validity": "NOT_VERIFIED",
             "fixed_input": inputs,
             "expected_value": canonical_expected(value),
+            "canonical": canonical_digest_value(value),
+            "value_17g": canonical_float(value),
             "significant_digits": SIGNIFICANT_DIGITS,
             "atol": "1e-11",
             "rtol": "1e-11",
@@ -244,6 +250,69 @@ def build_manifest(rows: list[dict[str, Any]], jsonl_path: Path) -> dict[str, An
     return payload
 
 
+FAMILY_RANGES = (
+    ("additive_mode", 112, 1111),
+    ("multiplicative_damped", 1112, 2111),
+    ("golden_blend", 2112, 3111),
+    ("bias_sensitivity", 3112, 4111),
+    ("harmonic_mode", 4112, 5111),
+    ("eq8_residual", 5112, 6111),
+    ("phase_rotation", 6112, 7111),
+    ("fibonacci_scale", 7112, 8111),
+    ("core_mix", 8112, 9111),
+    ("grid_decay", 9112, 10111),
+    ("composite_clip", 10112, 11111),
+)
+
+
+def _digest_entries(rows: list[dict[str, Any]], start: int, end: int) -> list[dict[str, str]]:
+    return [{"id": row["id"], "canonical": row["canonical"]} for row in rows[start - 1 : end]]
+
+
+def build_numeric_digests(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Pin the 14 spec-bound digests from each row's published canonical string."""
+    payload = {
+        "num_points": SPEC.num_points,
+        "rounding": "10 significant digits, round-half-even, abs(x)<1e-12 -> 0, -0.0 -> 0.0",
+        "digest_payload": (
+            'canonical JSON of {"spec": asdict(SPEC), "expected": '
+            '[{"id": row["id"], "canonical": row["canonical"]}, ...]}; '
+            "the digest consumes the published 10-digit canonical string, not expected_value"
+        ),
+        "spec": spec_payload(SPEC),
+        "physical_validity": "NOT_VERIFIED",
+        "whole_set": {
+            "range": ["eq1", "eq11111"],
+            "num_points": SPEC.num_points,
+            "digest": digest_sha256(_digest_entries(rows, 1, 11111)),
+        },
+        "tiers": [
+            {
+                "id": "base",
+                "range": ["eq1", "eq111"],
+                "num_points": SPEC.num_points,
+                "digest": digest_sha256(_digest_entries(rows, 1, 111)),
+            },
+            {
+                "id": "corrections",
+                "range": ["eq112", "eq11111"],
+                "num_points": SPEC.num_points,
+                "digest": digest_sha256(_digest_entries(rows, 112, 11111)),
+            },
+        ],
+        "families": [
+            {
+                "id": family_id,
+                "range": [f"eq{start}", f"eq{end}"],
+                "num_points": SPEC.num_points,
+                "digest": digest_sha256(_digest_entries(rows, start, end)),
+            }
+            for family_id, start, end in FAMILY_RANGES
+        ],
+    }
+    return payload
+
+
 def write_outputs() -> dict[str, Any]:
     rows = build_rows()
     if len(rows) != EQUATION_COUNT:
@@ -253,9 +322,12 @@ def write_outputs() -> dict[str, Any]:
     manifest = build_manifest(rows, jsonl_path)
     manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     (BUNDLE_DIR / MANIFEST_NAME).write_text(manifest_text, encoding="utf-8")
+    digest_text = json.dumps(build_numeric_digests(rows), ensure_ascii=False, indent=2) + "\n"
+    (BUNDLE_DIR / "numeric_digests_n2000.json").write_text(digest_text, encoding="utf-8")
     DOCS_BUNDLE_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_BUNDLE_DIR / JSONL_NAME).write_bytes(jsonl_path.read_bytes())
     (DOCS_BUNDLE_DIR / MANIFEST_NAME).write_text(manifest_text, encoding="utf-8")
+    (DOCS_BUNDLE_DIR / "numeric_digests_n2000.json").write_text(digest_text, encoding="utf-8")
     catalog = (ROOT / "equations_11111_manifest.json").read_bytes()
     (ROOT / "docs" / "equations_11111_manifest.json").write_bytes(catalog)
     return manifest
