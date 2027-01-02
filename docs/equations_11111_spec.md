@@ -211,7 +211,7 @@ Unless a line names another grid, `N=2000` and `theta = linspace(0, 2*pi, N)`.
 - eq69: product of `exp(-fatigue / phi**k)` for `k=1..6`.
 - eq70: `1 - exp(-1/(fatigue+PHYSICAL_FLOOR))`.
 - eq71: `abs(eq5(N))/(1+fatigue)`.
-- <a id="eq72"></a>eq72: `min(abs(delta), PHYSICAL_FLOOR)`, using the same `delta` as eq12. The catalog symbol `delta_12` is completed by the eq12 definition.
+- <a id="eq72"></a>eq72: `min(abs(delta), PHYSICAL_FLOOR)`, where `delta = (eq10(-0.8) / (eq9("Kindrithia_OSeirunessa") + eq11(0))) * PHYSICAL_FLOOR`, `eq10(s) = abs(tanh(s) + tanh(-s * 1.111)) + PHYSICAL_FLOOR`, and `eq11(0) = 1.111 * phi**(1 - (0/111)**2)`. The catalog symbol `delta_12` is this `delta`.
 - eq73: Pearson correlation `numpy.corrcoef(E_1, E_2)[0,1]`.
 - eq74: `mean(E_1(theta)) * mean(T7(theta))`.
 - eq75: `trapezoid(E_1(theta)*E_2(theta), theta)`.
@@ -238,16 +238,16 @@ Unless a line names another grid, `N=2000` and `theta = linspace(0, 2*pi, N)`.
 - eq96: `abs(mean(cos(theta)) - 0)`. The discrete average is `numpy.mean`.
 - eq97: `abs(sin(val)+sin(-val))` with the pinned `val`.
 - eq98: `abs(cos(val)-cos(-val))` with the pinned `val`.
-- <a id="eq99"></a>eq99: `0.0` if eq6 is true at the pinned `val`, otherwise `1.0`. The catalog indicator `1_{eq6}` is completed by the eq6 algorithm.
+- <a id="eq99"></a>eq99: `0.0` if `numpy.isclose(sin(val), -sin(-val))` is true at the pinned `val`, otherwise `1.0`. The catalog indicator `1_{eq6}` is that predicate.
 - eq100: `abs(trapezoid(gradient(cos(theta), theta), theta))`. The endpoint samples stay in this integral.
-- eq101: recompute the eq8 integrand on `theta[::-1]` and take `abs(forward - backward)`.
+- eq101: `forward = eq8(N) = abs(trapezoid(E_sum(theta) * T7(theta), theta)) / (2*pi)`. Let `theta_rev = theta[::-1]`. On that reversed grid, `E_sum_rev = sum(c_bias + sin(k * theta_rev) / phi**k for k=1..6)` and `T7_rev = sqrt(cos(theta_rev)**2 + sin(theta_rev)**2 + 1 + 1)`. Then `backward = abs(trapezoid(E_sum_rev * T7_rev, theta_rev)) / (2*pi)`. The published value is `abs(forward - backward)`. The trapezoid is taken on the reversed grid, and both `forward` and `backward` include the absolute value and the `/(2*pi)` normalization.
 - eq102: `abs(mean(sin(theta)**2 + cos(theta)**2) - 1)`.
 - eq103: `abs(det(Q^n) + det(Q^(n+1)))` with `n=5`.
 - eq104: `abs(phi*(1/phi) - 1)`.
 - eq105: `max(abs( (c_bias + sin(-k*theta)/phi**k) - (c_bias - sin(k*theta)/phi**k) ))` with `k=3`.
 - eq106: `numpy.var(T7(theta))` with the default `ddof=0`.
 - eq107: default eq2 at `+theta_val` and at `-theta_val`, then `abs(forward + backward - 2)`.
-- eq108: `abs(eq8(N) - eq12(N))`. eq12 uses the `delta` defined above.
+- eq108: `abs(eq8(N) - (eq8(N) - delta))`, where `delta = (eq10(-0.8) / (eq9("Kindrithia_OSeirunessa") + eq11(0))) * PHYSICAL_FLOOR`.
 - <a id="eq109"></a>eq109: `mean` of these seven absolute residuals, in this order: `eq13`, `eq14`, `eq27`, `eq50`, `eq54`, `eq97`, `eq104`. The catalog symbols `r_Cassini`, `r_phi`, `r_Pyth`, `r_bias`, `r_8`, `r_rev`, `r_round` are those seven values.
 - <a id="eq110"></a>eq110: maximum of these seven absolute gaps, in this order: `eq18`, `eq34`, `eq77`, `eq100`, `eq102`, `eq106`, `eq108`. The catalog symbols `g_Cassini`, `g_field`, `g_8`, `g_cons`, `g_energy`, `g_T7`, `g_8,12` are those seven values.
 - <a id="eq111"></a>eq111: `eq8(N) - min(eq109 + eq110, PHYSICAL_FLOOR)`. The catalog symbols `r_109` and `g_110` are eq109 and eq110.

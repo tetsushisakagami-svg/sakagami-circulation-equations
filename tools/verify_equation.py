@@ -27,6 +27,8 @@ if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 
 from verification_lib import (  # noqa: E402
+    ATOL,
+    RTOL,
     SPEC,
     digest_sha256,
     merkle_root_bytes,
@@ -35,6 +37,19 @@ from verification_lib import (  # noqa: E402
     spec_payload,
     values_match,
 )
+
+PINNED_ATOL = SPEC.atol
+PINNED_RTOL = SPEC.rtol
+INCOMPLETE_FORMULAS = {
+    "eq12": "docs/equations_11111_spec.md#eq12",
+    "eq45": "docs/equations_11111_spec.md#eq45",
+    "eq57": "docs/equations_11111_spec.md#eq57",
+    "eq72": "docs/equations_11111_spec.md#eq72",
+    "eq99": "docs/equations_11111_spec.md#eq99",
+    "eq109": "docs/equations_11111_spec.md#eq109",
+    "eq110": "docs/equations_11111_spec.md#eq110",
+    "eq111": "docs/equations_11111_spec.md#eq111",
+}
 
 JSONL_PATH = ROOT / "verification" / "equations_11111_verification.jsonl"
 MANIFEST_PATH = ROOT / "verification" / "manifest.json"
@@ -120,10 +135,53 @@ def recompute(row: dict[str, Any], context: object | None = None) -> float:
     return float(evaluate_equation(number, context=ctx))
 
 
+def pinned_tolerance_error(row: dict[str, Any]) -> str | None:
+    if row.get("atol") != PINNED_ATOL or row.get("rtol") != PINNED_RTOL:
+        return (
+            f"tolerance_not_pinned atol={row.get('atol')!r} rtol={row.get('rtol')!r} "
+            f"expected_atol={PINNED_ATOL} expected_rtol={PINNED_RTOL}"
+        )
+    for key in ("tolerance", "abs_tol", "rel_tol"):
+        if key in row:
+            return f"tolerance_not_pinned unexpected_field={key}"
+    return None
+
+
+def sha256_equal(left: object, right: object) -> bool:
+    if not isinstance(left, str) or not isinstance(right, str):
+        return False
+    if len(left) != 64 or len(right) != 64:
+        return False
+    return left == right
+
+
 def classify_row(row: dict[str, Any], context: object | None = None) -> tuple[str, str, str]:
+    tolerance_error = pinned_tolerance_error(row)
+    if tolerance_error is not None:
+        return "exceeds_tolerance", "MISMATCH", f"{row.get('id', 'unknown')} MISMATCH {tolerance_error}"
+    if row.get("physical_validity") != "NOT_VERIFIED":
+        return (
+            "exceeds_tolerance",
+            "MISMATCH",
+            f"{row.get('id', 'unknown')} MISMATCH physical_validity={row.get('physical_validity')!r}",
+        )
+    expected_source = INCOMPLETE_FORMULAS.get(str(row.get("id")))
+    if expected_source is not None:
+        if row.get("formula_text_complete") is not False or row.get("normative_source") != expected_source:
+            return (
+                "exceeds_tolerance",
+                "MISMATCH",
+                f"{row['id']} MISMATCH elided_formula_not_marked",
+            )
+    elif row.get("formula_text_complete") is False:
+        return (
+            "exceeds_tolerance",
+            "MISMATCH",
+            f"{row.get('id', 'unknown')} MISMATCH unexpected_elided_formula",
+        )
     expected = float(row["expected_value"])
-    atol = float(row["atol"])
-    rtol = float(row["rtol"])
+    atol = ATOL
+    rtol = RTOL
     try:
         observed = recompute(row, context)
     except ValueError as exc:
@@ -138,14 +196,14 @@ def classify_row(row: dict[str, Any], context: object | None = None) -> tuple[st
     expected = normalize_zero(expected)
     abs_diff = abs(observed - expected)
     rel_diff = abs_diff / abs(expected) if expected != 0.0 else abs_diff
-    digest_ok = row.get("row_sha256") == row_sha256(row)
+    digest_ok = sha256_equal(row.get("row_sha256"), row_sha256(row))
     if observed == expected:
         band = "exact"
     elif values_match(observed, expected, atol, rtol):
         band = "within_tolerance"
     else:
         band = "exceeds_tolerance"
-    matched = band != "exceeds_tolerance" and digest_ok and row.get("physical_validity") == "NOT_VERIFIED"
+    matched = band != "exceeds_tolerance" and digest_ok
     if matched and row.get("formula_text_complete") is False:
         verdict = "REPRODUCED_FROM_SPEC"
     elif matched:
@@ -273,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
     leaves: list[bytes] = []
     canonicals: list[str | None] = []
     seen: set[int] = set()
+    expected_order = 1
     for lineno, row, error in iter_jsonl(JSONL_PATH):
         if error is not None or row is None:
             print(f"line{lineno} MISMATCH {error or 'malformed row'}")
@@ -294,6 +353,15 @@ def main(argv: list[str] | None = None) -> int:
             mismatch += 1
             exceeds_tolerance += 1
         canonicals.append(row.get("canonical"))
+        if number in seen:
+            print(f"{row['id']} MISMATCH duplicate_row")
+            mismatch += 1
+            exceeds_tolerance += 1
+        if wanted is None and number != expected_order:
+            print(f"{row['id']} MISMATCH reordered_or_deleted_row expected=eq{expected_order}")
+            mismatch += 1
+            exceeds_tolerance += 1
+        expected_order += 1
         seen.add(number)
         if wanted is not None and number not in wanted:
             continue
@@ -317,12 +385,12 @@ def main(argv: list[str] | None = None) -> int:
             reproduced_from_spec += 1
         else:
             mismatch += 1
-    if wanted is not None:
-        for number in numbers or []:
-            if number not in seen:
-                print(f"eq{number} MISMATCH missing_row")
-                mismatch += 1
-                checked += 1
+    missing_range = numbers if wanted is not None else list(range(1, 11112))
+    for number in missing_range:
+        if number not in seen:
+            print(f"eq{number} MISMATCH missing_row")
+            mismatch += 1
+            checked += 1
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     file_digest = file_sha256_incremental(JSONL_PATH)
     root = merkle_root_bytes(leaves) if leaves else ""
@@ -378,10 +446,12 @@ def check_spec_recompute() -> bool:
         number = int(str(row["id"])[2:])
         observed = values[number - 1]
         expected = float(row["expected_value"])
-        atol = float(row["atol"])
-        rtol = float(row["rtol"])
         checked += 1
-        if not values_match(observed, expected, atol, rtol) and observed != expected:
+        if pinned_tolerance_error(row) is not None:
+            print(f"{row['id']} SPEC_MISMATCH tolerance_not_pinned")
+            mismatches += 1
+            continue
+        if not values_match(observed, expected, ATOL, RTOL) and observed != expected:
             print(f"{row['id']} SPEC_MISMATCH observed={observed!r} expected={expected!r}")
             mismatches += 1
     print(f"spec_recompute_checked={checked}")

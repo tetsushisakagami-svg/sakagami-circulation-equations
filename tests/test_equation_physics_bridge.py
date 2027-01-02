@@ -183,6 +183,15 @@ def test_alpha_zero_evaluates_each_family_formula_and_recovers_the_base():
         assert check_correspondence(number)["passed"] is True
 
 
+def test_eq8_correspondence_rejects_a_negative_residual(monkeypatch):
+    import equation_physics_bridge as bridge
+
+    monkeypatch.setattr(bridge, "evaluate_equation_111", lambda _number, **_params: 1.0 - 2e-5)
+    result = bridge.check_correspondence(8)
+    assert result["passed"] is False
+    assert result["observed"] < result["expected"]
+
+
 def test_near_zero_correspondences_reject_a_wrong_sign(monkeypatch):
     import equation_physics_bridge as bridge
 

@@ -44,6 +44,51 @@ def _resolve(target: str, source: Path) -> Path | None:
 HREF_RE = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 
 
+def _llms_link_targets(text: str) -> list[str]:
+    return LINK_RE.findall(text)
+
+
+def _repo_file_for_llms_target(target: str) -> Path | None:
+    target = target.split("#", 1)[0]
+    pages = "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/"
+    if target.startswith(pages):
+        relative = target[len(pages) :]
+        if relative in ("", "."):
+            return ROOT / "docs" / "index.html"
+        return ROOT / "docs" / relative
+    if target.startswith("https://") or target.startswith("http://"):
+        return None
+    if target.startswith("/"):
+        return None
+    return ROOT / target
+
+
+def test_every_llms_relative_link_and_pages_url_exists_in_the_repo():
+    text = (ROOT / "llms.txt").read_text(encoding="utf-8")
+    checked = 0
+    for target in _llms_link_targets(text):
+        path = _repo_file_for_llms_target(target)
+        if path is None:
+            continue
+        checked += 1
+        assert path.exists(), target
+    assert checked > 20
+    mapped = _repo_file_for_llms_target(
+        "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification.md"
+    )
+    assert mapped == ROOT / "docs" / "verification.md"
+    assert mapped.exists()
+    broken = _repo_file_for_llms_target("docs/verification-missing.md")
+    assert broken is not None
+    assert broken.exists() is False
+    # A Pages URL whose file is absent must fail the same existence check.
+    missing_pages = _repo_file_for_llms_target(
+        "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification-missing.md"
+    )
+    assert missing_pages is not None
+    assert missing_pages.exists() is False
+
+
 def test_llms_and_docs_links_resolve_inside_the_repo():
     sources = [ROOT / "llms.txt", ROOT / "docs" / "llms.txt"]
     sources.extend(sorted((ROOT / "docs").glob("*.md")))

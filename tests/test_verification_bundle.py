@@ -327,6 +327,39 @@ def test_pinned_digests_rebuild_from_published_jsonl_only():
     assert mismatched_rows == 51
 
 
+def test_eq101_from_spec_formula_matches_published_row():
+    import math
+
+    import numpy as np
+
+    spec = (ROOT / "docs" / "equations_11111_spec.md").read_text(encoding="utf-8")
+    assert "theta_rev = theta[::-1]" in spec
+    assert "E_sum_rev = sum(c_bias + sin(k * theta_rev) / phi**k for k=1..6)" in spec
+    assert "T7_rev = sqrt(cos(theta_rev)**2 + sin(theta_rev)**2 + 1 + 1)" in spec
+    assert "backward = abs(trapezoid(E_sum_rev * T7_rev, theta_rev)) / (2*pi)" in spec
+    assert "abs(forward - backward)" in spec
+    assert "recompute the eq8 integrand" not in spec
+
+    trapezoid = getattr(np, "trapezoid", None) or np.trapz
+    n = 2000
+    theta = np.linspace(0.0, 2.0 * math.pi, n)
+    phi = (1.0 + math.sqrt(5.0)) / 2.0
+    c_bias = 1.0 / (6.0 * math.sqrt(3.0))
+    e_sum = sum(c_bias + (np.sin(k * theta) / (phi ** k)) for k in range(1, 7))
+    t7 = np.sqrt(np.cos(theta) ** 2 + np.sin(theta) ** 2 + 1.0 + 1.0)
+    forward = abs(float(trapezoid(e_sum * t7, theta))) / (2.0 * math.pi)
+    theta_rev = theta[::-1]
+    e_sum_rev = sum(c_bias + (np.sin(k * theta_rev) / (phi ** k)) for k in range(1, 7))
+    t7_rev = np.sqrt(np.cos(theta_rev) ** 2 + np.sin(theta_rev) ** 2 + 1.0 + 1.0)
+    backward = abs(float(trapezoid(e_sum_rev * t7_rev, theta_rev))) / (2.0 * math.pi)
+    observed = abs(forward - backward)
+    row = _rows()[100]
+    assert row["id"] == "eq101"
+    expected = float(row["expected_value"])
+    assert abs(observed - expected) <= float(row["atol"]) + float(row["rtol"]) * abs(expected)
+    assert abs(observed - 4.0 * math.pi) > 1.0
+
+
 def test_incomplete_formulas_and_duplicates_are_marked():
     rows = {row["id"]: row for row in _rows()}
     incomplete = ("eq12", "eq45", "eq57", "eq72", "eq99", "eq109", "eq110", "eq111")
@@ -481,3 +514,162 @@ def test_reference_bundle_states_eq1_eq111_scope():
     assert "structure-only SHA-256" in llms
     assert "REPRODUCED" in llms
     assert "NOT_VERIFIED" in llms
+
+
+def _rewrite_row(number: int, mutate) -> tuple[str, str]:
+    original_jsonl = JSONL.read_text(encoding="utf-8")
+    original_docs = DOCS_JSONL.read_text(encoding="utf-8")
+    lines = original_jsonl.splitlines()
+    row = json.loads(lines[number - 1])
+    mutate(row)
+    sys.path.insert(0, str(ROOT / "tools"))
+    from verification_lib import row_sha256
+
+    row["row_sha256"] = row_sha256(row)
+    lines[number - 1] = json.dumps(row, sort_keys=True, separators=(",", ":"))
+    payload = "\n".join(lines) + "\n"
+    JSONL.write_text(payload, encoding="utf-8")
+    DOCS_JSONL.write_text(payload, encoding="utf-8")
+    return original_jsonl, original_docs
+
+
+def _verify_all() -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "verify_equation.py"), "--all"],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+def test_verifier_rejects_loosened_row_tolerances_even_with_a_recomputed_hash():
+    original_jsonl, original_docs = _rewrite_row(
+        2,
+        lambda row: row.update(
+            {
+                "atol": "1e-10",
+                "rtol": "1e-10",
+                "expected_value": f"{float(row['expected_value']) + 5e-11:.12g}",
+            }
+        ),
+    )
+    try:
+        completed = _verify_all()
+        assert completed.returncode == 1
+        assert "eq2 MISMATCH tolerance_not_pinned" in completed.stdout
+        assert "MISMATCH=" in completed.stdout
+        mismatch = int(completed.stdout.split("MISMATCH=")[1].splitlines()[0])
+        assert mismatch >= 1
+    finally:
+        JSONL.write_text(original_jsonl, encoding="utf-8")
+        DOCS_JSONL.write_text(original_docs, encoding="utf-8")
+
+
+def test_verifier_rejects_a_negative_shift_and_a_value_just_beyond_tolerance():
+    sys.path.insert(0, str(ROOT / "tools"))
+    from verify_equation import classify_row
+
+    from verification_lib import row_sha256
+    from verify_equation import recompute
+
+    row = json.loads(JSONL.read_text(encoding="utf-8").splitlines()[1])
+    observed = recompute(row)
+    limit = 1e-11 + 1e-11 * abs(observed)
+    negative = dict(row)
+    negative["expected_value"] = f"{observed - limit * 1.01:.17g}"
+    negative["row_sha256"] = row_sha256(negative)
+    band, verdict, line = classify_row(negative)
+    assert band == "exceeds_tolerance"
+    assert verdict == "MISMATCH"
+    assert "MISMATCH" in line
+    beyond = dict(row)
+    beyond["expected_value"] = f"{observed + limit * 1.01:.17g}"
+    beyond["row_sha256"] = row_sha256(beyond)
+    band, verdict, line = classify_row(beyond)
+    assert band == "exceeds_tolerance"
+    assert verdict == "MISMATCH"
+
+
+def test_verifier_compares_the_full_row_sha256():
+    sys.path.insert(0, str(ROOT / "tools"))
+    from verify_equation import classify_row, sha256_equal
+
+    row = json.loads(JSONL.read_text(encoding="utf-8").splitlines()[1])
+    digest = row["row_sha256"]
+    flipped = digest[:-1] + ("0" if digest[-1] != "0" else "1")
+    assert sha256_equal(digest, flipped) is False
+    assert sha256_equal(digest, digest[:16]) is False
+    tampered = dict(row)
+    tampered["row_sha256"] = flipped
+    _band, verdict, line = classify_row(tampered)
+    assert verdict == "MISMATCH"
+    assert "row_sha256_mismatch" in line
+
+
+def test_verifier_rejects_a_row_that_is_not_marked_not_verified():
+    sys.path.insert(0, str(ROOT / "tools"))
+    from verify_equation import classify_row
+
+    row = json.loads(JSONL.read_text(encoding="utf-8").splitlines()[1])
+    row["physical_validity"] = "VERIFIED"
+    _band, verdict, line = classify_row(row)
+    assert verdict == "MISMATCH"
+    assert "physical_validity" in line
+
+
+def test_values_match_uses_absolute_difference_and_the_pinned_width():
+    sys.path.insert(0, str(ROOT / "tools"))
+    from verification_lib import values_match
+
+    assert values_match(1.0 - 3e-11, 1.0, 1e-11, 1e-11) is False
+    assert values_match(1.0 + 2.1e-11, 1.0, 1e-11, 1e-11) is False
+    assert values_match(1.0 + 1.5e-11, 1.0, 1e-11, 1e-11) is True
+    source = (ROOT / "tools" / "verification_lib.py").read_text(encoding="utf-8")
+    assert "return abs(observed - expected) <= (atol + rtol * abs(expected))" in source
+
+
+def test_deleted_or_reordered_rows_are_counted_as_mismatch():
+    original = JSONL.read_text(encoding="utf-8")
+    original_docs = DOCS_JSONL.read_text(encoding="utf-8")
+    lines = original.splitlines()
+    try:
+        swapped = lines[:]
+        swapped[0], swapped[1] = swapped[1], swapped[0]
+        payload = "\n".join(swapped) + "\n"
+        JSONL.write_text(payload, encoding="utf-8")
+        DOCS_JSONL.write_text(payload, encoding="utf-8")
+        reordered = _verify_all()
+        assert reordered.returncode == 1
+        assert "MISMATCH reordered_or_deleted_row" in reordered.stdout
+        mismatch = int(reordered.stdout.split("MISMATCH=")[1].splitlines()[0])
+        assert mismatch >= 1
+
+        deleted = "\n".join(lines[:-1]) + "\n"
+        JSONL.write_text(deleted, encoding="utf-8")
+        DOCS_JSONL.write_text(deleted, encoding="utf-8")
+        missing = _verify_all()
+        assert missing.returncode == 1
+        assert "eq11111 MISMATCH missing_row" in missing.stdout
+        mismatch = int(missing.stdout.split("MISMATCH=")[1].splitlines()[0])
+        assert mismatch >= 1
+    finally:
+        JSONL.write_text(original, encoding="utf-8")
+        DOCS_JSONL.write_text(original_docs, encoding="utf-8")
+
+
+def test_verifier_requires_the_eight_elided_formula_markers():
+    sys.path.insert(0, str(ROOT / "tools"))
+    from verify_equation import INCOMPLETE_FORMULAS, classify_row
+
+    lines = JSONL.read_text(encoding="utf-8").splitlines()
+    for equation_id, source in INCOMPLETE_FORMULAS.items():
+        row = json.loads(lines[int(equation_id[2:]) - 1])
+        assert row["formula_text_complete"] is False
+        assert row["normative_source"] == source
+        broken = dict(row)
+        broken["formula_text_complete"] = True
+        _band, verdict, line = classify_row(broken)
+        assert verdict == "MISMATCH"
+        assert "elided_formula_not_marked" in line
