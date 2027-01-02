@@ -7,11 +7,11 @@ Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 ## v4.102 — 2027-01-02
 
 - Patch release after v4.101. `4.102` records the remaining council follow-up fixes. Equation-bridge metadata and the searchable index remain the v4.100 additions. v4.101 remains the 2027-01-02 audit-fix patch.
-- README citation labels now match the wording used elsewhere: 対話型の公式ホームページ, and 検索向け正規 URL（GitHub Pages）.
+- README citation labels now match the wording used elsewhere: 対話型の公式ホームページ, and 検索向け正規 URL（GitHub Pages）. The `docs/discoverability.html` meta description uses the same current labels.
 - The LibreTexts Kepler reference is a Markdown link. The URL returned HTTP 200 on 2027-01-02.
-- A `sharded_invariant_scale.py` run limited with `--max-shards` now reports `status=PARTIAL` and `shards_done/shards_total`. That partial result is not labelled PASS for the whole requested range. The default exit code stays 0 when the selected shards pass. `--require-complete` exits non-zero on a partial run.
+- A `sharded_invariant_scale.py` run limited with `--max-shards` now reports `status=PARTIAL` and `shards_done/shards_total`. That partial result is not labelled PASS for the whole requested range. The default exit code stays 0 when the selected shards pass. `--require-complete` rejects a partial run with exit code 3. A check failure still exits 1.
 - SIGINT or SIGTERM now ends a shard run with `status=INTERRUPTED`, `shards_done/shards_total`, the cases actually checked, and exit code 130. `cases_aborted` counts cases in a shard that was started and not finished. PARTIAL and INTERRUPTED runs set `all_checks_passed` to false and keep `checks_passed_in_completed_shards` separate.
-- Public pytest collection count: `11523`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts and from prototype pytest item counts.
+- Public pytest collection count: `11524`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts and from prototype pytest item counts.
 - Hypothesis outputs remain `仮説` / `NOT_VERIFIED`. Physical validity remains `NOT_VERIFIED`.
 - Past record `0.81649658` (`RESOLVED_INPUT_ERROR`) is retained.
 

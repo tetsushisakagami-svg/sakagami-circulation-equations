@@ -260,7 +260,7 @@ def test_partial_max_shards_is_labelled_partial_not_whole_range_pass():
         capture_output=True,
         text=True,
     )
-    assert strict.returncode != 0
+    assert strict.returncode == 3
     assert "status=PARTIAL" in strict.stdout
     assert "REJECTED: --require-complete, status=PARTIAL, shards 1/3" in strict.stderr
 
@@ -328,7 +328,7 @@ def test_interrupted_run_reports_interrupted_and_exits_130(monkeypatch, capsys):
     assert "INTERRUPTED:" in captured.err
 
 
-def test_forbidden_claim_marker_forces_fail(monkeypatch):
+def test_forbidden_claim_marker_forces_fail(monkeypatch, capsys):
     import sharded_invariant_scale as scale
 
     monkeypatch.setattr(scale, "FORBIDDEN_CLAIM_MARKERS", ("NOT_VERIFIED",))
@@ -336,3 +336,36 @@ def test_forbidden_claim_marker_forces_fail(monkeypatch):
     assert report["status"] == "FAIL"
     assert report["all_checks_passed"] is False
     assert any(item["name"] == "forbidden_claim_marker" for item in report["checks"])
+
+    code = scale.main(
+        [
+            "--verify",
+            "--json",
+            "--total-cases",
+            "100",
+            "--shard-size",
+            "100",
+        ]
+    )
+    captured = capsys.readouterr()
+    failed = json.loads(captured.out)
+    assert code == 1
+    assert failed["status"] == "FAIL"
+    assert failed["all_checks_passed"] is False
+
+
+def test_cli_help_documents_exit_codes():
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "sharded_invariant_scale.py"), "--help"],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    help_text = completed.stdout
+    assert "Exit codes:" in help_text
+    assert "0    PASS" in help_text
+    assert "1    check failure or error" in help_text
+    assert "3    --require-complete rejected a PARTIAL run" in help_text
+    assert "130  interrupted by SIGINT or SIGTERM" in help_text

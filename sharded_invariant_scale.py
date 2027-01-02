@@ -24,6 +24,13 @@ offline-compatible.
 
 Run:
     python3 sharded_invariant_scale.py --verify --json
+
+Exit codes:
+    0    PASS for the requested range, or PARTIAL when --require-complete
+         is not set and the completed shards passed
+    1    check failure or error
+    3    --require-complete rejected a PARTIAL run
+    130  interrupted by SIGINT or SIGTERM
 """
 
 from __future__ import annotations
@@ -768,7 +775,18 @@ def verify_sharded_invariant_scale(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Exit codes:\n"
+            "  0    PASS for the requested range, or PARTIAL when "
+            "--require-complete is not set and the completed shards passed\n"
+            "  1    check failure or error\n"
+            "  3    --require-complete rejected a PARTIAL run\n"
+            "  130  interrupted by SIGINT or SIGTERM"
+        ),
+    )
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--total-cases", type=int, default=TARGET_MILESTONE)
@@ -777,7 +795,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--require-complete",
         action="store_true",
-        help="Exit non-zero when --max-shards leaves the run partial.",
+        help="Reject a PARTIAL run with exit code 3.",
     )
     args = parser.parse_args(argv)
 
@@ -825,6 +843,8 @@ def main(argv: list[str] | None = None) -> int:
             print("仮説 / NOT_VERIFIED / sharded coverage is not a physical proof")
         if report["status"] == "INTERRUPTED":
             return 130
+        if not report["checks_passed_in_completed_shards"]:
+            return 1
         if report["status"] == "PARTIAL":
             if args.require_complete:
                 print(
@@ -832,8 +852,8 @@ def main(argv: list[str] | None = None) -> int:
                     f"status=PARTIAL, shards {report['shards_done']}/{report['shards_total']}",
                     file=sys.stderr,
                 )
-                return 1
-            return 0 if report["checks_passed_in_completed_shards"] else 1
+                return 3
+            return 0
         if not report["all_checks_passed"]:
             return 1
         return 0
