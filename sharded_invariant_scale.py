@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Memory-efficient sharded invariant verification engine.
-Verification Laboratory v4.101
+Verification Laboratory v4.102
 
 This module splits a large deterministic case space into shards, streams
 each case through a generator, and checks numerical and governance
@@ -42,9 +42,9 @@ from sharded_run_guard import (
     validate_contiguous_unique_ranges,
 )
 
-LABORATORY_VERSION = "4.101"
-PACKAGE_VERSION = "4.101"
-PACKAGE_ID = "SHARDED-INVARIANT-SCALE-4.101"
+LABORATORY_VERSION = "4.102"
+PACKAGE_VERSION = "4.102"
+PACKAGE_ID = "SHARDED-INVARIANT-SCALE-4.102"
 AUTHOR = "Tetsushi Sakagami"
 
 RESONANCE = 1.111
@@ -536,6 +536,9 @@ def verify_sharded_invariant_scale(
         "shard_size": shard_size,
         "planned_shards": len(shards),
         "shards_executed": summary["shards_executed"],
+        "shards_done": summary["shards_executed"],
+        "shards_total": len(shards),
+        "partial": summary["shards_executed"] < len(shards),
         "cases_passed": summary["cases_passed"],
         "cases_failed": 0,
         "cases_aborted": 0,
@@ -552,6 +555,13 @@ def verify_sharded_invariant_scale(
         "passed_checks": passed_checks,
         "total_checks": len(checks),
         "all_checks_passed": passed_checks == len(checks),
+        "status": (
+            "FAIL"
+            if passed_checks != len(checks)
+            else "PARTIAL"
+            if summary["shards_executed"] < len(shards)
+            else "PASS"
+        ),
         "epistemic_label": HYPOTHESIS_LABEL,
         "physical_validity": PHYSICAL_VALIDITY,
         "physical_validity_established": False,
@@ -601,6 +611,7 @@ def verify_sharded_invariant_scale(
     for marker in FORBIDDEN_CLAIM_MARKERS:
         if marker in dumped:
             payload["all_checks_passed"] = False
+            payload["status"] = "FAIL"
             payload["checks"].append(
                 {"name": "forbidden_claim_marker", "passed": False, "detail": marker}
             )
@@ -620,6 +631,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--total-cases", type=int, default=TARGET_MILESTONE)
     parser.add_argument("--shard-size", type=int, default=DEFAULT_SHARD_SIZE)
     parser.add_argument("--max-shards", type=int, default=None)
+    parser.add_argument(
+        "--require-complete",
+        action="store_true",
+        help="Exit non-zero when --max-shards leaves the run partial.",
+    )
     args = parser.parse_args(argv)
     try:
         report = verify_sharded_invariant_scale(
@@ -632,7 +648,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
             else:
                 print(
-                    f"verify passed_checks={report['passed_checks']}/"
+                    f"verify status={report['status']} "
+                    f"shards_done={report['shards_done']}/"
+                    f"{report['shards_total']} "
+                    f"passed_checks={report['passed_checks']}/"
                     f"{report['total_checks']} cases_passed={report['cases_passed']} "
                     f"physical_validity={report['physical_validity']} "
                     f"sha256={report['sha256_digest']}"
@@ -640,13 +659,24 @@ def main(argv: list[str] | None = None) -> int:
                 for item in report["checks"]:
                     mark = "PASS" if item["passed"] else "FAIL"
                     print(f"  {mark} {item['name']}: {item['detail']}")
+                if report["partial"]:
+                    print(
+                        "PARTIAL: this run did not cover the whole shard range; "
+                        "it is not a PASS for the requested range."
+                    )
         else:
             print(
                 f"sharded invariant scale laboratory v{LABORATORY_VERSION} "
-                f"cases_passed={report['cases_passed']} shards={report['shards_executed']}"
+                f"status={report['status']} "
+                f"cases_passed={report['cases_passed']} "
+                f"shards_done={report['shards_done']}/{report['shards_total']}"
             )
             print("仮説 / NOT_VERIFIED / sharded coverage is not a physical proof")
-        return 0 if report["all_checks_passed"] else 1
+        if not report["all_checks_passed"]:
+            return 1
+        if args.require_complete and report["partial"]:
+            return 1
+        return 0
     except (TypeError, ValueError, RuntimeError, AssertionError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

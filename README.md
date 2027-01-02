@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。検索エンジン向けの正規 URL（canonical）は GitHub Pages [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) です。対話型の公式ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) で、検索向けの正規 URL ではありません。対話型サイトのホストは現在、応答ヘッダーに `x-robots-tag: noindex` を付けています（2027-01-02 の監査で観測）。そのため検索結果に載らないことがあります。一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v4.101 — Audit wording and label fixes。数値検算は選択した入力について実施。物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v4.102 — Council follow-up patch。数値検算は選択した入力について実施。物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **対話型の公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -471,6 +471,10 @@ python3 sakagami_equations_11111.py --hierarchy-json
 python3 sharded_invariant_scale.py --verify --json
 ```
 
+### Verification Laboratory v4.102 — Council follow-up patch
+
+Verification Laboratory v4.102 は、README の名称、LibreTexts の Markdown リンク、`--max-shards` の部分実行表示を直すパッチです。部分実行は `PARTIAL` と `shards_done/shards_total` を示し、要求範囲全体の PASS とは書きません。既定の終了コードは、選択したシャードが通れば 0 のままです。`--require-complete` は部分実行で非 0 を返します。
+
 ### Verification Laboratory v4.101 — Audit wording and label fixes
 
 Verification Laboratory v4.101 は、2027-01-02 の公開監査で指摘された正規 URL、テスト件数、台帳表示、guard ラベル、文書の食い違いを直すパッチです。4.100 からの機能追加ではなく、公開記録と実装の対応を合わせるための版です。
@@ -577,7 +581,7 @@ pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v4.101 時点の公開 pytest 収集件数は `pytest -q` で 11519 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v4.102 時点の公開 pytest 収集件数は `pytest -q` で 11520 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
@@ -624,8 +628,8 @@ Verification Laboratory v4.101 時点の公開 pytest 収集件数は `pytest -q
 
 人間の読者と検索・要約系ツールが同じ一次情報を辿れるように、次を揃えています。
 
-- 対話型の公式公開ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
-- 検索向け GitHub Pages 案内: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
+- 対話型の公式ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
+- 検索向け正規 URL（GitHub Pages）: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
 - 公開 GitHub: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
 - 機械可読要約: [llms.txt](llms.txt)、[machine_readable.json](machine_readable.json)、[VERSIONS.md](VERSIONS.md)
 - パッケージングと数学仕様: [pyproject.toml](pyproject.toml)、[MATH_SPEC.md](MATH_SPEC.md)

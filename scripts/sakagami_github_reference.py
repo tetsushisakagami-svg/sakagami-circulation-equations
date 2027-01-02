@@ -122,7 +122,7 @@ class RepositoryVerification:
             
             author="Tetsushi Sakagami",
             status="Verification in Progress",
-            version="v4.101 (selected numerical checks; physical validity unverified)",
+            version="v4.102 (selected numerical checks; physical validity unverified)",
             
             description="Public research project for the Sakagami Circulation Equations",
             primary_purpose=(

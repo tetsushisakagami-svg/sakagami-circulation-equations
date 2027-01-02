@@ -181,3 +181,80 @@ def test_cli_verify_json_emits_epistemic_disclaimer():
     repeat = verify_sharded_invariant_scale(total_cases=2500, shard_size=1000)
     assert repeat["batch_digest"] == report["batch_digest"]
     assert repeat["sha256_digest"] == digest
+    assert report["status"] == "PASS"
+    assert report["partial"] is False
+    assert report["shards_done"] == 3
+    assert report["shards_total"] == 3
+
+
+def test_partial_max_shards_is_labelled_partial_not_whole_range_pass():
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "sharded_invariant_scale.py"),
+            "--verify",
+            "--total-cases",
+            "2500",
+            "--shard-size",
+            "1000",
+            "--max-shards",
+            "1",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    summary = completed.stdout.splitlines()[0]
+    assert "status=PARTIAL" in summary
+    assert "shards_done=1/3" in summary
+    assert "status=PASS" not in summary
+    assert "PARTIAL:" in completed.stdout
+
+    json_run = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "sharded_invariant_scale.py"),
+            "--verify",
+            "--json",
+            "--total-cases",
+            "2500",
+            "--shard-size",
+            "1000",
+            "--max-shards",
+            "1",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert json_run.returncode == 0, json_run.stderr
+    report = json.loads(json_run.stdout)
+    assert report["status"] == "PARTIAL"
+    assert report["partial"] is True
+    assert report["shards_done"] == 1
+    assert report["shards_total"] == 3
+    assert report["all_checks_passed"] is True
+
+    strict = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "sharded_invariant_scale.py"),
+            "--verify",
+            "--total-cases",
+            "2500",
+            "--shard-size",
+            "1000",
+            "--max-shards",
+            "1",
+            "--require-complete",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert strict.returncode != 0
+    assert "status=PARTIAL" in strict.stdout

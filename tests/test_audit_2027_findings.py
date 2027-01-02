@@ -129,6 +129,7 @@ def test_pages_copies_and_citation_exist():
     assert "github.io/sakagami-circulation-equations" in citation
     history = "Laboratory v4.100 adds equation-bridge metadata"
     misattributed = "Laboratory v4.101 adds equation-bridge metadata"
+    misattributed_later = "Laboratory v4.102 adds equation-bridge metadata"
     for path in (
         ROOT / "MATH_SPEC.md",
         ROOT / "llms.txt",
@@ -137,6 +138,7 @@ def test_pages_copies_and_citation_exist():
         text = path.read_text(encoding="utf-8")
         assert history in text
         assert misattributed not in text
+        assert misattributed_later not in text
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert "## v4.101 — 2027-01-02" in changelog
     assert "2027-01-02 audit-fix patch" in changelog

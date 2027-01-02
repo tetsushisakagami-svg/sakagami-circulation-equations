@@ -4,6 +4,16 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v4.102 — 2027-01-02
+
+- Patch release after v4.101. `4.102` records the remaining council follow-up fixes. Equation-bridge metadata and the searchable index remain the v4.100 additions. v4.101 remains the 2027-01-02 audit-fix patch.
+- README citation labels now match the wording used elsewhere: 対話型の公式ホームページ, and 検索向け正規 URL（GitHub Pages）.
+- The LibreTexts Kepler reference is a Markdown link. The URL returned HTTP 200 on 2027-01-02.
+- A `sharded_invariant_scale.py` run limited with `--max-shards` now reports `status=PARTIAL` and `shards_done/shards_total`. That partial result is not labelled PASS for the whole requested range. The default exit code stays 0 when the selected shards pass. `--require-complete` exits non-zero on a partial run.
+- Public pytest collection count: `11520`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts and from prototype pytest item counts.
+- Hypothesis outputs remain `仮説` / `NOT_VERIFIED`. Physical validity remains `NOT_VERIFIED`.
+- Past record `0.81649658` (`RESOLVED_INPUT_ERROR`) is retained.
+
 ## v4.101 — 2027-01-02
 
 - 2027-01-02 audit-fix patch after v4.100. The laboratory convention has used hundredths for feature releases (`4.000`, `4.100`); `4.101` marks an audit-fix patch rather than a new feature layer. Equation-bridge metadata and the searchable index remain the v4.100 additions.

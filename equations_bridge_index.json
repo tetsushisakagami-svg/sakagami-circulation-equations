@@ -1,7 +1,7 @@
 {
   "name": "sakagami-circulation-equations-bridge-index",
-  "laboratory_version": "4.101",
-  "package_version": "4.101",
+  "laboratory_version": "4.102",
+  "package_version": "4.102",
   "equation_count": 11111,
   "full_row_dump": false,
   "physical_validity": "NOT_VERIFIED",
