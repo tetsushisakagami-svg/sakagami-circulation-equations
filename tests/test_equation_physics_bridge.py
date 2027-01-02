@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_package_version_is_4_100():
-    assert PACKAGE_VERSION == BRIDGE_VERSION == "4.105"
+    assert PACKAGE_VERSION == BRIDGE_VERSION == "4.106"
 
 
 def test_main_catalog_has_111_complete_records():
@@ -150,6 +150,8 @@ def test_compact_index_does_not_dump_11111_rows():
     assert index["full_row_dump"] is False
     assert len(index["main_equations"]) == 111
     assert len(index["correction_families"]) == 11
+    assert all(family["epistemic_label"] == "仮説" for family in index["correction_families"])
+    assert all(family["physical_validity"] == "NOT_VERIFIED" for family in index["correction_families"])
     assert index["physical_validity"] == "NOT_VERIFIED"
     dumped = json.dumps(index)
     assert "ALL_GREEN" not in dumped

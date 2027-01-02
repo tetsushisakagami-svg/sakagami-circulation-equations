@@ -51,4 +51,4 @@ iPhone上のPython実行環境Juno（Python 3.13）で、本リポジトリと�
 - 確かめたのは計算どうしの整合性だけです。式の物理的な正しさは確認していません（NOT_VERIFIED）。
 
 ## 今後
-後続の試作実行は [prototype_verification_runs_2026-12-31.md](prototype_verification_runs_2026-12-31.md) に分けて記録します。
+後続の試作実行は [prototype_verification_runs_2026-12-31.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/prototype_verification_runs_2026-12-31.md) に分けて記録します。

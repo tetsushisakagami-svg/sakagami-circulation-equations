@@ -1,0 +1,151 @@
+{
+  "num_points": 2000,
+  "rounding": "10 significant digits, round-half-even, abs(x)<1e-12 -> 0, -0.0 -> 0.0",
+  "digest_payload": "canonical JSON of frozen verification spec plus expected canonical values only",
+  "spec": {
+    "num_points": 2000,
+    "significant_digits": 10,
+    "rounding": "round-half-even",
+    "zero_cutoff": "1e-12",
+    "negative_zero": "normalize -0.0 to 0.0 before formatting",
+    "mode_t": "(mode+1)/1000",
+    "mode_phase": "2*pi*t",
+    "mode_alpha": "1e-3*(1+(mode%17)/17)",
+    "grid": "linspace(0,2*pi,N) including both endpoints",
+    "quadrature": "trapezoid",
+    "derivative": "np.gradient",
+    "atol": "1e-11",
+    "rtol": "1e-11",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  "physical_validity": "NOT_VERIFIED",
+  "whole_set": {
+    "range": [
+      "eq1",
+      "eq11111"
+    ],
+    "num_points": 2000,
+    "digest": "553c09b9f22665bbebbf9977da9cde7564f9075d3dfb290e2f66482fa5bf1b75"
+  },
+  "tiers": [
+    {
+      "id": "base",
+      "range": [
+        "eq1",
+        "eq111"
+      ],
+      "num_points": 2000,
+      "digest": "25dac9d323f1e3eb8abdb78a5e63599fccd646c1c2e8149628585d34eacb897a"
+    },
+    {
+      "id": "corrections",
+      "range": [
+        "eq112",
+        "eq11111"
+      ],
+      "num_points": 2000,
+      "digest": "cdabf6f863c9dbfa45ae67cbed62640451e0c5c0ff4011de055366a2e5449b37"
+    }
+  ],
+  "families": [
+    {
+      "id": "additive_mode",
+      "range": [
+        "eq112",
+        "eq1111"
+      ],
+      "num_points": 2000,
+      "digest": "d4952ae90b97b59479b6d0118524e7a8f45cb662b8bd3e2bc9cb9da603af9e6c"
+    },
+    {
+      "id": "multiplicative_damped",
+      "range": [
+        "eq1112",
+        "eq2111"
+      ],
+      "num_points": 2000,
+      "digest": "a753370b5902b00f175f5795f14fb1062ecf33405b3c697642eb1d89e900a122"
+    },
+    {
+      "id": "golden_blend",
+      "range": [
+        "eq2112",
+        "eq3111"
+      ],
+      "num_points": 2000,
+      "digest": "107d658a52df1fafc6dd8b4bf9560fc678987a45db758061a03dd365f14b916d"
+    },
+    {
+      "id": "bias_sensitivity",
+      "range": [
+        "eq3112",
+        "eq4111"
+      ],
+      "num_points": 2000,
+      "digest": "4c56a12ae19343fc9c17416c552b1ea87a4de6680dc061002da26661c2094b1f"
+    },
+    {
+      "id": "harmonic_mode",
+      "range": [
+        "eq4112",
+        "eq5111"
+      ],
+      "num_points": 2000,
+      "digest": "2805c165c81f4040124beafbb9bdcb8eb1c01209e0cf2f572685ca9d0b814d40"
+    },
+    {
+      "id": "eq8_residual",
+      "range": [
+        "eq5112",
+        "eq6111"
+      ],
+      "num_points": 2000,
+      "digest": "7d2b8eda10c515007808e141ad2a28e6d4bc918a9a08fadf2d771aa96a08fdfb"
+    },
+    {
+      "id": "phase_rotation",
+      "range": [
+        "eq6112",
+        "eq7111"
+      ],
+      "num_points": 2000,
+      "digest": "191f11a5070700edf89af2224cc414046dabe5491c444ebd49b5c597fd8f134c"
+    },
+    {
+      "id": "fibonacci_scale",
+      "range": [
+        "eq7112",
+        "eq8111"
+      ],
+      "num_points": 2000,
+      "digest": "23547e097177e2feb65176f09fb337e5de1538d9be52def85e2d10cff8889d1d"
+    },
+    {
+      "id": "core_mix",
+      "range": [
+        "eq8112",
+        "eq9111"
+      ],
+      "num_points": 2000,
+      "digest": "cf5c66430f64966e26c6fa03276c8059fbda247ba9da3820d8b4816acc06e023"
+    },
+    {
+      "id": "grid_decay",
+      "range": [
+        "eq9112",
+        "eq10111"
+      ],
+      "num_points": 2000,
+      "digest": "0e0ef1af2b2287bdf705ee7f4b8408074ba54a6e187fddb995ba6eab7f912e4f"
+    },
+    {
+      "id": "composite_clip",
+      "range": [
+        "eq10112",
+        "eq11111"
+      ],
+      "num_points": 2000,
+      "digest": "a48c7c7e61f55f3b58db7d646ddba0dea5c17b3c7fabb2e80e220f016e0ff87c"
+    }
+  ]
+}

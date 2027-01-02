@@ -9,6 +9,7 @@ be conflated.
 from __future__ import annotations
 
 import json
+import os
 import math
 import subprocess
 import sys
@@ -762,6 +763,130 @@ def test_checked_and_aborted_counts_sum_to_the_requested_total():
     assert report["cases_aborted"] == 993
 
 
+def test_x7_interrupted_process_exit_code_is_exactly_130():
+    import signal
+    import time
+
+    proc = subprocess.Popen(
+        [
+            str(ROOT / "sharded_invariant_scale.py"),
+            "--verify",
+            "--json",
+            "--total-cases",
+            "400000",
+            "--shard-size",
+            "10000",
+        ],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    time.sleep(0.05)
+    if proc.poll() is None:
+        proc.send_signal(signal.SIGINT)
+    stdout, stderr = proc.communicate(timeout=5)
+    assert proc.returncode == 130, (proc.returncode, stdout, stderr)
+    assert "INTERRUPTED:" in stderr
+    if stdout.strip().startswith("{"):
+        report = json.loads(stdout)
+        assert report["status"] == "INTERRUPTED"
+        assert report["status"] != "PASS"
+
+
+def test_sigterm_flag_stop_records_exact_cases_aborted(monkeypatch, capsys):
+    import sharded_invariant_scale as scale
+
+    calls = {"n": 0}
+    real = scale.evaluate_case_invariants
+
+    def stop_after_seven(*args, **kwargs):
+        calls["n"] += 1
+        value = real(*args, **kwargs)
+        if calls["n"] == 7:
+            scale._on_interrupt(15, None)
+        return value
+
+    monkeypatch.setattr(scale, "evaluate_case_invariants", stop_after_seven)
+    code = scale.main(
+        ["--verify", "--json", "--total-cases", "2500", "--shard-size", "1000"]
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert code == 130
+    assert report["status"] == "INTERRUPTED"
+    assert report["cases_checked"] == 7
+    assert report["cases_aborted"] == 993
+    assert report["cases_aborted"] != 0
+    assert report["cases_aborted"] != 994
+    assert report["cases_aborted"] != 1000
+
+
+def test_x11_checked_plus_aborted_matches_started_shard_cases(monkeypatch, capsys):
+    import sharded_invariant_scale as scale
+
+    shards = scale.plan_shards(2500, shard_size=1000)
+    assert [shard.case_count for shard in shards] == [1000, 1000, 500]
+    assert sum(shard.case_count for shard in shards) == 2500
+
+    calls = {"n": 0}
+    real = scale.evaluate_case_invariants
+
+    def stop_after_1007(*args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] > 1007:
+            raise KeyboardInterrupt
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(scale, "evaluate_case_invariants", stop_after_1007)
+    code = scale.main(
+        ["--verify", "--json", "--total-cases", "2500", "--shard-size", "1000"]
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert code == 130
+    assert report["cases_checked"] + report["cases_aborted"] == 2000
+    assert report["cases_checked"] == 1007
+    assert report["cases_aborted"] == 993
+    assert report["shards_done"] == 1
+    assert report["shards_total"] == 3
+
+
+def interrupt_trial_failed(returncode, stdout, stderr) -> bool:
+    """Return True when an interrupted trial must be rejected."""
+    if returncode == 0:
+        return True
+    if stdout.strip().startswith("{"):
+        try:
+            report = json.loads(stdout)
+        except json.JSONDecodeError:
+            report = None
+        if report is not None and (
+            report.get("status") == "PASS" or report.get("all_checks_passed") is True
+        ):
+            return True
+        if report is not None and report.get("status") == "INTERRUPTED" and returncode != 130:
+            return True
+    if '"status": "PASS"' in stdout or "status=PASS" in stdout:
+        return True
+    if returncode == 130 and "INTERRUPTED:" not in stderr:
+        return True
+    return False
+
+
+def test_stress_verdict_rejects_exit_zero_and_pass():
+    assert interrupt_trial_failed(0, '{"status":"INTERRUPTED"}', "INTERRUPTED:")
+    assert interrupt_trial_failed(130, '{"status":"PASS","all_checks_passed":true}', "INTERRUPTED:")
+    assert interrupt_trial_failed(130, '{"status":"INTERRUPTED","all_checks_passed":true}', "INTERRUPTED:")
+    assert interrupt_trial_failed(1, '{"status":"INTERRUPTED"}', "INTERRUPTED:")
+    assert interrupt_trial_failed(130, "status=PASS", "INTERRUPTED:")
+    assert interrupt_trial_failed(130, '{"status":"INTERRUPTED"}', "")
+    assert not interrupt_trial_failed(
+        130,
+        '{"status":"INTERRUPTED","all_checks_passed":false}',
+        "INTERRUPTED:",
+    )
+
+
 def test_symmetry_atol_is_pinned_and_rejects_a_residual_just_outside():
     import sharded_invariant_scale as scale
 
@@ -811,6 +936,8 @@ def test_direct_exec_interrupt_cases_stop_below_a_full_run():
         elapsed = time.perf_counter() - started
         assert elapsed < 2.0
         assert proc.returncode != 0, (command[0], delay, proc.returncode, stdout, stderr)
+        if "INTERRUPTED:" in stderr:
+            assert proc.returncode == 130, (command[0], delay, proc.returncode, stdout, stderr)
         if stdout.strip().startswith("{"):
             report = json.loads(stdout)
             assert report.get("status") != "PASS"
@@ -837,6 +964,7 @@ def test_direct_exec_early_sigint_stops_quickly_without_pass_or_orphan():
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        start_new_session=True,
     )
     time.sleep(0.01)
     started = time.perf_counter()
@@ -861,9 +989,107 @@ def test_direct_exec_early_sigint_stops_quickly_without_pass_or_orphan():
         if not entry.name.isdigit():
             continue
         try:
-            status = (entry / "status").read_text(encoding="utf-8")
+            stat = (entry / "stat").read_text(encoding="utf-8")
         except OSError:
             continue
-        if f"PPid:\t{proc.pid}" in status or entry.name == str(proc.pid):
+        # /proc/<pid>/stat field 5 is the process group.
+        close = stat.rfind(")")
+        fields = stat[close + 2 :].split()
+        if len(fields) >= 3 and fields[2] == str(proc.pid):
             leftover.append(entry.name)
     assert leftover == []
+
+
+def _process_group_members(pgid: int) -> list[str]:
+    members = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text(encoding="utf-8")
+        except OSError:
+            continue
+        close = stat.rfind(")")
+        fields = stat[close + 2 :].split()
+        if len(fields) >= 3 and fields[2] == str(pgid):
+            members.append(entry.name)
+    return members
+
+
+def test_completed_interrupt_reports_real_shard_counts():
+    import signal
+    import time
+
+    command = [
+        str(ROOT / "sharded_invariant_scale.py"),
+        "--verify",
+        "--json",
+        "--total-cases",
+        "20",
+        "--shard-size",
+        "10",
+    ]
+    observed = 0
+    for index in range(80):
+        proc = subprocess.Popen(
+            command,
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
+        time.sleep(0.045 + (index % 10) * 0.002)
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGINT)
+        stdout, stderr = proc.communicate(timeout=5)
+        if proc.returncode != 130 or not stdout.strip().startswith("{"):
+            continue
+        report = json.loads(stdout)
+        if report.get("status") != "INTERRUPTED":
+            continue
+        if report.get("cases_checked") != 20 and "after the requested range finished" not in report.get("status_note", ""):
+            continue
+        observed += 1
+        assert report["shards_total"] == 2, report
+        assert report["shards_done"] == 2, report
+        assert report["shards_total"] != 0
+        if observed >= 1:
+            break
+    assert observed >= 1, "no completed interrupt race was observed"
+
+
+def test_supervisor_sigkill_does_not_leave_worker_processes():
+    import signal
+    import time
+
+    proc = subprocess.Popen(
+        [
+            str(ROOT / "sharded_invariant_scale.py"),
+            "--verify",
+            "--json",
+            "--total-cases",
+            "400000",
+            "--shard-size",
+            "10000",
+        ],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    time.sleep(0.05)
+    pgid = proc.pid
+    workers = [pid for pid in _process_group_members(pgid) if pid != str(proc.pid)]
+    assert workers, "supervisor started without a recorded worker pid"
+    os.kill(proc.pid, signal.SIGKILL)
+    proc.wait(timeout=2)
+    deadline = time.time() + 1.0
+    leftover = _process_group_members(pgid)
+    while leftover and time.time() < deadline:
+        time.sleep(0.05)
+        leftover = _process_group_members(pgid)
+    assert leftover == [], leftover
+    for pid in workers:
+        assert not Path(f"/proc/{pid}").exists()

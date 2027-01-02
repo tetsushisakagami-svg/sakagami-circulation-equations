@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Equation bridge catalog for Verification Laboratory v4.105.
+"""Equation bridge catalog for Verification Laboratory v4.106.
 
 This module records symbols, domains, SI dimensions, correspondences to
 known mathematics, and falsifiability notes for eq1-eq11111.
@@ -53,8 +53,8 @@ from sakagami_equations_11111 import (
 )
 from sakagami_equations_extension import SakagamiExtendedBridge
 
-PACKAGE_VERSION = "4.105"
-BRIDGE_VERSION = "4.105"
+PACKAGE_VERSION = "4.106"
+BRIDGE_VERSION = "4.106"
 DIMENSIONLESS = (0, 0, 0, 0, 0, 0)
 LENGTH = (0, 1, 0, 0, 0, 0)
 SI_BASIS = ("M", "L", "T", "Theta", "I", "N")
@@ -1503,6 +1503,8 @@ def compact_index() -> dict[str, Any]:
                 "correspondence_holds": family["correspondence"]["holds"],
                 "known_result": family["correspondence"]["known_result"],
                 "falsifiability_kind": family["falsifiability"]["kind"],
+                "epistemic_label": "仮説",
+                "physical_validity": "NOT_VERIFIED",
             }
             for family in FAMILY_METADATA.values()
         ],

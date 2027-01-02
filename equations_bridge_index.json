@@ -1,7 +1,7 @@
 {
   "name": "sakagami-circulation-equations-bridge-index",
-  "laboratory_version": "4.105",
-  "package_version": "4.105",
+  "laboratory_version": "4.106",
+  "package_version": "4.106",
   "equation_count": 11111,
   "full_row_dump": false,
   "physical_validity": "NOT_VERIFIED",
@@ -1612,7 +1612,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery of the base value at alpha=0. No physical law is claimed.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "multiplicative_damped",
@@ -1626,7 +1628,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery of the base value at alpha=0. No physical damping law is claimed.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "golden_blend",
@@ -1640,7 +1644,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery of the base value at alpha=0. The blend target phi/(1+t) is a written expression, not a physical law.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "bias_sensitivity",
@@ -1654,7 +1660,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery of the base value at alpha=0.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "harmonic_mode",
@@ -1668,7 +1676,9 @@
       "correspondence_status": "MATHEMATICAL_IDENTITY",
       "correspondence_holds": true,
       "known_result": "Pythagorean identity on the correction term, plus algebraic recovery at alpha=0.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "eq8_residual",
@@ -1682,7 +1692,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery at alpha=0 and at b=eq8.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "phase_rotation",
@@ -1696,7 +1708,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery of the base value at alpha=0. This is not a physical rotation law.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "fibonacci_scale",
@@ -1710,7 +1724,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery of the base value at alpha=0. Division by phi is a written scale, not a Fibonacci identity of the output.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "core_mix",
@@ -1724,7 +1740,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery of the base value at alpha=0.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "grid_decay",
@@ -1738,7 +1756,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery of the base value at alpha=0. The exponential is standard mathematics; a physical decay law is not claimed.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     },
     {
       "id": "composite_clip",
@@ -1752,7 +1772,9 @@
       "correspondence_status": "ALGEBRAIC_LIMIT_RECOVERY",
       "correspondence_holds": true,
       "known_result": "Algebraic recovery at alpha=0. Default eq7/sqrt(3)=1 is the eq7 identity.",
-      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS"
+      "falsifiability_kind": "NOT_CURRENTLY_FALSIFIABLE_AS_PHYSICS",
+      "epistemic_label": "仮説",
+      "physical_validity": "NOT_VERIFIED"
     }
   ],
   "lookup": "Use equation_bridge_record(N). eq1-eq111 have dedicated records. eq112-eq11111 inherit family metadata and the base equation 1+(mode%111).",

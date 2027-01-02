@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Python-vs-C99 exact cross-verification bridge for sharded invariant audits.
-Verification Laboratory v4.105
+Verification Laboratory v4.106
 
 This module compiles kernels/sharded_invariant_kernel.c with a strict C99
 warning line, runs the multi-threaded kernel, and cross-checks the results
@@ -78,9 +78,9 @@ import sharded_invariant_scale as _scale
 
 install_c99_interrupt_handlers()
 
-LABORATORY_VERSION = "4.105"
-PACKAGE_VERSION = "4.105"
-PACKAGE_ID = "C99-SHARDED-AUDIT-BRIDGE-4.105"
+LABORATORY_VERSION = "4.106"
+PACKAGE_VERSION = "4.106"
+PACKAGE_ID = "C99-SHARDED-AUDIT-BRIDGE-4.106"
 
 
 class C99AuditInterrupted(Exception):
@@ -541,6 +541,20 @@ def _c99_interrupted_report() -> dict[str, Any]:
         "INTERRUPTED: the C99 audit stopped before the requested range finished; "
         "it is not a PASS for the requested range."
     )
+    progress = dict(_scale._LAST_PROGRESS)
+    total_cases = TARGET_MILESTONE
+    shard_size = DEFAULT_SHARD_SIZE
+    argv = sys.argv[1:]
+    if "--total-cases" in argv:
+        index = argv.index("--total-cases")
+        if index + 1 < len(argv) and argv[index + 1].isdigit():
+            total_cases = int(argv[index + 1])
+    if "--shard-size" in argv:
+        index = argv.index("--shard-size")
+        if index + 1 < len(argv) and argv[index + 1].isdigit():
+            shard_size = int(argv[index + 1])
+    shards_total = (total_cases + shard_size - 1) // shard_size if shard_size > 0 else 0
+    shards_done = int(progress.get("shards_executed", 0))
     return {
         "package_id": PACKAGE_ID,
         "package_version": PACKAGE_VERSION,
@@ -552,6 +566,12 @@ def _c99_interrupted_report() -> dict[str, Any]:
         "physical_validity": "NOT_VERIFIED",
         "epistemic_label": "仮説",
         "status_note": note,
+        "shards_done": shards_done,
+        "shards_total": shards_total,
+        "cases_checked": int(progress.get("cases_checked", 0)),
+        "cases_aborted": int(progress.get("cases_aborted", 0)),
+        "total_cases_requested": total_cases,
+        "shard_size": shard_size,
     }
 
 

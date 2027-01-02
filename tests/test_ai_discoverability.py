@@ -41,13 +41,23 @@ def _resolve(target: str, source: Path) -> Path | None:
     return (source.parent / target).resolve()
 
 
+HREF_RE = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
+
+
 def test_llms_and_docs_links_resolve_inside_the_repo():
     sources = [ROOT / "llms.txt", ROOT / "docs" / "llms.txt"]
     sources.extend(sorted((ROOT / "docs").glob("*.md")))
+    sources.extend(sorted((ROOT / "docs").glob("*.html")))
     checked = 0
     for source in sources:
         text = source.read_text(encoding="utf-8")
-        for target in LINK_RE.findall(text):
+        targets = LINK_RE.findall(text) + HREF_RE.findall(text)
+        for target in targets:
+            if target.startswith("#") or target.startswith("mailto:"):
+                continue
+            assert target.startswith("https://") or target.startswith("http://"), (
+                f"{source.name} has a relative link: {target}"
+            )
             resolved = _resolve(target, source)
             if resolved is None:
                 continue

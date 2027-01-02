@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 CODATA 2022 reference constants and falsification exclusion-zone benchmark.
-Verification Laboratory v4.105
+Verification Laboratory v4.106
 
 This module evaluates the nine 1L Earth-sphere special bridges at
 CODATA-anchored test points. For each bridge it estimates the empirical
@@ -74,7 +74,7 @@ from earth_1l_special_bridge import (
     thermo_clausius_entropy_standard,
 )
 
-LABORATORY_VERSION = "4.105"
+LABORATORY_VERSION = "4.106"
 PACKAGE_VERSION = "3.300"
 PACKAGE_ID = "FALSIFICATION-BENCHMARK-3.300"
 AUTHOR = "Tetsushi Sakagami"

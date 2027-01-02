@@ -1,6 +1,6 @@
-# Scaling recipe — Verification Laboratory v4.105
+# Scaling recipe — Verification Laboratory v4.106
 
-`scaling_recipe.py` and `scaling_recipe_bridge.py` (`PACKAGE_VERSION = "4.105"`) prepare the v3.800 sharded invariant audit for a future `10^20`-case run. This laboratory did **not** execute `10^20` cases, a GPU kernel, Fugaku, or any external supercomputer.
+`scaling_recipe.py` and `scaling_recipe_bridge.py` (`PACKAGE_VERSION = "4.106"`) prepare the v3.800 sharded invariant audit for a future `10^20`-case run. This laboratory did **not** execute `10^20` cases, a GPU kernel, Fugaku, or any external supercomputer.
 
 Hypothesis outputs remain `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT`.
 

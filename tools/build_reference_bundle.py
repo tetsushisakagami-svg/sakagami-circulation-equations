@@ -72,8 +72,18 @@ def build_bundle() -> dict:
             "interactive_homepage": INTERACTIVE + "/",
             "interactive_homepage_canonical": False,
             "interactive_homepage_indexing": "x-robots-tag: noindex is sent platform-wide by the host",
+            "verification_bundle": PAGES + "/verification/equations_11111_verification.jsonl",
+            "verification_manifest": PAGES + "/verification/manifest.json",
+            "verification_notes": PAGES + "/verification.md",
+            "equations_11111_spec": PAGES + "/equations_11111_spec.md",
+            "catalog_11111_manifest": PAGES + "/equations_11111_manifest.json",
         },
         "equation_count": len(equations),
+        "scope": "eq1-eq111 only",
+        "scope_note": (
+            "This reference bundle covers the 111-equation catalog only. "
+            "The 11,111-equation verification rows are published separately."
+        ),
         "equations": equations,
     }
     canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
@@ -129,7 +139,7 @@ def render_llms_equation_section(bundle: dict) -> str:
         "## Core equations",
         "",
         "eq1–eq8 are selected-input numerical checks. Physical validity is NOT_VERIFIED.",
-        "eq9–eq111 are listed with stable anchors in the equation page.",
+        "eq9–eq111 are hypotheses (`仮説` / `HYPOTHESIS`) listed with stable anchors in the equation page.",
         "",
     ]
     for item in bundle["equations"][:8]:
