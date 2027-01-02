@@ -52,3 +52,35 @@ def test_bridge_docs_state_limits():
     assert "NO_CORRESPONDENCE" in md
     assert "NOT_VERIFIED" in md and "NOT_VERIFIED" in html
     assert "0.81649658" in md
+
+
+def test_mutation_testing_record_is_linked_and_states_limits():
+    md = (ROOT / "docs" / "mutation_testing_2027-01-01.md").read_text(encoding="utf-8")
+    html = (ROOT / "docs" / "mutation_testing_2027-01-01.html").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    index = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    sitemap = (ROOT / "docs" / "sitemap.xml").read_text(encoding="utf-8")
+    llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
+    for text in (md, html):
+        assert "NOT_VERIFIED" in text
+        assert "EQUIVALENT-by-tolerance" in text
+        assert "17/18" in text
+        assert "30/35" in text
+        assert "38/58" in text
+        assert "24/24" in text
+        assert "ALL_GREEN" not in text
+        assert "観測" in text
+        assert "推論" in text
+    assert "mutation_testing_2027-01-01.md" in readme
+    assert "mutation_testing_2027-01-01.html" in index
+    assert "mutation_testing_2027-01-01.html" in sitemap
+    docs_llms = (ROOT / "docs" / "llms.txt").read_text(encoding="utf-8")
+    mutation_link = (
+        "[docs/mutation_testing_2027-01-01.md]"
+        "(https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/mutation_testing_2027-01-01.md)"
+    )
+    assert mutation_link in llms
+    assert mutation_link in docs_llms
+    assert llms == docs_llms
+    assert "table-wrap" in html
+    assert "overflow-x: auto" in html

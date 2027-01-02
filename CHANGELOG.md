@@ -4,6 +4,18 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v4.103 — 2027-01-02
+
+- Patch recorded as `4.103`. Open PR #52 uses `4.102`; this entry follows that patch. Equation-bridge metadata and the searchable index remain the v4.100 additions.
+- Public laboratory markers on this branch now read `4.103`: README status, GitHub Pages landing page, `laboratory_version`, `CITATION.cff`, and `llms.txt`. Module `LABORATORY_VERSION` constants that still say `4.101` stay at the current `main` values until the rebase onto v4.102.
+- Added regression tests that lock the 2027-01-01 mutation-test fixes: `check_odd_function` requires `True`; validation-suite residuals reject negative or NaN values; stored `backend_diff` rejects a negative value; `operator_consistency` / `reproducibility` require `True`; guard and mapper reject a mismatching separately given pin / expected SHA-256; `verified_compute` and `reference_check` reject `+1`, `-1`, `+0.001`, NaN, and sign flip on eq8 and eq7.
+- Tightened those locks so small loosenings also fail: residual limit `x1.000001`, `backend_diff` limit `1e-13`, eq8 tolerance widening, `== True`, `any` in the odd check, removed finiteness checks, removed `abs` on eq8, one-sided pin comparison, and prefix-only or case-sensitive expected SHA-256. Existing tolerances were not loosened. Validation-suite flags still accept `numpy.bool_` `True`, matching the current code.
+- Added `docs/mutation_testing_2027-01-01.md` and `docs/mutation_testing_2027-01-01.html`. Counts are taken from the 2027-01-01 observation records. Physical validity remains `NOT_VERIFIED`.
+- Added a short `llms.txt` overview, `llms-full.txt`, JSON-LD `Dataset` metadata, and citation-surface tests. Search metadata remains a citation aid, not a physical-validity claim.
+- Public pytest collection count on this branch: `11603`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts. After rebase onto main following PR #52, recount.
+- Hypothesis outputs remain `仮説` / `NOT_VERIFIED`. Physical validity remains `NOT_VERIFIED`.
+- Past record `0.81649658` (`RESOLVED_INPUT_ERROR`) is retained.
+
 ## v4.101 — 2027-01-02
 
 - 2027-01-02 audit-fix patch after v4.100. The laboratory convention has used hundredths for feature releases (`4.000`, `4.100`); `4.101` marks an audit-fix patch rather than a new feature layer. Equation-bridge metadata and the searchable index remain the v4.100 additions.

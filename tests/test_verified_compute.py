@@ -1,8 +1,11 @@
 import json
+import math
 import os
 import sys
 import unittest
 from unittest.mock import patch
+
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -62,6 +65,59 @@ class VerifiedComputeTests(unittest.TestCase):
         self.assertEqual([call.args[0] for call in bridge.call_args_list], [150, 200])
         self.assertTrue(result.converged)
         self.assertEqual(result.status, "VERIFIED")
+
+    def test_eq8_and_eq7_reject_offset_sign_flip_and_nan(self):
+        mutations = (
+            lambda value: value + 1,
+            lambda value: value - 1,
+            lambda value: value + 0.001,
+            lambda value: float("nan"),
+            lambda value: -value,
+        )
+        for mutate in mutations:
+            with patch.object(vc, "SakagamiEquationsBridge") as bridge:
+                bridge.return_value.eq8_holonomic_recirculation_integral.return_value = mutate(1.0)
+                eq8 = vc.verify_circulation_rate(num_points=100)
+            self.assertEqual(eq8.status, "FAILED", msg=f"eq8 accepted mutated value {eq8.value!r}")
+
+            with patch.object(vc, "SakagamiEquationsBridge") as bridge:
+                bridge.return_value.eq7_tensor_T7_norm.return_value = mutate(
+                    np.full(8, np.sqrt(3.0))
+                )
+                eq7 = vc.verify_tensor_norm(num_points=100)
+            self.assertEqual(eq7.status, "FAILED", msg=f"eq7 accepted mutated value {eq7.value!r}")
+
+    def _eq8_pair(self, coarse, fine):
+        with patch.object(vc, "SakagamiEquationsBridge") as bridge:
+            bridge.side_effect = [
+                unittest.mock.Mock(eq8_holonomic_recirculation_integral=lambda: coarse),
+                unittest.mock.Mock(eq8_holonomic_recirculation_integral=lambda: fine),
+            ]
+            return vc.verify_circulation_rate(num_points=100)
+
+    def test_eq8_tolerance_boundary_just_inside_and_outside(self):
+        tol = vc.DEFAULT_TOLERANCE
+        reference = vc.analytic_circulation_rate()
+        just_inside = math.nextafter(reference + tol, reference)
+        just_outside = math.nextafter(reference + tol, math.inf)
+        inside = self._eq8_pair(just_inside, just_inside)
+        self.assertEqual(inside.status, "VERIFIED")
+        self.assertLessEqual(inside.abs_error, inside.tolerance)
+
+        outside = self._eq8_pair(just_outside, just_outside)
+        self.assertEqual(outside.status, "FAILED")
+
+        # 許容を 10 倍すると 5e-6 が通る。既存許容は緩めない。
+        loosened = self._eq8_pair(reference + 5e-6, reference + 5e-6)
+        self.assertEqual(loosened.status, "FAILED")
+
+    def test_eq8_abs_required_when_coarse_and_fine_differ_in_sign(self):
+        # 粗い格子は解析値より下、細かい格子は上。abs が無いと符号付き差が
+        # 許容以下に見え、収束判定も崩れる。
+        reference = vc.analytic_circulation_rate()
+        result = self._eq8_pair(reference - 5e-6, reference + 5e-7)
+        self.assertEqual(result.status, "FAILED")
+        self.assertGreater(result.abs_error, result.tolerance)
 
 
 if __name__ == "__main__":

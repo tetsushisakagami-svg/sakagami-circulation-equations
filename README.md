@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。検索エンジン向けの正規 URL（canonical）は GitHub Pages [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) です。対話型の公式ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) で、検索向けの正規 URL ではありません。対話型サイトのホストは現在、応答ヘッダーに `x-robots-tag: noindex` を付けています（2027-01-02 の監査で観測）。そのため検索結果に載らないことがあります。一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v4.101 — Audit wording and label fixes。数値検算は選択した入力について実施。物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v4.103 — Mutation-test regression locks and citation surfaces。数値検算は選択した入力について実施。物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **対話型の公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -471,6 +471,10 @@ python3 sakagami_equations_11111.py --hierarchy-json
 python3 sharded_invariant_scale.py --verify --json
 ```
 
+### Verification Laboratory v4.103 — Mutation-test regression locks and citation surfaces
+
+Verification Laboratory v4.103 は、2027-01-01 の変異試験で見つかった判定の修正を回帰テストで固定し、検索・要約系ツールが一次情報を辿りやすくするための公開案内です。物理的意味は未検証です。公開 PR #52 が v4.102 を使う場合、この版はその後に続きます。
+
 ### Verification Laboratory v4.101 — Audit wording and label fixes
 
 Verification Laboratory v4.101 は、2027-01-02 の公開監査で指摘された正規 URL、テスト件数、台帳表示、guard ラベル、文書の食い違いを直すパッチです。4.100 からの機能追加ではなく、公開記録と実装の対応を合わせるための版です。
@@ -627,13 +631,15 @@ Verification Laboratory v4.101 時点の公開 pytest 収集件数は `pytest -q
 - 対話型の公式公開ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
 - 検索向け GitHub Pages 案内: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
 - 公開 GitHub: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
-- 機械可読要約: [llms.txt](llms.txt)、[machine_readable.json](machine_readable.json)、[VERSIONS.md](VERSIONS.md)
+- 機械可読要約: [llms.txt](llms.txt)、[llms-full.txt](llms-full.txt)、[machine_readable.json](machine_readable.json)、[CITATION.cff](CITATION.cff)、[VERSIONS.md](VERSIONS.md)
 - パッケージングと数学仕様: [pyproject.toml](pyproject.toml)、[MATH_SPEC.md](MATH_SPEC.md)
 - 静的ランディングページ: [docs/index.html](docs/index.html)（正規 URL は GitHub Pages）
 - 静的案内ページ: [docs/discoverability.html](docs/discoverability.html)
 - iPhone 長時間数値検算の観測記録: [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md)、[docs/iphone_challenge_2026-12-31.html](docs/iphone_challenge_2026-12-31.html)
 - 試作検証プログラムの後続実行記録: [docs/prototype_verification_runs_2026-12-31.md](docs/prototype_verification_runs_2026-12-31.md)、[docs/prototype_verification_runs_2026-12-31.html](docs/prototype_verification_runs_2026-12-31.html)
 - 式ブリッジ目録: [docs/equation_bridge_catalog.md](docs/equation_bridge_catalog.md)、[docs/equation_bridge_catalog.html](docs/equation_bridge_catalog.html)、[equations_bridge_index.json](equations_bridge_index.json)
+- 変異試験の記録（2027-01-01）: [docs/mutation_testing_2027-01-01.md](docs/mutation_testing_2027-01-01.md)、[docs/mutation_testing_2027-01-01.html](docs/mutation_testing_2027-01-01.html)
+- この記録追加後の公開 pytest 収集件数: 11603（回帰確認用。物理的妥当性の指標ではない）
 - クローラ向け: [docs/robots.txt](docs/robots.txt)、[docs/sitemap.xml](docs/sitemap.xml)
 - 点検スクリプト: `search_discoverability_playbook.py`（標準ライブラリのみ。SEO-01〜SEO-07 の手引きとローカル点検）
 
