@@ -483,6 +483,7 @@ Verification Laboratory v4.102 は、README の名称、LibreTexts の Markdown 
 | 1 | 検査失敗、または実行エラー |
 | 3 | `--require-complete` が PARTIAL 実行を拒否した |
 | 130 | SIGINT / SIGTERM で中断した（`INTERRUPTED`）。シャード後の集計中の中断でも JSON 報告を出す。C99 監査は Python 段階が中断したらスケールカーネルを始めない |
+| -2 | 監督プロセスが記録する前に SIGINT でプロセスが終了した |
 
 スクリプトを直接実行すると、先に `/bin/sh` の監督プロセスが起動する。監督プロセスは SIGINT / SIGTERM を記録し、中断を見た実行の PASS は転送しない。`python3 sharded_invariant_scale.py`、`python3 -B`、コンソールスクリプトは、監督プロセスより先に Python を起動する。その起動中に CPython が KeyboardInterrupt を握りつぶして処理を続けることがある。握りつぶされた信号はフラグにも pending にも残らない。この残りの窓では、終了コード 0 と PASS になり得る。その窓で観測した PASS は、要求した件数をすべて検査していた。手元の `python3` 起動 240 回では PASS が 2 回だった。直接実行の同じ窓では PASS は出ていない。ハンドラ設置前の信号は INTERRUPTED JSON を出せないことがある。このエンジンは単一プロセスで動く。
 

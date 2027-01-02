@@ -93,6 +93,7 @@ Exit codes:
     1    check failure or error
     3    --require-complete rejected a PARTIAL run
     130  interrupted by SIGINT or SIGTERM
+    -2   SIGINT ended the process before the supervisor recorded it
 
 Direct execution starts a /bin/sh supervisor before Python. That
 supervisor records SIGINT and SIGTERM and does not forward a PASS
@@ -1154,6 +1155,7 @@ def _run_cli(argv: list[str] | None) -> tuple[int, dict[str, Any] | None, bool]:
             "  1    check failure or error\n"
             "  3    --require-complete rejected a PARTIAL run\n"
             "  130  interrupted by SIGINT or SIGTERM\n"
+            "  -2   SIGINT ended the process before the supervisor recorded it\n"
             "Direct execution starts a shell supervisor that records SIGINT "
             "and SIGTERM. python3 and the console script start Python first; "
             "a KeyboardInterrupt swallowed during that startup can still "

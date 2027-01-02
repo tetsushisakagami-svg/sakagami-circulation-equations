@@ -46,6 +46,7 @@ Direct execution starts a `/bin/sh` supervisor before Python. The supervisor rec
 | 1 | Check failure or error |
 | 3 | `--require-complete` rejected a PARTIAL run |
 | 130 | Interrupted by SIGINT or SIGTERM |
+| -2 | SIGINT ended the process before the supervisor recorded it |
 
 ```bash
 python3 sharded_invariant_scale.py --verify --json

@@ -434,6 +434,7 @@ def test_cli_help_documents_exit_codes():
     assert "1    check failure or error" in help_text
     assert "3    --require-complete rejected a PARTIAL run" in help_text
     assert "130  interrupted by SIGINT or SIGTERM" in help_text
+    assert "-2   SIGINT ended the process before the supervisor recorded it" in help_text
     assert "shell supervisor" in help_text
     assert "may omit the JSON report" in help_text
 
@@ -499,23 +500,33 @@ def test_sigint_stress_never_exits_zero_or_reports_pass():
             proc.kill()
             stdout, stderr = proc.communicate()
             raise AssertionError(f"SIGINT at {delay}s did not stop the run")
-        assert proc.returncode != 0, (delay, proc.returncode, stdout, stderr)
-        assert proc.returncode in {130, -2, 2, 1} or proc.returncode != 0
-        if stdout.strip():
-            try:
-                report = json.loads(stdout)
-            except json.JSONDecodeError:
-                assert '"status": "PASS"' not in stdout
-                assert '"all_checks_passed": true' not in stdout
-            else:
-                assert report.get("status") != "PASS"
-                assert report.get("all_checks_passed") is not True
-                if report.get("status") == "INTERRUPTED":
-                    assert proc.returncode == 130
-                    assert report.get("partial") is True
-                    assert "INTERRUPTED:" in stderr
+        _assert_interrupted_trial(delay, proc.returncode, stdout, stderr)
         if delay >= 0.05 and proc.returncode == 130:
             assert "INTERRUPTED:" in stderr
+
+
+# Documented shard-CLI exit codes. -15 is omitted because it is not documented.
+_DOCUMENTED_EXIT_CODES = {0, 1, 3, 130, -2}
+
+
+def _assert_interrupted_trial(delay, returncode, stdout, stderr):
+    assert returncode != 0, (delay, returncode, stdout, stderr)
+    assert returncode in _DOCUMENTED_EXIT_CODES, (delay, returncode, stdout, stderr)
+    if stdout.strip():
+        try:
+            report = json.loads(stdout)
+        except json.JSONDecodeError:
+            assert '"status": "PASS"' not in stdout
+            assert '"all_checks_passed": true' not in stdout
+        else:
+            assert report.get("status") != "PASS", (delay, returncode, stdout, stderr)
+            assert report.get("all_checks_passed") is not True
+            if report.get("status") == "INTERRUPTED":
+                assert returncode == 130
+                assert report.get("partial") is True
+                assert "INTERRUPTED:" in stderr
+    else:
+        assert '"status": "PASS"' not in stdout
 
 
 def _sigint_trial(command, delay):
@@ -564,10 +575,8 @@ def test_direct_exec_sigint_window_never_exits_zero_or_reports_pass():
     delays = [0.005 + (index % 16) * 0.001 for index in range(48)]
     for delay in delays:
         passed, returncode, report, stdout, stderr = _sigint_trial(command, delay)
+        _assert_interrupted_trial(delay, returncode, stdout, stderr)
         assert not passed, (delay, returncode, stdout, stderr)
-        if report is not None:
-            assert report.get("status") != "PASS"
-            assert report.get("all_checks_passed") is not True
 
 
 def test_slow_sigint_window_records_python_startup_residual():
@@ -597,6 +606,7 @@ def test_slow_sigint_window_records_python_startup_residual():
     delays = [0.005 + (index % 16) * 0.001 for index in range(240)]
     for delay in delays:
         passed, returncode, report, stdout, stderr = _sigint_trial(direct, delay)
+        _assert_interrupted_trial(delay, returncode, stdout, stderr)
         assert not passed, (delay, returncode, stdout, stderr)
     python_pass = 0
     python_full = 0
