@@ -434,8 +434,8 @@ def test_cli_help_documents_exit_codes():
     assert "1    check failure or error" in help_text
     assert "3    --require-complete rejected a PARTIAL run" in help_text
     assert "130  interrupted by SIGINT or SIGTERM" in help_text
-    assert "before the interpreter starts" in help_text
-    assert "exits non-zero" in help_text
+    assert "shell supervisor" in help_text
+    assert "may omit the JSON report" in help_text
 
 
 def test_interrupted_report_sets_partial_and_remaining_aborted_cases():
@@ -472,9 +472,7 @@ def test_sigint_stress_never_exits_zero_or_reports_pass():
     import time
 
     delays = (0.0, 0.01, 0.03, 0.05, 0.1, 0.3)
-    # Direct execution uses the script shebang, python3 -S, so handlers
-    # can be installed before the site import. A signal before that still
-    # has to exit non-zero.
+    # Direct execution starts the shell supervisor before Python.
     command = [
         str(ROOT / "sharded_invariant_scale.py"),
         "--verify",
@@ -518,3 +516,98 @@ def test_sigint_stress_never_exits_zero_or_reports_pass():
                     assert "INTERRUPTED:" in stderr
         if delay >= 0.05 and proc.returncode == 130:
             assert "INTERRUPTED:" in stderr
+
+
+def _sigint_trial(command, delay):
+    import signal
+    import time
+
+    proc = subprocess.Popen(
+        command,
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    time.sleep(delay)
+    alive = proc.poll() is None
+    if alive:
+        proc.send_signal(signal.SIGINT)
+    try:
+        stdout, stderr = proc.communicate(timeout=20)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        stdout, stderr = proc.communicate()
+        raise AssertionError(f"SIGINT at {delay}s did not stop the run")
+    report = None
+    if stdout.strip().startswith("{"):
+        try:
+            report = json.loads(stdout)
+        except json.JSONDecodeError:
+            report = None
+    passed = alive and (
+        proc.returncode == 0 or (report is not None and report.get("status") == "PASS")
+    )
+    return passed, proc.returncode, report, stdout, stderr
+
+
+def test_direct_exec_sigint_window_never_exits_zero_or_reports_pass():
+    command = [
+        str(ROOT / "sharded_invariant_scale.py"),
+        "--verify",
+        "--json",
+        "--total-cases",
+        "120000",
+        "--shard-size",
+        "10000",
+    ]
+    delays = [0.005 + (index % 16) * 0.001 for index in range(48)]
+    for delay in delays:
+        passed, returncode, report, stdout, stderr = _sigint_trial(command, delay)
+        assert not passed, (delay, returncode, stdout, stderr)
+        if report is not None:
+            assert report.get("status") != "PASS"
+            assert report.get("all_checks_passed") is not True
+
+
+def test_slow_sigint_window_records_python_startup_residual():
+    import os
+
+    if os.environ.get("SAKAGAMI_SLOW_INTERRUPT_STRESS") != "1":
+        pytest.skip("set SAKAGAMI_SLOW_INTERRUPT_STRESS=1 for the hundred-trial window")
+    direct = [
+        str(ROOT / "sharded_invariant_scale.py"),
+        "--verify",
+        "--json",
+        "--total-cases",
+        "80000",
+        "--shard-size",
+        "10000",
+    ]
+    python_cmd = [
+        sys.executable,
+        str(ROOT / "sharded_invariant_scale.py"),
+        "--verify",
+        "--json",
+        "--total-cases",
+        "80000",
+        "--shard-size",
+        "10000",
+    ]
+    delays = [0.005 + (index % 16) * 0.001 for index in range(240)]
+    for delay in delays:
+        passed, returncode, report, stdout, stderr = _sigint_trial(direct, delay)
+        assert not passed, (delay, returncode, stdout, stderr)
+    python_pass = 0
+    python_full = 0
+    for delay in delays:
+        passed, returncode, report, stdout, stderr = _sigint_trial(python_cmd, delay)
+        if passed:
+            python_pass += 1
+            assert report is not None
+            assert report.get("cases_checked") == report.get("total_cases_requested")
+            python_full += 1
+    print(
+        f"python3 startup residual: {python_pass}/{len(delays)} PASS; "
+        f"full-range PASS count {python_full}"
+    )

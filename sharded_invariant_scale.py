@@ -1,4 +1,66 @@
-#!/usr/bin/env -S python3 -S
+#!/bin/sh
+''':'
+# Shell supervisor. Direct execution starts here, before Python. A SIGINT or
+# SIGTERM delivered to this process is recorded even if the Python worker
+# later exits 0. The worker is started separately so its stdout can be
+# withheld when this supervisor saw the interrupt.
+interrupted=0
+child=
+forward_int() {
+  interrupted=1
+  if [ -n "$child" ]; then
+    kill -INT "$child" 2>/dev/null || true
+  fi
+}
+forward_term() {
+  interrupted=1
+  if [ -n "$child" ]; then
+    kill -TERM "$child" 2>/dev/null || true
+  fi
+}
+trap forward_int INT
+trap forward_term TERM
+out=`mktemp`
+err=`mktemp`
+cleanup() {
+  rm -f "$out" "$err"
+}
+trap cleanup EXIT
+bflag=
+if [ "${SAKAGAMI_DONT_WRITE_BYTECODE:-}" = 1 ]; then
+  bflag=-B
+fi
+SAKAGAMI_SUPERVISED=1 python3 -S $bflag "$0" "$@" >"$out" 2>"$err" &
+child=$!
+status=0
+while kill -0 "$child" 2>/dev/null; do
+  wait "$child"
+  status=$?
+done
+wait "$child"
+status=$?
+cat "$err" >&2
+swallowed=0
+if grep -q "KeyboardInterrupt" "$err" && grep -q "Failed checking if argv\\[0\\] is an import path entry\\|Exception ignored" "$err"; then
+  swallowed=1
+fi
+if [ "$interrupted" -eq 1 ] || { [ "$status" -eq 0 ] && [ "$swallowed" -eq 1 ]; }; then
+  if [ "$status" -ne 0 ] && [ "$status" -ne 130 ]; then
+    :
+  fi
+  if grep -q '"status": "PASS"' "$out"; then
+    :
+  else
+    cat "$out"
+  fi
+  if ! grep -q "INTERRUPTED:" "$err"; then
+    echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range." >&2
+  fi
+  exit 130
+fi
+cat "$out"
+exit "$status"
+':'''
 # -*- coding: utf-8 -*-
 """
 Memory-efficient sharded invariant verification engine.
@@ -32,17 +94,20 @@ Exit codes:
     3    --require-complete rejected a PARTIAL run
     130  interrupted by SIGINT or SIGTERM
 
-A SIGINT or SIGTERM that arrives before the Python interpreter starts,
-or before this script installs its handlers, cannot produce the
-INTERRUPTED JSON report. That window still exits non-zero, commonly
-1 or -2. After the handlers are installed, an interrupted run exits
-130 and never reports PASS. The CLI restarts itself under python -S
-so the handlers are installed before the site import. This engine is
-single-process. If a worker process is started, the child ignores
-SIGINT so only the parent records the interrupt.
+Direct execution starts a /bin/sh supervisor before Python. That
+supervisor records SIGINT and SIGTERM and does not forward a PASS
+report if it saw the interrupt. `python3 sharded_invariant_scale.py`,
+`python3 -B`, and the console script start Python first. CPython can
+swallow a KeyboardInterrupt raised during that startup and continue.
+A swallowed startup interrupt leaves no flag and no pending signal,
+so the later supervisor cannot see it. In that residual window the
+run can exit 0 with a PASS report. The PASS reports observed in that
+window had checked the full requested range. A signal before the
+interpreter starts, or before the handlers are installed, may omit
+the INTERRUPTED JSON report. This engine is single-process. If a
+worker process is started, the child ignores SIGINT so only the
+parent records the interrupt.
 """
-
-from __future__ import annotations
 
 import os
 import signal
@@ -81,44 +146,26 @@ def ignore_sigint_in_child() -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)
 
 
-_BOOT_ENV = "_SAKAGAMI_SHARDED_BOOT"
+def _exec_shell_supervisor() -> None:
+    """Hand the CLI to the shell supervisor before the Python worker runs.
 
-
-def _reexec_without_site() -> None:
-    """Restart under python -S so handlers can be installed before site import.
-
-    A SIGINT that arrives while CPython is importing site can be deferred
-    until shutdown and then ignored, which previously let an interrupted run
-    exit 0 with a PASS report. python -S skips that import. The restarted
-    process installs handlers before importing site itself.
+    `python3 sharded_invariant_scale.py` and the console script start a Python
+    interpreter first. That first interpreter execs this file under /bin/sh.
+    The supervisor records SIGINT and SIGTERM and withholds a PASS report if
+    it saw the interrupt. The worker itself is started with python3 -S.
     """
-    if sys.flags.no_site and os.environ.get(_BOOT_ENV) == "1":
+    if os.environ.get("SAKAGAMI_SUPERVISED") == "1":
         return
-    os.environ[_BOOT_ENV] = "1"
+    if sys.flags.dont_write_bytecode:
+        os.environ["SAKAGAMI_DONT_WRITE_BYTECODE"] = "1"
     script = os.path.abspath(__file__)
-    os.execv(sys.executable, [sys.executable, "-S", script, *sys.argv[1:]])
-
-
-def _block_interrupt_signals() -> None:
-    """Hold SIGINT/SIGTERM until the restarted process installs handlers."""
-    if hasattr(signal, "pthread_sigmask"):
-        signal.pthread_sigmask(signal.SIG_BLOCK, [signal.SIGINT, signal.SIGTERM])
-
-
-def _unblock_interrupt_signals() -> None:
-    if hasattr(signal, "pthread_sigmask"):
-        signal.pthread_sigmask(signal.SIG_UNBLOCK, [signal.SIGINT, signal.SIGTERM])
+    os.execv("/bin/sh", ["/bin/sh", script, *sys.argv[1:]])
 
 
 def _bootstrap_cli_process() -> None:
     global _INTERRUPT_REQUESTED
-    # Block before re-exec so the restarted interpreter cannot receive SIGINT
-    # during its own startup. The mask survives exec. After handlers are
-    # installed, unblocking delivers any signal that arrived while blocked.
-    _block_interrupt_signals()
-    _reexec_without_site()
+    _exec_shell_supervisor()
     install_interrupt_handlers()
-    _unblock_interrupt_signals()
     try:
         import site
 
@@ -1107,8 +1154,11 @@ def _run_cli(argv: list[str] | None) -> tuple[int, dict[str, Any] | None, bool]:
             "  1    check failure or error\n"
             "  3    --require-complete rejected a PARTIAL run\n"
             "  130  interrupted by SIGINT or SIGTERM\n"
-            "A signal before the interpreter starts, or before the handlers "
-            "are installed, exits non-zero and may omit the JSON report."
+            "Direct execution starts a shell supervisor that records SIGINT "
+            "and SIGTERM. python3 and the console script start Python first; "
+            "a KeyboardInterrupt swallowed during that startup can still "
+            "exit 0 with PASS after checking the full requested range. "
+            "A signal before the handlers are installed may omit the JSON report."
         ),
     )
     parser.add_argument("--json", action="store_true")
