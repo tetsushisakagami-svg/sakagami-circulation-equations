@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from molecular_mapper_report import load_report
@@ -30,7 +31,10 @@ def test_search_canonical_is_github_pages():
         assert "tetsushisakagami-svg.github.io/sakagami-circulation-equations" in text
     assert "対話型の公式ホームページ" in readme
     assert 'hreflang="en"' not in index
-    assert "index.html" not in (ROOT / "docs" / "sitemap.xml").read_text(encoding="utf-8")
+    sitemap = (ROOT / "docs" / "sitemap.xml").read_text(encoding="utf-8")
+    assert "index.html" not in sitemap
+    assert "<lastmod>2027-01-02</lastmod>" in sitemap
+    assert "<lastmod>2027-01-01</lastmod>" not in sitemap
 
 
 def test_prototype_ledger_claims_are_screen_only():
@@ -101,7 +105,14 @@ def test_readme_status_and_retention_wording():
     assert "本リポジトリのコードはすべて GitHub 上で読める" in readme
     assert "永遠に保存" not in readme
     assert "記録を保持しています" in readme
-    assert "tetsushisakagami@icloud.com" not in readme
+    email_re = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+    allowed_suffixes = ("@users.noreply.github.com",)
+    unexpected = [
+        item
+        for item in email_re.findall(readme)
+        if not item.endswith(allowed_suffixes)
+    ]
+    assert unexpected == []
     assert "0.81649658" in readme
     assert "RESOLVED_INPUT_ERROR" in readme
 
@@ -129,6 +140,8 @@ def test_pages_copies_and_citation_exist():
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert "## v4.101 — 2027-01-02" in changelog
     assert "2027-01-02 audit-fix patch" in changelog
+    versions = (ROOT / "VERSIONS.md").read_text(encoding="utf-8")
+    assert "この v3.900 の行は、過去の記録をそのまま残すため重複したまま保持しています" in versions
 
 
 def test_mobile_tables_have_overflow_wrappers():
@@ -150,6 +163,7 @@ def test_published_pytest_count_matches_collection():
         check=True,
         capture_output=True,
         text=True,
+        timeout=600,
     )
     last = [line for line in collected.stdout.splitlines() if "collected" in line][-1]
     count = int(last.split()[0])
