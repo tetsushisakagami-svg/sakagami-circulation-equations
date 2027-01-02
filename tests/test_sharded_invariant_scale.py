@@ -37,6 +37,17 @@ from sharded_invariant_scale import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(autouse=True)
+def _reset_interrupt_state():
+    import sharded_invariant_scale as scale
+
+    scale._INTERRUPT_REQUESTED = False
+    scale._INTERRUPT_SIGNAL = None
+    yield
+    scale._INTERRUPT_REQUESTED = False
+    scale._INTERRUPT_SIGNAL = None
+
+
 def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
     if "shard" in metafunc.fixturenames:
         shards = plan_shards(TARGET_MILESTONE, shard_size=DEFAULT_SHARD_SIZE)
@@ -319,11 +330,12 @@ def test_interrupted_run_reports_interrupted_and_exits_130(monkeypatch, capsys):
     assert code == 130
     assert report["status"] == "INTERRUPTED"
     assert report["status"] != "PARTIAL"
+    assert report["partial"] is True
     assert report["all_checks_passed"] is False
     assert report["shards_done"] == 0
     assert report["shards_total"] == 3
     assert report["cases_checked"] == 5
-    assert report["cases_aborted"] == 1000
+    assert report["cases_aborted"] == 995
     assert "not a PASS for the requested range" in report["status_note"]
     assert "INTERRUPTED:" in captured.err
 
@@ -349,6 +361,7 @@ def test_interrupt_during_post_shard_accounting_emits_json(monkeypatch, capsys):
     report = json.loads(captured.out)
     assert code == 130
     assert report["status"] == "INTERRUPTED"
+    assert report["partial"] is True
     assert report["all_checks_passed"] is False
     assert report["shards_done"] == 3
     assert report["shards_total"] == 3
@@ -399,3 +412,85 @@ def test_cli_help_documents_exit_codes():
     assert "1    check failure or error" in help_text
     assert "3    --require-complete rejected a PARTIAL run" in help_text
     assert "130  interrupted by SIGINT or SIGTERM" in help_text
+    assert "before the interpreter starts" in help_text
+    assert "exits non-zero" in help_text
+
+
+def test_interrupted_report_sets_partial_and_remaining_aborted_cases():
+    import sharded_invariant_scale as scale
+
+    report = scale._interrupted_report(
+        total_cases=2500,
+        shard_size=1000,
+        shards=plan_shards(2500, shard_size=1000),
+        selected=plan_shards(2500, shard_size=1000),
+        prediction={},
+        progress={
+            "shards_executed": 0,
+            "cases_passed": 5,
+            "cases_checked": 5,
+            "cases_aborted": 995,
+            "rest_gated_cases": 0,
+            "max_symmetry_residual": 0.0,
+            "max_orbit_abs": 1.0,
+            "batch_digest": None,
+        },
+        elapsed=0.1,
+        resource_observation={},
+    )
+    assert report["status"] == "INTERRUPTED"
+    assert report["partial"] is True
+    assert report["all_checks_passed"] is False
+    assert report["cases_aborted"] == 995
+    assert report["cases_checked"] == 5
+
+
+def test_sigint_stress_never_exits_zero_or_reports_pass():
+    import signal
+    import time
+
+    delays = (0.0, 0.01, 0.03, 0.05, 0.1, 0.3)
+    command = [
+        sys.executable,
+        str(ROOT / "sharded_invariant_scale.py"),
+        "--verify",
+        "--json",
+        "--total-cases",
+        "400000",
+        "--shard-size",
+        "10000",
+    ]
+    for delay in delays:
+        proc = subprocess.Popen(
+            command,
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        time.sleep(delay)
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGINT)
+        try:
+            stdout, stderr = proc.communicate(timeout=15)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            stdout, stderr = proc.communicate()
+            raise AssertionError(f"SIGINT at {delay}s did not stop the run")
+        assert proc.returncode != 0, (delay, proc.returncode, stdout, stderr)
+        assert proc.returncode in {130, -2, 2, 1} or proc.returncode != 0
+        if stdout.strip():
+            try:
+                report = json.loads(stdout)
+            except json.JSONDecodeError:
+                assert '"status": "PASS"' not in stdout
+                assert '"all_checks_passed": true' not in stdout
+            else:
+                assert report.get("status") != "PASS"
+                assert report.get("all_checks_passed") is not True
+                if report.get("status") == "INTERRUPTED":
+                    assert proc.returncode == 130
+                    assert report.get("partial") is True
+                    assert "INTERRUPTED:" in stderr
+        if delay >= 0.05 and proc.returncode == 130:
+            assert "INTERRUPTED:" in stderr

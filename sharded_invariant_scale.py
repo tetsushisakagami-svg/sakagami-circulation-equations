@@ -31,16 +31,105 @@ Exit codes:
     1    check failure or error
     3    --require-complete rejected a PARTIAL run
     130  interrupted by SIGINT or SIGTERM
+
+A SIGINT or SIGTERM that arrives before the Python interpreter starts,
+or before this script installs its handlers, cannot produce the
+INTERRUPTED JSON report. That window still exits non-zero, commonly
+1 or -2. After the handlers are installed, an interrupted run exits
+130 and never reports PASS. The CLI restarts itself under python -S
+so the handlers are installed before the site import. This engine is
+single-process. If a worker process is started, the child ignores
+SIGINT so only the parent records the interrupt.
 """
 
 from __future__ import annotations
+
+import os
+import signal
+import sys
+
+# Installed before the heavier imports below. The handler only sets a flag.
+# The entry point decides the exit code from that flag last, so a late
+# interrupt cannot become PASS or exit 0.
+_INTERRUPT_REQUESTED = False
+_INTERRUPT_SIGNAL: int | None = None
+_HANDLERS_INSTALLED = False
+
+
+def interrupt_requested() -> bool:
+    return _INTERRUPT_REQUESTED
+
+
+def _on_interrupt(signum: int, frame: object) -> None:
+    global _INTERRUPT_REQUESTED, _INTERRUPT_SIGNAL
+    _INTERRUPT_REQUESTED = True
+    _INTERRUPT_SIGNAL = signum
+
+
+def install_interrupt_handlers() -> None:
+    """Install flag-only SIGINT/SIGTERM handlers once."""
+    global _HANDLERS_INSTALLED
+    if _HANDLERS_INSTALLED:
+        return
+    signal.signal(signal.SIGINT, _on_interrupt)
+    signal.signal(signal.SIGTERM, _on_interrupt)
+    _HANDLERS_INSTALLED = True
+
+
+def ignore_sigint_in_child() -> None:
+    """Worker initializer: children ignore SIGINT; the parent records it."""
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+
+_BOOT_ENV = "_SAKAGAMI_SHARDED_BOOT"
+
+
+def _reexec_without_site() -> None:
+    """Restart under python -S so handlers can be installed before site import.
+
+    A SIGINT that arrives while CPython is importing site can be deferred
+    until shutdown and then ignored, which previously let an interrupted run
+    exit 0 with a PASS report. python -S skips that import. The restarted
+    process installs handlers before importing site itself.
+    """
+    if sys.flags.no_site and os.environ.get(_BOOT_ENV) == "1":
+        return
+    os.environ[_BOOT_ENV] = "1"
+    script = os.path.abspath(__file__)
+    os.execv(sys.executable, [sys.executable, "-S", script, *sys.argv[1:]])
+
+
+def _bootstrap_cli_process() -> None:
+    global _INTERRUPT_REQUESTED
+    _reexec_without_site()
+    install_interrupt_handlers()
+    try:
+        import site
+
+        site.main()
+    except KeyboardInterrupt:
+        _INTERRUPT_REQUESTED = True
+    if interrupt_requested():
+        print(
+            "INTERRUPTED: the run stopped before the requested shard range finished; "
+            "it is not a PASS for the requested range.",
+            file=sys.stderr,
+        )
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(130)
+
+
+# `python3 sharded_invariant_scale.py` reaches this block before the imports
+# below. Restart under -S, then install handlers before importing site.
+if __name__ == "__main__":
+    _bootstrap_cli_process()
 
 import argparse
 import hashlib
 import json
 import math
-import signal
-import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from typing import Any, Iterator, Mapping, Sequence
@@ -377,6 +466,29 @@ class ShardRunInterrupted(Exception):
         self.progress = progress
 
 
+_LAST_PROGRESS: dict[str, Any] = {
+    "shards_executed": 0,
+    "cases_passed": 0,
+    "cases_checked": 0,
+    "cases_aborted": 0,
+    "rest_gated_cases": 0,
+    "max_symmetry_residual": 0.0,
+    "max_orbit_abs": 0.0,
+    "batch_digest": None,
+}
+
+
+def _remember_progress(progress: Mapping[str, Any]) -> None:
+    _LAST_PROGRESS.update(progress)
+
+
+def _raise_if_interrupted(progress: Mapping[str, Any] | None = None) -> None:
+    if progress is not None:
+        _remember_progress(progress)
+    if interrupt_requested():
+        raise ShardRunInterrupted(dict(_LAST_PROGRESS))
+
+
 def run_shard_batch(
     shards: Sequence[ShardSpec],
     max_shards: int | None = None,
@@ -404,6 +516,18 @@ def run_shard_batch(
             current_shard_cases = shard.case_count
             cases_checked_in_shard = 0
             for case_id, alpha, dim, fatigue, label, peg in iter_case_params(shard):
+                _raise_if_interrupted(
+                    {
+                        "shards_executed": shards_completed,
+                        "cases_passed": passed,
+                        "cases_checked": passed,
+                        "cases_aborted": current_shard_cases - cases_checked_in_shard,
+                        "rest_gated_cases": rest_gated,
+                        "max_symmetry_residual": max_symmetry_residual,
+                        "max_orbit_abs": max_orbit_abs,
+                        "batch_digest": None,
+                    }
+                )
                 ok, residual, orbit_abs, rest_active = evaluate_case_invariants(
                     case_id, alpha, dim, fatigue, label, peg
                 )
@@ -430,22 +554,39 @@ def run_shard_batch(
             "shards_started": shards_completed + (1 if unfinished else 0),
             "cases_passed": passed,
             "cases_checked": passed,
-            "cases_aborted": current_shard_cases if unfinished else 0,
+            "cases_aborted": (
+                current_shard_cases - cases_checked_in_shard if unfinished else 0
+            ),
             "cases_checked_in_unfinished_shard": cases_checked_in_shard if unfinished else 0,
             "rest_gated_cases": rest_gated,
             "max_symmetry_residual": max_symmetry_residual,
             "max_orbit_abs": max_orbit_abs,
             "batch_digest": None,
         }
+        _remember_progress(progress)
         raise ShardRunInterrupted(progress) from exc
-    digest = _batch_digest(
-        selected,
-        passed,
-        rest_gated,
-        max_symmetry_residual,
-        max_orbit_abs,
-    )
-    return {
+    try:
+        digest = _batch_digest(
+            selected,
+            passed,
+            rest_gated,
+            max_symmetry_residual,
+            max_orbit_abs,
+        )
+    except KeyboardInterrupt as exc:
+        progress = {
+            "shards_executed": shards_completed,
+            "cases_passed": passed,
+            "cases_checked": passed,
+            "cases_aborted": 0,
+            "rest_gated_cases": rest_gated,
+            "max_symmetry_residual": max_symmetry_residual,
+            "max_orbit_abs": max_orbit_abs,
+            "batch_digest": None,
+        }
+        _remember_progress(progress)
+        raise ShardRunInterrupted(progress) from exc
+    summary = {
         "shards_executed": len(selected),
         "cases_passed": passed,
         "cases_checked": passed,
@@ -455,6 +596,9 @@ def run_shard_batch(
         "max_orbit_abs": max_orbit_abs,
         "batch_digest": digest,
     }
+    _remember_progress(summary)
+    _raise_if_interrupted(summary)
+    return summary
 
 
 def _expected_rest_for_selected(selected: Sequence[ShardSpec]) -> int:
@@ -512,7 +656,7 @@ def _interrupted_report(
         "shards_executed": shards_done,
         "shards_done": shards_done,
         "shards_total": len(shards),
-        "partial": False,
+        "partial": True,
         "interrupted": True,
         "cases_passed": int(progress["cases_passed"]),
         "cases_checked": cases_checked,
@@ -556,12 +700,91 @@ def _interrupted_report(
     return payload
 
 
+def _early_interrupted_report(
+    total_cases: int | None = None,
+    shard_size: int | None = None,
+) -> dict[str, Any]:
+    """Build an INTERRUPTED report from the last recorded progress."""
+    note = (
+        "INTERRUPTED: the run stopped before the requested shard range finished; "
+        "it is not a PASS for the requested range."
+    )
+    progress = dict(_LAST_PROGRESS)
+    payload: dict[str, Any] = {
+        "package_id": PACKAGE_ID,
+        "package_version": PACKAGE_VERSION,
+        "laboratory_version": LABORATORY_VERSION,
+        "status": "INTERRUPTED",
+        "partial": True,
+        "interrupted": True,
+        "all_checks_passed": False,
+        "checks_passed_in_completed_shards": int(progress["shards_executed"]) > 0,
+        "shards_done": int(progress["shards_executed"]),
+        "shards_executed": int(progress["shards_executed"]),
+        "cases_passed": int(progress["cases_passed"]),
+        "cases_checked": int(progress["cases_checked"]),
+        "cases_failed": 0,
+        "cases_aborted": int(progress["cases_aborted"]),
+        "physical_validity": PHYSICAL_VALIDITY,
+        "epistemic_label": HYPOTHESIS_LABEL,
+        "status_note": note,
+        "note": note,
+    }
+    if total_cases is not None:
+        payload["total_cases_requested"] = total_cases
+    if shard_size is not None:
+        payload["shard_size"] = shard_size
+    try:
+        payload["sha256_digest"] = sha256_digest(payload)
+    except Exception:
+        payload["sha256_digest"] = None
+    return payload
+
+
+def write_interrupted_json_atomic(report: Mapping[str, Any]) -> str | None:
+    """Write the interrupted JSON via a temp file and rename."""
+    directory = tempfile.gettempdir()
+    final_path = os.path.join(
+        directory, f"sakagami-sharded-interrupted-{os.getpid()}.json"
+    )
+    fd = None
+    tmp_path = None
+    try:
+        fd, tmp_path = tempfile.mkstemp(
+            prefix="sakagami-interrupted-",
+            suffix=".json",
+            dir=directory,
+        )
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            fd = None
+            json.dump(report, handle, ensure_ascii=False, indent=2, allow_nan=False)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, final_path)
+        return final_path
+    except OSError:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+        return None
+
+
 def verify_sharded_invariant_scale(
     total_cases: int = TARGET_MILESTONE,
     shard_size: int = DEFAULT_SHARD_SIZE,
     max_shards: int | None = None,
 ) -> dict[str, Any]:
+    _raise_if_interrupted()
     shards = plan_shards(total_cases, shard_size=shard_size)
+    _raise_if_interrupted()
     selected = shards if max_shards is None else shards[:max_shards]
     expected_cases = sum(shard.case_count for shard in selected)
     prediction = {
@@ -638,9 +861,11 @@ def _completed_shard_report(
     started: float,
     resource_observation: Mapping[str, Any],
 ) -> dict[str, Any]:
+    _raise_if_interrupted(summary)
     elapsed = time.perf_counter() - started
     cases_per_second = (summary["cases_passed"] / elapsed) if elapsed > 0.0 else None
     expected_rest = _expected_rest_for_selected(selected)
+    _raise_if_interrupted(summary)
 
     checks = [
         {
@@ -826,7 +1051,25 @@ def _completed_shard_report(
     return payload
 
 
-def main(argv: list[str] | None = None) -> int:
+def _emit_interrupted(report: Mapping[str, Any] | None, *, json_output: bool) -> None:
+    payload = dict(report) if report is not None else _early_interrupted_report()
+    payload["status"] = "INTERRUPTED"
+    payload["partial"] = True
+    payload["all_checks_passed"] = False
+    payload["interrupted"] = True
+    path = write_interrupted_json_atomic(payload)
+    if json_output:
+        print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+    print(
+        "INTERRUPTED: the run stopped before the requested shard range finished; "
+        "it is not a PASS for the requested range.",
+        file=sys.stderr,
+    )
+    if path:
+        print(f"INTERRUPTED report: {path}", file=sys.stderr)
+
+
+def _run_cli(argv: list[str] | None) -> tuple[int, dict[str, Any] | None, bool]:
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -836,7 +1079,9 @@ def main(argv: list[str] | None = None) -> int:
             "--require-complete is not set and the completed shards passed\n"
             "  1    check failure or error\n"
             "  3    --require-complete rejected a PARTIAL run\n"
-            "  130  interrupted by SIGINT or SIGTERM"
+            "  130  interrupted by SIGINT or SIGTERM\n"
+            "A signal before the interpreter starts, or before the handlers "
+            "are installed, exits non-zero and may omit the JSON report."
         ),
     )
     parser.add_argument("--json", action="store_true")
@@ -850,81 +1095,124 @@ def main(argv: list[str] | None = None) -> int:
         help="Reject a PARTIAL run with exit code 3.",
     )
     args = parser.parse_args(argv)
-
-    def _on_sigterm(signum: int, frame: Any) -> None:
-        raise KeyboardInterrupt
-
-    previous_sigterm = signal.getsignal(signal.SIGTERM)
-    signal.signal(signal.SIGTERM, _on_sigterm)
-    try:
-        report = verify_sharded_invariant_scale(
-            total_cases=args.total_cases,
-            shard_size=args.shard_size,
-            max_shards=args.max_shards,
-        )
-        if args.json or args.verify:
-            if args.json:
-                print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
-                if report.get("status_note"):
-                    print(report["status_note"], file=sys.stderr)
-            else:
-                print(
-                    f"verify status={report['status']} "
-                    f"shards_done={report['shards_done']}/"
-                    f"{report['shards_total']} "
-                    f"passed_checks={report['passed_checks']}/"
-                    f"{report['total_checks']} cases_passed={report['cases_passed']} "
-                    f"cases_checked={report['cases_checked']} "
-                    f"physical_validity={report['physical_validity']} "
-                    f"sha256={report['sha256_digest']}"
-                )
-                for item in report["checks"]:
-                    mark = "PASS" if item["passed"] else "FAIL"
-                    print(f"  {mark} {item['name']}: {item['detail']}")
-                if report.get("status_note"):
-                    print(report["status_note"])
+    _raise_if_interrupted()
+    report = verify_sharded_invariant_scale(
+        total_cases=args.total_cases,
+        shard_size=args.shard_size,
+        max_shards=args.max_shards,
+    )
+    if interrupt_requested() or report.get("status") == "INTERRUPTED":
+        return 130, report, bool(args.json)
+    if args.json or args.verify:
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+            if report.get("status_note"):
+                print(report["status_note"], file=sys.stderr)
         else:
             print(
-                f"sharded invariant scale laboratory v{LABORATORY_VERSION} "
-                f"status={report['status']} "
-                f"cases_passed={report['cases_passed']} "
-                f"shards_done={report['shards_done']}/{report['shards_total']}"
+                f"verify status={report['status']} "
+                f"shards_done={report['shards_done']}/"
+                f"{report['shards_total']} "
+                f"passed_checks={report['passed_checks']}/"
+                f"{report['total_checks']} cases_passed={report['cases_passed']} "
+                f"cases_checked={report['cases_checked']} "
+                f"physical_validity={report['physical_validity']} "
+                f"sha256={report['sha256_digest']}"
             )
+            for item in report["checks"]:
+                mark = "PASS" if item["passed"] else "FAIL"
+                print(f"  {mark} {item['name']}: {item['detail']}")
             if report.get("status_note"):
                 print(report["status_note"])
-            print("仮説 / NOT_VERIFIED / sharded coverage is not a physical proof")
-        if report["status"] == "INTERRUPTED":
-            return 130
-        if not report["checks_passed_in_completed_shards"]:
-            return 1
-        if report["status"] == "PARTIAL":
-            if args.require_complete:
-                print(
-                    "REJECTED: --require-complete, "
-                    f"status=PARTIAL, shards {report['shards_done']}/{report['shards_total']}",
-                    file=sys.stderr,
-                )
-                return 3
-            return 0
-        if not report["all_checks_passed"]:
-            return 1
-        return 0
-    except KeyboardInterrupt:
-        # verify_sharded_invariant_scale converts an in-run interrupt into a
-        # report. A KeyboardInterrupt here means the stop arrived outside that
-        # conversion, so still exit 130 rather than dying without a status.
+    else:
         print(
-            "INTERRUPTED: the run stopped before the requested shard range finished; "
-            "it is not a PASS for the requested range.",
-            file=sys.stderr,
+            f"sharded invariant scale laboratory v{LABORATORY_VERSION} "
+            f"status={report['status']} "
+            f"cases_passed={report['cases_passed']} "
+            f"shards_done={report['shards_done']}/{report['shards_total']}"
         )
-        return 130
+        if report.get("status_note"):
+            print(report["status_note"])
+        print("仮説 / NOT_VERIFIED / sharded coverage is not a physical proof")
+    if not report["checks_passed_in_completed_shards"]:
+        return 1, report, bool(args.json)
+    if report["status"] == "PARTIAL":
+        if args.require_complete:
+            print(
+                "REJECTED: --require-complete, "
+                f"status=PARTIAL, shards {report['shards_done']}/{report['shards_total']}",
+                file=sys.stderr,
+            )
+            return 3, report, bool(args.json)
+        return 0, report, bool(args.json)
+    if not report["all_checks_passed"]:
+        return 1, report, bool(args.json)
+    return 0, report, bool(args.json)
+
+
+def main(argv: list[str] | None = None) -> int:
+    # Console-script entry points import this module before main(). Restart
+    # those CLI invocations under -S as well. Pytest calls main() with
+    # sys.argv pointing at pytest, so the test process is not replaced.
+    argv0 = os.path.basename(sys.argv[0]) if sys.argv else ""
+    if argv0 in {"sharded_invariant_scale.py", "sakagami-sharded-invariants"}:
+        _bootstrap_cli_process()
+    install_interrupt_handlers()
+    _LAST_PROGRESS.update(
+        {
+            "shards_executed": 0,
+            "cases_passed": 0,
+            "cases_checked": 0,
+            "cases_aborted": 0,
+            "rest_gated_cases": 0,
+            "max_symmetry_residual": 0.0,
+            "max_orbit_abs": 0.0,
+            "batch_digest": None,
+        }
+    )
+    exit_code = 1
+    report: dict[str, Any] | None = None
+    json_output = "--json" in (argv if argv is not None else sys.argv[1:])
+    interrupted_emitted = False
+    try:
+        exit_code, report, json_output = _run_cli(argv)
+        if report is not None and report.get("status") == "INTERRUPTED":
+            _emit_interrupted(report, json_output=json_output)
+            interrupted_emitted = True
+            exit_code = 130
+    except SystemExit:
+        raise
+    except (KeyboardInterrupt, ShardRunInterrupted) as exc:
+        if isinstance(exc, ShardRunInterrupted):
+            _remember_progress(exc.progress)
+        report = _early_interrupted_report()
+        _emit_interrupted(report, json_output=json_output)
+        interrupted_emitted = True
+        exit_code = 130
     except (TypeError, ValueError, RuntimeError, AssertionError) as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        return 1
-    finally:
-        signal.signal(signal.SIGTERM, previous_sigterm)
+        if interrupt_requested():
+            report = _early_interrupted_report()
+            _emit_interrupted(report, json_output=json_output)
+            interrupted_emitted = True
+            exit_code = 130
+        else:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            exit_code = 1
+    # Decide last from the interrupt flag. A late signal, including one that
+    # only surfaces as "Exception ignored" in a finalizer, must not exit 0.
+    if interrupt_requested():
+        if not interrupted_emitted:
+            _emit_interrupted(report if report and report.get("status") == "INTERRUPTED" else None, json_output=json_output)
+        return 130
+    return exit_code
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _exit_code = main()
+    if interrupt_requested():
+        _exit_code = 130
+    sys.stdout.flush()
+    sys.stderr.flush()
+    # Skip interpreter finalizers after the exit code is fixed. A late
+    # KeyboardInterrupt in a finalizer must not turn this into exit 0.
+    os._exit(_exit_code)
