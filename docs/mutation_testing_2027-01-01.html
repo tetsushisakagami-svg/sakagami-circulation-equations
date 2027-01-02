@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>変異試験の記録（2027年1月1日）</title>
+  <meta name="description" content="2027-01-01 の変異試験の観測記録。見逃しと修正、残る限界。物理的妥当性は NOT_VERIFIED。全件合格は主張しない。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/mutation_testing_2027-01-01.html">
+  <style>
+    body { font-family: "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif; line-height: 1.7; max-width: 52rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; color: #1c1915; background: #f7f4ee; }
+    a { color: #0b57d0; }
+    .note { background: #f3efe4; color: #6b3f12; padding: 0.8rem 1rem; border-radius: 0.6rem; }
+    .table-wrap { box-sizing: border-box; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; background: #fffdf8; font-size: 0.92rem; }
+    th, td { border: 1px solid #ddd4c4; padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }
+    th { background: #efe8da; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">GitHub Pages 案内へ戻る</a> · Markdown: <a href="mutation_testing_2027-01-01.md">mutation_testing_2027-01-01.md</a></p>
+  <h1>変異試験の記録（2027年1月1日）</h1>
+  <ul class="note">
+    <li><strong>区分:</strong> 観測。検出率など、測定件数から割った値は推論。</li>
+    <li><strong>目的:</strong> 公開リポジトリの照合コードが、意図的に壊した値を受け入れるかどうかを残す。</li>
+    <li><strong>前提:</strong> 対象ファイル・リポジトリ・実行中ジョブは変更していない。計算結果や格納値だけを、読み込んだプロセスのメモリ上で差し替えた。物理的な正しさは <code>NOT_VERIFIED</code>。</li>
+    <li><strong>一文要約:</strong> この記録は照合の見逃しと、その後に入れた判定の修正を残す観測メモであり、物理法則の証明ではない。</li>
+  </ul>
+  <p>English summary: On 2027-01-01, selected public checkers were mutated in memory only. Some bad values were accepted. Later public fixes tightened those checks. Near-zero sign flips inside tolerance remain indistinguishable by tolerance. Keyless hashes still accept a rebuilt body, hash, and anchor together; only a separately stored pin / expected SHA-256 catches that case. Physical correctness is <code>NOT_VERIFIED</code>.</p>
+  <p>物理的妥当性は <code>NOT_VERIFIED</code> です。この記録は全件合格を主張しません。件数は回帰確認用であり、物理的妥当性の指標ではありません。</p>
+
+  <h2>方法（観測）</h2>
+  <p>2027-01-01 に、公開コードの照合を4段階で試しました。</p>
+  <ol>
+    <li>Step A: <code>verified_compute.py</code>（01:19–01:21）。格子は軽量化のため <code>num_points=1000</code>。許容誤差は既定の <code>1e-6</code>。</li>
+    <li>Step B: <code>reference_check.py</code>（07:20–07:22）。格子は対象の既定どおり <code>num_points=10000</code>。許容誤差は対象の <code>TOL = 1e-9</code>。</li>
+    <li>Step C: <code>sakagami_core_validation_suite.py</code>（13:22–13:27）。格子は対象の既定どおり <code>mesh_grid=(128, 128, 128)</code>。</li>
+    <li>Step D: 署名台帳 / ハッシュ鎖の検証（19:28:45）。調べた範囲では、行ごとの署名、prev hash、ハッシュ鎖を検証する専用コードは見つからなかった。近い照合として <code>kindrithia_canonical_guard_v1_004.py</code> の <code>verify</code> と <code>molecular_mapper_report.py</code> の <code>load_report</code> を試した。</li>
+  </ol>
+  <p>微小誤差はいずれも <code>0.001</code>。1ずらしは、検証対象の計算結果 ±1 として入れた。格子点数 ±1 は、値が壊れるとは限らないため主集計に入れていない。</p>
+  <ul>
+    <li>DETECTED: 変異後に不合格になった、または例外で拒否された。</li>
+    <li>MISSED: 変異後も受け入れられた。</li>
+    <li>EQUIVALENT: 変異しても値が元と完全に同じで、照合が受け入れた。</li>
+    <li>NOT_RUN: その変異を適用できない、または対象にその照合がない。</li>
+    <li>検出率 = DETECTED / (DETECTED + MISSED + CHECK_ERROR)。EQUIVALENT と NOT_RUN は分母に入れない。検出率は推論。</li>
+  </ul>
+
+  <h2>主結果の件数（観測。検出率は推論）</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>段階</th>
+        <th>対象</th>
+        <th>DETECTED</th>
+        <th>MISSED</th>
+        <th>EQUIVALENT</th>
+        <th>CHECK_ERROR</th>
+        <th>NOT_RUN</th>
+        <th>検出率</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>A</td>
+        <td><code>verified_compute.py</code></td>
+        <td>17</td>
+        <td>1</td>
+        <td>0</td>
+        <td>0</td>
+        <td>3</td>
+        <td>17/18 = 0.9444</td>
+      </tr>
+      <tr>
+        <td>B</td>
+        <td><code>reference_check.py</code></td>
+        <td>30</td>
+        <td>5</td>
+        <td>0</td>
+        <td>0</td>
+        <td>13</td>
+        <td>30/35 = 0.8571</td>
+      </tr>
+      <tr>
+        <td>C</td>
+        <td><code>sakagami_core_validation_suite.py</code></td>
+        <td>38</td>
+        <td>20</td>
+        <td>2</td>
+        <td>0</td>
+        <td>12</td>
+        <td>38/58 = 0.6552</td>
+      </tr>
+      <tr>
+        <td>D 主結果</td>
+        <td>guard と mapper。ハッシュや期待アンカーは書き換えない</td>
+        <td>24</td>
+        <td>0</td>
+        <td>3</td>
+        <td>0</td>
+        <td>0</td>
+        <td>24/24 = 1.0000</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Step D の主結果 24/24 は、ハッシュや期待アンカーをそのまま残した変異に限る。ハッシュまたはアンカーまで作り直した別枠は、DETECTED 2、MISSED 7、EQUIVALENT 0、NOT_RUN 1、検出率 2/9 = 0.2222。主結果と別枠を合わせると DETECTED 26、MISSED 7、EQUIVALENT 3、NOT_RUN 1、検出率 26/33 = 0.7879。</p>
+  <p>suite 確認など、主集計とは別の確認件数は、各段階の記録に分けてあり、上の表には足していない。</p>
+
+  <h2>見逃し（観測と推論）</h2>
+  <h3>Step A</h3>
+  <ul>
+    <li>観測: eq5 の符号反転は、値が <code>-1.1368683772161603e-16</code> から <code>+1.1368683772161603e-16</code> に変わったが、status は VERIFIED のまま。<code>num_points=100</code> と <code>10000</code> でも VERIFIED のまま。</li>
+    <li>推論: 参照値が 0 で、反転後の絶対値も許容誤差 <code>1e-6</code> よりずっと小さいため、符号だけが変わっても誤差判定は通る。値が完全に同じではないので EQUIVALENT にはしていない。</li>
+  </ul>
+  <h3>Step B</h3>
+  <ul>
+    <li>観測: <code>check_odd_function</code> は、第6式の戻り値 True に +1、符号反転、+0.001、NaN を入れても <code>passed=True</code> のまま。True-1 だけ <code>passed=False</code> になった。</li>
+    <li>推論: 当時の検査は戻り値が True かどうかではなく、真偽値として真かどうかだけを見ていた。2、-1、1.001、NaN は真なので通り、0 は偽なので落ちる。</li>
+    <li>観測: <code>check_derivative_of_cos</code> の第5式平均の符号反転は、<code>2.7284841053187845e-16</code> から <code>-2.7284841053187845e-16</code> に変わったが、<code>passed=True</code> のまま。</li>
+    <li>推論: 参照が 0 付近で、反転後の絶対値も許容誤差 <code>1e-9</code> よりずっと小さいため、符号だけでは落ちない。Step A の eq5 符号反転と同じ種類。</li>
+  </ul>
+  <h3>Step C</h3>
+  <ul>
+    <li>観測: 5つの残差はどれも、結果-1 と符号反転のあと PASS のまま。結果+1、+0.001、NaN は FAIL。当時の判定は <code>residual &lt;= tolerance</code> で、絶対値を取っていなかった。</li>
+    <li>推論: 残差は非負の小さい値なので、負になった値はしきい値以下として通る。</li>
+    <li>観測: 格納された <code>backend_diff</code> の -1 は <code>-1.0</code> になり、PASS のまま。当時の判定は <code>backend_diff &lt; 1e-14</code> で、格納値の絶対値を取り直していなかった。</li>
+    <li>推論: 負の差は通る。</li>
+    <li>観測: <code>operator_consistency</code> と <code>reproducibility</code> は True に +1、符号反転、+0.001、NaN を入れても <code>all_pass=True</code>。True-1 だけ <code>all_pass=False</code>。</li>
+    <li>推論: 当時の判定は値が True かどうかではなく、真かどうかだけを見ていた。Step B の <code>check_odd_function</code> と同じ種類。</li>
+    <li>観測: <code>t_dot_l</code> の符号反転は PASS のまま。<code>t_dot_g</code> の符号反転と <code>backend_diff</code> の符号反転は、元の <code>0.0</code> と等しい <code>-0.0</code> なので EQUIVALENT。</li>
+  </ul>
+  <h3>Step D</h3>
+  <ul>
+    <li>観測: 調べた範囲では、行ごとの署名、prev hash、ハッシュ鎖を検証する専用コードは見つからなかった。</li>
+    <li>推論: Step D の結果は、「署名台帳のハッシュ鎖」そのものの検出ではなく、リポジトリ内にあるハッシュ照合の検出である。</li>
+    <li>観測: guard は、本文を変えてマニフェストを作り直し、期待するマニフェスト SHA-256 まで新しい値に置き換えると受け入れた。</li>
+    <li>推論: 期待アンカーは外から渡す値で、アンカー自体が別に固定されていなければ、本文とマニフェストとアンカーを揃えた差し替えは一致として通る。</li>
+    <li>観測: mapper は、数値の +1、-1、符号反転、+0.001、スコアの入れ替え、<code>nearest_pairs</code> の変更のあと sha256 を計算し直すと受け入れた。</li>
+    <li>推論: この sha256 は鍵なしなので、中身を変えた人がハッシュも計算し直せば一致する。ハッシュを残したままの変更は、今回の主結果では拒否された。</li>
+  </ul>
+
+  <h2>その後の修正（公開コード）</h2>
+  <p>変異試験のあと、公開リポジトリでは次の判定を入れた。正しい入力に対する既定の合否は維持し、許容誤差は緩めていない。</p>
+  <ul>
+    <li><code>reference_check.check_odd_function</code>: 戻り値が本当の <code>True</code> のときだけ合格。2、-1、1.001、NaN は不合格。</li>
+    <li><code>sakagami_core_validation_suite.py</code>: 残差は有限かつ <code>0 &lt;= r &lt;=</code> 上限。<code>backend_diff</code> は有限かつ <code>|diff| &lt;</code> 上限。真偽フラグは本当の <code>True</code> のときだけ合格。</li>
+    <li>guard と mapper: 別に渡した控えのアンカー / 期待 SHA-256 があるとき、一致しなければ拒否する。指定しなければ、従来の既定判定のまま。</li>
+    <li><code>verified_compute.py</code> と <code>reference_check.py</code> の第5式付近: 0 付近の符号反転は許容誤差では区別できない、という注記を残した。動作は変えていない。</li>
+  </ul>
+  <p>この記録を書いた時点では、変異試験そのものは再実行していない。回帰テストは、修正を戻すと落ちるようにしてある。</p>
+
+  <h2>残る限界（観測と推論）</h2>
+  <ul>
+    <li>観測: 参照が 0 付近の符号反転は、反転後の絶対値が許容誤差より小さいと、許容誤差の判定では区別できない。</li>
+    <li>推論: これは EQUIVALENT-by-tolerance であり、判定の誤りとして新しい物理基準は足していない。値が完全に同じではない見逃しは、EQUIVALENT とは分けて記録する。</li>
+    <li>観測: 鍵なしハッシュは、中身とハッシュとアンカーを揃えて作り直すと一致する。</li>
+    <li>推論: アンカーは別に保管する必要がある。別に保管した控えを渡したときだけ、その作り直しを拒否できる。控えまで一緒に差し替えられた場合は、この方法でも検出できない。</li>
+    <li>観測: Step A〜C の対象には、記録や台帳の照合がなかった。NOT_RUN であり、見逃しには数えていない。</li>
+  </ul>
+  <p>物理的な正しさは <code>NOT_VERIFIED</code> です。</p>
+</body>
+</html>

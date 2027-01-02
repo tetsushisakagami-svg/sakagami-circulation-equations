@@ -85,7 +85,7 @@ exit "$status"
 # -*- coding: utf-8 -*-
 """
 Memory-efficient sharded invariant verification engine.
-Verification Laboratory v4.102
+Verification Laboratory v4.104
 
 This module splits a large deterministic case space into shards, streams
 each case through a generator, and checks numerical and governance
@@ -251,9 +251,9 @@ from sharded_run_guard import (
     validate_contiguous_unique_ranges,
 )
 
-LABORATORY_VERSION = "4.102"
-PACKAGE_VERSION = "4.102"
-PACKAGE_ID = "SHARDED-INVARIANT-SCALE-4.102"
+LABORATORY_VERSION = "4.104"
+PACKAGE_VERSION = "4.104"
+PACKAGE_ID = "SHARDED-INVARIANT-SCALE-4.104"
 AUTHOR = "Tetsushi Sakagami"
 
 RESONANCE = 1.111

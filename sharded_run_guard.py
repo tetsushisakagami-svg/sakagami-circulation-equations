@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Resource-stop, resume, and shard-range guards for sharded verification.
-Verification Laboratory v4.102
+Verification Laboratory v4.104
 
 This module supports the repository's own sharded numerical audits. It
 records which guard condition fired, distinguishes a transient resource
@@ -26,9 +26,9 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
-LABORATORY_VERSION = "4.102"
-PACKAGE_VERSION = "4.102"
-PACKAGE_ID = "SHARDED-RUN-GUARD-4.102"
+LABORATORY_VERSION = "4.104"
+PACKAGE_VERSION = "4.104"
+PACKAGE_ID = "SHARDED-RUN-GUARD-4.104"
 
 STATUS_IN_PROGRESS = "IN_PROGRESS"
 STATUS_FINALIZED = "FINALIZED"

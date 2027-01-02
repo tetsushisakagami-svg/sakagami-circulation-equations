@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_package_version_is_4_100():
-    assert PACKAGE_VERSION == BRIDGE_VERSION == "4.102"
+    assert PACKAGE_VERSION == BRIDGE_VERSION == "4.104"
 
 
 def test_main_catalog_has_111_complete_records():

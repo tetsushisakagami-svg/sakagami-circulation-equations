@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Verification Laboratory v4.102 -->
+  <!-- Verification Laboratory v4.104 -->
   <url>
     <loc>https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/</loc>
     <lastmod>2027-01-02</lastmod>
@@ -36,5 +36,17 @@
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/mutation_testing_2027-01-01.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/llms-full.txt</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

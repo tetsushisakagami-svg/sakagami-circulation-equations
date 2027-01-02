@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>阪上循環方程式群 / Sakagami Circulation Equations — Verification Laboratory v4.102</title>
-  <meta name="description" content="阪上循環方程式群（Sakagami Circulation Equations）の検索向け公開案内。著者 tetsushisakagami-svg。Verification Laboratory v4.102。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
+  <title>阪上循環方程式群 / Sakagami Circulation Equations — Verification Laboratory v4.104</title>
+  <meta name="description" content="阪上循環方程式群（Sakagami Circulation Equations）の検索向け公開案内。著者 tetsushisakagami-svg。Verification Laboratory v4.104。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Tetsushi Sakagami">
   <link rel="canonical" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
   <link rel="alternate" hreflang="ja" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="阪上循環方程式群 / Sakagami Circulation Equations">
-  <meta property="og:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v4.102">
+  <meta property="og:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v4.104">
   <meta property="og:description" content="公開研究コードの検索向け案内。数値検算は選択した入力に対する確認であり、物理法則・独立再現・査読の証明ではない。">
   <meta property="og:url" content="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v4.102">
+  <meta name="twitter:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v4.104">
   <meta name="twitter:description" content="公開研究コードの検索向け案内。物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
   <script type="application/ld+json">
   {
@@ -51,7 +51,7 @@
         "programmingLanguage": "Python",
         "runtimePlatform": "Python 3.10+",
         "license": "https://opensource.org/licenses/MIT",
-        "version": "4.102",
+        "version": "4.104",
         "dateCreated": "2026-08-05",
         "author": {
           "@type": "Person",
@@ -60,11 +60,27 @@
           "url": "https://github.com/tetsushisakagami-svg"
         },
         "isAccessibleForFree": true,
-        "description": "Public research code for selected-input numerical checks. Laboratory version 4.102. eq1-eq8 are selected-input numerical checks. eq9-eq11111, 11^111 lattice states, 4 * 11**111 lattice-frontier names, 1L Earth-sphere special bridges, and HPC lattice samples are hypotheses (仮説) with physical_validity NOT_VERIFIED. Symbolic λ→0 limits check algebraic identities only. CODATA 2022 falsification bounds exclude λ above λ_max at a reference tolerance; values below λ_max are not physically proven. Local HPC checks do not mean execution on Fugaku or any external supercomputer. Physical meaning, independent replication, and peer review are unverified.",
+        "description": "Public research code for selected-input numerical checks. Laboratory version 4.104. eq1-eq8 are selected-input numerical checks. eq9-eq11111, 11^111 lattice states, 4 * 11**111 lattice-frontier names, 1L Earth-sphere special bridges, and HPC lattice samples are hypotheses (仮説) with physical_validity NOT_VERIFIED. Symbolic λ→0 limits check algebraic identities only. CODATA 2022 falsification bounds exclude λ above λ_max at a reference tolerance; values below λ_max are not physically proven. Local HPC checks do not mean execution on Fugaku or any external supercomputer. Physical meaning, independent replication, and peer review are unverified.",
         "sameAs": [
           "https://github.com/tetsushisakagami-svg/sakagami-circulation-equations",
           "https://circulation-equations.apps.grok.bot/"
         ]
+      },
+      {
+        "@type": "Dataset",
+        "@id": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/#dataset",
+        "name": "阪上循環方程式群 (Sakagami Circulation Equations) public research records",
+        "url": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/",
+        "license": "https://opensource.org/licenses/MIT",
+        "version": "4.104",
+        "creator": {
+          "@type": "Person",
+          "name": "Tetsushi Sakagami",
+          "alternateName": "阪上哲史",
+          "url": "https://github.com/tetsushisakagami-svg"
+        },
+        "isAccessibleForFree": true,
+        "description": "Machine-readable summaries and observation records for the public repository. Selected-input numerical checks are recorded. eq9-eq11111 and lattice names remain hypotheses (仮説). Physical validity is NOT_VERIFIED. Independent replication and peer review are unverified."
       }
     ]
   }
@@ -157,7 +173,7 @@
 </head>
 <body>
   <header>
-    <p class="kicker">Verification Laboratory v4.102 · 研究・検証中 · MIT License</p>
+    <p class="kicker">Verification Laboratory v4.104 · 研究・検証中 · MIT License</p>
     <h1>阪上循環方程式群<br>Sakagami Circulation Equations</h1>
     <p class="lead">
       GitHub アカウント <code>tetsushisakagami-svg</code> が公開する数値検算・仮説整理の研究コードです。
@@ -187,7 +203,9 @@
         <li>
           機械可読要約 / Machine-readable:
           <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/blob/main/llms.txt">llms.txt</a>,
+          <a href="llms-full.txt">llms-full.txt</a>,
           <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/blob/main/machine_readable.json">machine_readable.json</a>,
+          <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/blob/main/CITATION.cff">CITATION.cff</a>,
           <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/blob/main/VERSIONS.md">VERSIONS.md</a>
         </li>
         <li>
@@ -205,6 +223,10 @@
         <li>
           式ブリッジ目録 / Equation bridge catalog:
           <a href="equation_bridge_catalog.html">equation_bridge_catalog.html</a>
+        </li>
+        <li>
+          変異試験の記録（2027-01-01） / Mutation-testing record:
+          <a href="mutation_testing_2027-01-01.html">mutation_testing_2027-01-01.html</a>
         </li>
       </ul>
     </section>
@@ -285,7 +307,7 @@
     </section>
 
     <section>
-      <h2>v3.100–v4.102 追加モジュール / Additional modules</h2>
+      <h2>v3.100–v4.104 追加モジュール / Additional modules</h2>
       <table>
         <thead>
           <tr>
@@ -416,6 +438,7 @@ python3 hpc_supercomputer_bridge.py --verify --json</code></pre>
         <li>この GitHub Pages は引用と検索のための案内であり、対話型ホームページや GitHub 一次ソースの代替証明ではありません。</li>
         <li>iPhone 長時間数値検算の記録は観測メモです。計算どうしの整合性の確認であり、物理的妥当性・独立再現・査読の証明ではありません（<code>NOT_VERIFIED</code>）。最終値は通過 2,130,000,000 ケースです。詳細は <a href="iphone_challenge_2026-12-31.html">iphone_challenge_2026-12-31.html</a>。後続の試作実行は <a href="prototype_verification_runs_2026-12-31.html">prototype_verification_runs_2026-12-31.html</a>。</li>
         <li>式ブリッジ目録は記号・次元・対応関係・反証可能性の索引です。対応がない式はその旨を記します。物理的妥当性は <code>NOT_VERIFIED</code> です。詳細は <a href="equation_bridge_catalog.html">equation_bridge_catalog.html</a>。</li>
+        <li>2027-01-01 の変異試験記録は観測メモです。見逃しと修正、残る限界を記します。物理的妥当性は <code>NOT_VERIFIED</code> です。詳細は <a href="mutation_testing_2027-01-01.html">mutation_testing_2027-01-01.html</a>。</li>
       </ul>
     </section>
   </main>

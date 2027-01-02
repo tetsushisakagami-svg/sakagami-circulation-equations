@@ -129,7 +129,7 @@ def test_pages_copies_and_citation_exist():
     assert "github.io/sakagami-circulation-equations" in citation
     history = "Laboratory v4.100 adds equation-bridge metadata"
     misattributed = "Laboratory v4.101 adds equation-bridge metadata"
-    misattributed_later = "Laboratory v4.102 adds equation-bridge metadata"
+    misattributed_later = "Laboratory v4.104 adds equation-bridge metadata"
     for path in (
         ROOT / "MATH_SPEC.md",
         ROOT / "llms.txt",

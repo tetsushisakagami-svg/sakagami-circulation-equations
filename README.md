@@ -3,7 +3,7 @@
 **阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。検索エンジン向けの正規 URL（canonical）は GitHub Pages [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) です。対話型の公式ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) で、検索向けの正規 URL ではありません。対話型サイトのホストは現在、応答ヘッダーに `x-robots-tag: noindex` を付けています（2027-01-02 の監査で観測）。そのため検索結果に載らないことがあります。一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
-**ステータス**: Verification Laboratory v4.102 — Council follow-up patch。数値検算は選択した入力について実施。物理的意味は未検証<br>
+**ステータス**: Verification Laboratory v4.104 — Interrupt handling, mutation-test regression locks, and citation surfaces。数値検算は選択した入力について実施。物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
 **対話型の公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
@@ -473,9 +473,9 @@ python3 sakagami_equations_11111.py --hierarchy-json
 
 直接実行が主経路です。`python3 sharded_invariant_scale.py --verify --json` は監督プロセスより先に Python を起動します。その起動中に CPython が KeyboardInterrupt を握りつぶすことがあり、その場合は要求範囲をすべて検査したうえで終了コード 0 と PASS になり得ます。site の import 中の SIGINT は、検査失敗ではなく、CPython が終了コード 1 で止まることもあります。
 
-### Verification Laboratory v4.102 — Council follow-up patch
+### Verification Laboratory v4.104 — Interrupt handling after v4.103
 
-Verification Laboratory v4.102 は、README の名称、LibreTexts の Markdown リンク、`--max-shards` の部分実行表示を直すパッチです。部分実行は `PARTIAL` と `shards_done/shards_total` を示し、要求範囲全体の PASS とは書きません。`all_checks_passed` は PARTIAL と INTERRUPTED で false です。`docs/discoverability.html` の meta description は、対話型の公式ホームページと検索向け正規 URL（GitHub Pages）の現行表記に合わせます。
+Verification Laboratory v4.104 は、公開されなかった v4.102 の中断処理と、README の名称、LibreTexts の Markdown リンク、`--max-shards` の部分実行表示を含むパッチです。v4.103 の変異試験回帰ロックと引用面はそのまま残します。部分実行は `PARTIAL` と `shards_done/shards_total` を示し、要求範囲全体の PASS とは書きません。`all_checks_passed` は PARTIAL と INTERRUPTED で false です。`docs/discoverability.html` の meta description は、対話型の公式ホームページと検索向け正規 URL（GitHub Pages）の現行表記に合わせます。
 
 `sharded_invariant_scale.py` の終了コード:
 
@@ -490,6 +490,10 @@ Verification Laboratory v4.102 は、README の名称、LibreTexts の Markdown 
 | -15 | ハンドラ設置前に SIGTERM でプロセスが終了した |
 
 スクリプトを直接実行すると、先に `/bin/sh` の監督プロセスが起動する。監督プロセスは SIGINT / SIGTERM を記録し、中断を見た実行の PASS は転送しない。`python3 sharded_invariant_scale.py`、`python3 -B`、コンソールスクリプトは、監督プロセスより先に Python を起動する。その起動中に CPython が KeyboardInterrupt を握りつぶして処理を続けることがある。握りつぶされた信号はフラグにも pending にも残らない。この残りの窓では、終了コード 0 と PASS になり得る。その窓で観測した PASS は、要求した件数をすべて検査していた。手元の `python3` 起動 240 回では PASS が 2 回だった。直接実行の同じ窓では PASS は出ていない。ハンドラ設置前の信号は INTERRUPTED JSON を出せないことがある。`--json` なしの中断は標準出力に INTERRUPTED 行を書き、`status=PASS` は書かない。このエンジンは単一プロセスで動く。
+
+### Verification Laboratory v4.103 — Mutation-test regression locks and citation surfaces
+
+Verification Laboratory v4.103 は、2027-01-01 の変異試験で見つかった判定の修正を回帰テストで固定し、検索・要約系ツールが一次情報を辿りやすくするための公開案内です。物理的意味は未検証です。v4.102 は公開されていません。中断処理は v4.104 に含めます。
 
 ### Verification Laboratory v4.101 — Audit wording and label fixes
 
@@ -597,7 +601,7 @@ pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v4.102 時点の公開 pytest 収集件数は `pytest -q` で 11540 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v4.104 時点の公開 pytest 収集件数は `pytest -q` で 11624 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
@@ -647,13 +651,15 @@ Verification Laboratory v4.102 時点の公開 pytest 収集件数は `pytest -q
 - 対話型の公式ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
 - 検索向け正規 URL（GitHub Pages）: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
 - 公開 GitHub: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
-- 機械可読要約: [llms.txt](llms.txt)、[machine_readable.json](machine_readable.json)、[VERSIONS.md](VERSIONS.md)
+- 機械可読要約: [llms.txt](llms.txt)、[llms-full.txt](llms-full.txt)、[machine_readable.json](machine_readable.json)、[CITATION.cff](CITATION.cff)、[VERSIONS.md](VERSIONS.md)
 - パッケージングと数学仕様: [pyproject.toml](pyproject.toml)、[MATH_SPEC.md](MATH_SPEC.md)
 - 静的ランディングページ: [docs/index.html](docs/index.html)（正規 URL は GitHub Pages）
 - 静的案内ページ: [docs/discoverability.html](docs/discoverability.html)
 - iPhone 長時間数値検算の観測記録: [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md)、[docs/iphone_challenge_2026-12-31.html](docs/iphone_challenge_2026-12-31.html)
 - 試作検証プログラムの後続実行記録: [docs/prototype_verification_runs_2026-12-31.md](docs/prototype_verification_runs_2026-12-31.md)、[docs/prototype_verification_runs_2026-12-31.html](docs/prototype_verification_runs_2026-12-31.html)
 - 式ブリッジ目録: [docs/equation_bridge_catalog.md](docs/equation_bridge_catalog.md)、[docs/equation_bridge_catalog.html](docs/equation_bridge_catalog.html)、[equations_bridge_index.json](equations_bridge_index.json)
+- 変異試験の記録（2027-01-01）: [docs/mutation_testing_2027-01-01.md](docs/mutation_testing_2027-01-01.md)、[docs/mutation_testing_2027-01-01.html](docs/mutation_testing_2027-01-01.html)
+- この記録追加後の公開 pytest 収集件数: 11603（回帰確認用。物理的妥当性の指標ではない）
 - クローラ向け: [docs/robots.txt](docs/robots.txt)、[docs/sitemap.xml](docs/sitemap.xml)
 - 点検スクリプト: `search_discoverability_playbook.py`（標準ライブラリのみ。SEO-01〜SEO-07 の手引きとローカル点検）
 

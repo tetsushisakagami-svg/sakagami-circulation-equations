@@ -1,6 +1,6 @@
-# C99 sharded audit bridge — Verification Laboratory v4.102
+# C99 sharded audit bridge — Verification Laboratory v4.104
 
-`kernels/sharded_invariant_kernel.c` is a standalone pure-C99, POSIX-threads implementation of the same per-case invariants as `sharded_invariant_scale.py`. `c99_sharded_audit_bridge.py` (`PACKAGE_VERSION = "4.102"`) compiles that kernel into a temporary directory and cross-checks Python and C99 results.
+`kernels/sharded_invariant_kernel.c` is a standalone pure-C99, POSIX-threads implementation of the same per-case invariants as `sharded_invariant_scale.py`. `c99_sharded_audit_bridge.py` (`PACKAGE_VERSION = "4.104"`) compiles that kernel into a temporary directory and cross-checks Python and C99 results.
 
 ## Counts that must stay distinct
 

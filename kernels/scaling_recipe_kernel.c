@@ -1,6 +1,6 @@
 /*
  * Scaling-recipe C99 kernel: scalar and mask-based SIMD-friendly paths.
- * Verification Laboratory v4.102
+ * Verification Laboratory v4.104
  *
  * Integer / fixed-point digested fields. Compile with -ffp-contract=off.
  * Results are regression coverage, not physical validity, GPU execution,
@@ -746,7 +746,7 @@ int main(int argc, char **argv)
         printf("{\n");
         printf("  \"kernel\": \"scaling_recipe_kernel\",\n");
         printf("  \"language\": \"C99\",\n");
-        printf("  \"laboratory_version\": \"4.102\",\n");
+        printf("  \"laboratory_version\": \"4.104\",\n");
         printf("  \"mode\": \"%s\",\n", mode);
         printf("  \"epistemic_label\": \"仮説\",\n");
         printf("  \"physical_validity\": \"NOT_VERIFIED\",\n");

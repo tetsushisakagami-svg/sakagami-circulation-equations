@@ -1,6 +1,6 @@
-# Sharded invariant scale — Verification Laboratory v4.102
+# Sharded invariant scale — Verification Laboratory v4.104
 
-`sharded_invariant_scale.py` (`PACKAGE_VERSION = "4.102"`) is a standard-library engine that verifies deterministic numerical and governance invariants across a large case space without holding every case in RAM.
+`sharded_invariant_scale.py` (`PACKAGE_VERSION = "4.104"`) is a standard-library engine that verifies deterministic numerical and governance invariants across a large case space without holding every case in RAM.
 
 ## Counts that must stay distinct
 
