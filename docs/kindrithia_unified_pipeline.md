@@ -1,6 +1,6 @@
 # Kindrithia Unified Pipeline v1.0
 
-Verification Laboratory v4.105 の注釈・翻訳パイプライン説明です。実装は `kindrithia_unified_pipeline.py`、パッケージ ID は `KINDRITHIA-UNIFIED-PIPELINE-1.0` です。
+Verification Laboratory v4.106 の注釈・翻訳パイプライン説明です。実装は `kindrithia_unified_pipeline.py`、パッケージ ID は `KINDRITHIA-UNIFIED-PIPELINE-1.0` です。
 
 ## 位置づけ
 
@@ -61,4 +61,4 @@ print(lattice["ai_log"]["body_hash"])
 
 第9式以降および格子状態を物理法則として提示しないでください。
 
-てっちゃん予想 v2.100 のノードは `build_conjecture_annotation_report(node)` で同じ注釈形式にできます。有限ステップの軌道は非終端性の証明ではありません。4 × 11^111 座標は `build_lattice_4x_annotation_report` または `--lattice-4x-index` / `--lattice-mode` と `--base-class` で、`[仮説]` タグと SHA-256 封印付きの注釈メモおよび `UniverseState` AI ログを出せます。詳細は [tetsushi_conjecture.md](tetsushi_conjecture.md) を参照してください。
+てっちゃん予想 v2.100 のノードは `build_conjecture_annotation_report(node)` で同じ注釈形式にできます。有限ステップの軌道は非終端性の証明ではありません。4 × 11^111 座標は `build_lattice_4x_annotation_report` または `--lattice-4x-index` / `--lattice-mode` と `--base-class` で、`[仮説]` タグと SHA-256 封印付きの注釈メモおよび `UniverseState` AI ログを出せます。詳細は [tetsushi_conjecture.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/tetsushi_conjecture.md) を参照してください。

@@ -1,0 +1,497 @@
+{
+  "syntax": "sympy",
+  "latex_role": "presentation-only",
+  "physical_validity": "NOT_VERIFIED",
+  "base": [
+    {
+      "id": "eq1",
+      "expression": "Max(Min(Abs(sin(theta)), 1.0e-9))"
+    },
+    {
+      "id": "eq2",
+      "expression": "1 + epsilon*sin(theta_val)"
+    },
+    {
+      "id": "eq3",
+      "expression": "mean(c_bias + sin(k*theta)/phi**k)"
+    },
+    {
+      "id": "eq4",
+      "expression": "(-1)**n"
+    },
+    {
+      "id": "eq5",
+      "expression": "mean(Derivative(cos(theta), theta))"
+    },
+    {
+      "id": "eq6",
+      "expression": "Piecewise((1, Eq(sin(val), -sin(-val))), (0, True))"
+    },
+    {
+      "id": "eq7",
+      "expression": "sqrt(cos(theta)**2 + sin(theta)**2 + 1 + 1)"
+    },
+    {
+      "id": "eq8",
+      "expression": "Abs(Integral(Sum(c_bias + sin(k*theta)/phi**k, (k, 1, 6))*sqrt(cos(theta)**2 + sin(theta)**2 + 2), (theta, 0, 2*pi)))/(2*pi)"
+    },
+    {
+      "id": "eq9",
+      "expression": "norm_M_h*log(norm_M_h + 1)"
+    },
+    {
+      "id": "eq10",
+      "expression": "Abs(tanh(s) + tanh(-1.111*s)) + 1.0e-9"
+    },
+    {
+      "id": "eq11",
+      "expression": "Piecewise((1.111*phi**(1 - (radius_m/111)**2), radius_m <= 111), (1.0e-9*exp(-(radius_m - 111)/10), True))"
+    },
+    {
+      "id": "eq12",
+      "expression": "eq8 - (eq10_shift/(eq9_default + eq11_origin))*1.0e-9"
+    },
+    {
+      "id": "eq13",
+      "expression": "F(n+1)*F(n-1) - F(n)**2 - (-1)**n"
+    },
+    {
+      "id": "eq14",
+      "expression": "Abs(phi**2 - phi - 1)"
+    },
+    {
+      "id": "eq15",
+      "expression": "Abs(Round((phi**n - (1 - phi)**n)/sqrt(5)) - F(n))"
+    },
+    {
+      "id": "eq16",
+      "expression": "phi**(-k)"
+    },
+    {
+      "id": "eq17",
+      "expression": "Abs(F(n+1)/F(n) - phi)"
+    },
+    {
+      "id": "eq18",
+      "expression": "Max(Abs(F(n+1)*F(n-1) - F(n)**2 - (-1)**n))"
+    },
+    {
+      "id": "eq19",
+      "expression": "Abs(phi*(phi - 1) - 1)"
+    },
+    {
+      "id": "eq20",
+      "expression": "Sum(phi**(-k), (k, 1, k_max))"
+    },
+    {
+      "id": "eq21",
+      "expression": "lucas(n)"
+    },
+    {
+      "id": "eq22",
+      "expression": "Abs(det_Q_n**2 - 1)"
+    },
+    {
+      "id": "eq23",
+      "expression": "Abs(phi + psi - 1)"
+    },
+    {
+      "id": "eq24",
+      "expression": "Abs(F(n) - F(n-1) - F(n-2))"
+    },
+    {
+      "id": "eq25",
+      "expression": "mean(sin(theta))"
+    },
+    {
+      "id": "eq26",
+      "expression": "mean(cos(theta))"
+    },
+    {
+      "id": "eq27",
+      "expression": "Max(Abs(sin(theta)**2 + cos(theta)**2 - 1))"
+    },
+    {
+      "id": "eq28",
+      "expression": "Abs(mean(c_bias + sin(theta)/phi) - c_bias)"
+    },
+    {
+      "id": "eq29",
+      "expression": "Abs(Integral(sin(k*theta), (theta, 0, 2*pi)))"
+    },
+    {
+      "id": "eq30",
+      "expression": "Sum(1/phi**k, (k, 1, 6))"
+    },
+    {
+      "id": "eq31",
+      "expression": "Abs(cos(val) - cos(-val))"
+    },
+    {
+      "id": "eq32",
+      "expression": "Abs(sin(val) + sin(-val))"
+    },
+    {
+      "id": "eq33",
+      "expression": "sqrt(mean(sin(theta)**2))"
+    },
+    {
+      "id": "eq34",
+      "expression": "Abs(mean(Sum(c_bias + sin(k*theta)/phi**k, (k, 1, 6))) - 6*c_bias)"
+    },
+    {
+      "id": "eq35",
+      "expression": "Max(Abs((c_bias + sin(k*theta)/phi**k) - c_bias))"
+    },
+    {
+      "id": "eq36",
+      "expression": "mean(sin(theta)*cos(theta))"
+    },
+    {
+      "id": "eq37",
+      "expression": "trace_Q"
+    },
+    {
+      "id": "eq38",
+      "expression": "Max(eigenvals(Qmat))"
+    },
+    {
+      "id": "eq39",
+      "expression": "Min(eigenvals(Qmat))"
+    },
+    {
+      "id": "eq40",
+      "expression": "Abs(Max(Abs(eigenvals(Qmat**n))) - phi**n)"
+    },
+    {
+      "id": "eq41",
+      "expression": "frobenius(Qmat)"
+    },
+    {
+      "id": "eq42",
+      "expression": "Abs(phi**2 - phi - 1)"
+    },
+    {
+      "id": "eq43",
+      "expression": "det_Q"
+    },
+    {
+      "id": "eq44",
+      "expression": "Max(Abs(Qmat*Qmat - Qmat - Identity(2)))"
+    },
+    {
+      "id": "eq45",
+      "expression": "Abs(Q11 - F(n+1)) + Abs(Q12 - F(n)) + Abs(Q21 - F(n)) + Abs(Q22 - F(n-1))"
+    },
+    {
+      "id": "eq46",
+      "expression": "condition_number(Qmat)"
+    },
+    {
+      "id": "eq47",
+      "expression": "Abs(trace_Qn - lucas(n))"
+    },
+    {
+      "id": "eq48",
+      "expression": "Abs(prod_singular - Abs(det_Q))"
+    },
+    {
+      "id": "eq49",
+      "expression": "c_bias"
+    },
+    {
+      "id": "eq50",
+      "expression": "Abs(6*c_bias*sqrt(3) - 1)"
+    },
+    {
+      "id": "eq51",
+      "expression": "eq8"
+    },
+    {
+      "id": "eq52",
+      "expression": "Abs(1/c_bias - 6*sqrt(3))"
+    },
+    {
+      "id": "eq53",
+      "expression": "eq8_scaled"
+    },
+    {
+      "id": "eq54",
+      "expression": "Abs(eq8 - 1)"
+    },
+    {
+      "id": "eq55",
+      "expression": "6*c_bias*sqrt(3)"
+    },
+    {
+      "id": "eq56",
+      "expression": "c_bias*sqrt(3)"
+    },
+    {
+      "id": "eq57",
+      "expression": "Abs(eq8_perturbed - 1)"
+    },
+    {
+      "id": "eq58",
+      "expression": "Abs(6*c_bias*mean(T7) - 1)"
+    },
+    {
+      "id": "eq59",
+      "expression": "1/(6*sqrt(3))"
+    },
+    {
+      "id": "eq60",
+      "expression": "c_bias/1.0e-9"
+    },
+    {
+      "id": "eq61",
+      "expression": "exp(-fatigue)"
+    },
+    {
+      "id": "eq62",
+      "expression": "(1/phi)*exp(-fatigue)"
+    },
+    {
+      "id": "eq63",
+      "expression": "eq8*exp(-1.0e-9*fatigue)"
+    },
+    {
+      "id": "eq64",
+      "expression": "Max(1.0e-9, fatigue*1.0e-9)"
+    },
+    {
+      "id": "eq65",
+      "expression": "1/(1 + fatigue)"
+    },
+    {
+      "id": "eq66",
+      "expression": "Product(exp(-fatigue/steps), (i, 1, steps))"
+    },
+    {
+      "id": "eq67",
+      "expression": "tanh(1 - fatigue)"
+    },
+    {
+      "id": "eq68",
+      "expression": "phi**(-k)*exp(-fatigue)"
+    },
+    {
+      "id": "eq69",
+      "expression": "Product(exp(-fatigue/phi**k), (k, 1, 6))"
+    },
+    {
+      "id": "eq70",
+      "expression": "1 - exp(-1/(fatigue + 1.0e-9))"
+    },
+    {
+      "id": "eq71",
+      "expression": "Abs(eq5)/(1 + fatigue)"
+    },
+    {
+      "id": "eq72",
+      "expression": "Min(Abs(delta_12), 1.0e-9)"
+    },
+    {
+      "id": "eq73",
+      "expression": "corr(E_1, E_2)"
+    },
+    {
+      "id": "eq74",
+      "expression": "mean(E_1)*mean(T7)"
+    },
+    {
+      "id": "eq75",
+      "expression": "Integral(E_1*E_2, (theta, 0, 2*pi))"
+    },
+    {
+      "id": "eq76",
+      "expression": "Sum(mean(Ek**2), (k, 1, 6))"
+    },
+    {
+      "id": "eq77",
+      "expression": "Abs(eq8 - 6*c_bias*sqrt(3))"
+    },
+    {
+      "id": "eq78",
+      "expression": "eq2 + eq5"
+    },
+    {
+      "id": "eq79",
+      "expression": "Sum(phi**(-k)*mean(Ek), (k, 1, 6))/Sum(phi**(-k), (k, 1, 6))"
+    },
+    {
+      "id": "eq80",
+      "expression": "Sum(Abs(mean(Ek*Ekp1)), (k, 1, 5))"
+    },
+    {
+      "id": "eq81",
+      "expression": "Sum(F(k)*mean(sin(k*theta)), (k, 1, 6))"
+    },
+    {
+      "id": "eq82",
+      "expression": "mean(Esum*T7)"
+    },
+    {
+      "id": "eq83",
+      "expression": "Abs(mean(sin(theta) + sin(2*theta)))"
+    },
+    {
+      "id": "eq84",
+      "expression": "sqrt(mean((E_1*E_2)**2))"
+    },
+    {
+      "id": "eq85",
+      "expression": "eq8_N1000"
+    },
+    {
+      "id": "eq86",
+      "expression": "eq8_N2000"
+    },
+    {
+      "id": "eq87",
+      "expression": "Abs(eq8_N2000 - eq8_N1000)"
+    },
+    {
+      "id": "eq88",
+      "expression": "Abs(eq5_N2000 - eq5_N1000)"
+    },
+    {
+      "id": "eq89",
+      "expression": "Max(Abs(T7_N2000 - sqrt(3)))"
+    },
+    {
+      "id": "eq90",
+      "expression": "Abs(eq8 - 6*c_bias*sqrt(3))"
+    },
+    {
+      "id": "eq91",
+      "expression": "2*pi/(n_points - 1)"
+    },
+    {
+      "id": "eq92",
+      "expression": "eq1_N2000"
+    },
+    {
+      "id": "eq93",
+      "expression": "Abs(eq8_N1000 - 1)/(Abs(eq8_N2000 - 1) + 1.0e-9)"
+    },
+    {
+      "id": "eq94",
+      "expression": "Max(Abs(gradient_cos_interior + sin_interior))"
+    },
+    {
+      "id": "eq95",
+      "expression": "Abs(sin(0) - sin(2*pi))"
+    },
+    {
+      "id": "eq96",
+      "expression": "Abs(mean(cos(theta)) - 0)"
+    },
+    {
+      "id": "eq97",
+      "expression": "Abs(sin(val) + sin(-val))"
+    },
+    {
+      "id": "eq98",
+      "expression": "Abs(cos(val) - cos(-val))"
+    },
+    {
+      "id": "eq99",
+      "expression": "Piecewise((0, Eq(eq6, 1)), (1, True))"
+    },
+    {
+      "id": "eq100",
+      "expression": "Abs(Integral(Derivative(cos(theta), theta), (theta, 0, 2*pi)))"
+    },
+    {
+      "id": "eq101",
+      "expression": "Abs(eq8_forward - eq8_backward)"
+    },
+    {
+      "id": "eq102",
+      "expression": "Abs(mean(sin(theta)**2 + cos(theta)**2) - 1)"
+    },
+    {
+      "id": "eq103",
+      "expression": "Abs(det_Q_n + det_Q_np1)"
+    },
+    {
+      "id": "eq104",
+      "expression": "Abs(phi*(1/phi) - 1)"
+    },
+    {
+      "id": "eq105",
+      "expression": "Max(Abs((c_bias + sin(-k*theta)/phi**k) - (c_bias - sin(k*theta)/phi**k)))"
+    },
+    {
+      "id": "eq106",
+      "expression": "variance(T7)"
+    },
+    {
+      "id": "eq107",
+      "expression": "Abs(eq2_forward + eq2_backward - 2)"
+    },
+    {
+      "id": "eq108",
+      "expression": "Abs(eq8 - eq12)"
+    },
+    {
+      "id": "eq109",
+      "expression": "(Abs(eq13) + Abs(eq14) + Abs(eq27) + Abs(eq50) + Abs(eq54) + Abs(eq97) + Abs(eq104))/7"
+    },
+    {
+      "id": "eq110",
+      "expression": "Max(Abs(eq18), Abs(eq34), Abs(eq77), Abs(eq100), Abs(eq102), Abs(eq106), Abs(eq108))"
+    },
+    {
+      "id": "eq111",
+      "expression": "eq8 - Min(eq109 + eq110, 1.0e-9)"
+    }
+  ],
+  "families": [
+    {
+      "id": "additive_mode",
+      "expression": "b + amplitude*sin(phase)*c_bias"
+    },
+    {
+      "id": "multiplicative_damped",
+      "expression": "b*(1 + amplitude*cos(phase))"
+    },
+    {
+      "id": "golden_blend",
+      "expression": "(1 - amplitude)*b + amplitude*phi/(1 + t)"
+    },
+    {
+      "id": "bias_sensitivity",
+      "expression": "b + amplitude*tanh(b)*c_bias*cos(phase)"
+    },
+    {
+      "id": "harmonic_mode",
+      "expression": "b + amplitude*(sin(phase)**2 + cos(phase)**2 - 1) + amplitude*1.0e-6*sin(phase)"
+    },
+    {
+      "id": "eq8_residual",
+      "expression": "b + amplitude*tanh(eq8 - b)*sin(phase)"
+    },
+    {
+      "id": "phase_rotation",
+      "expression": "b*cos(amplitude*phase) + amplitude*sin(phase)"
+    },
+    {
+      "id": "fibonacci_scale",
+      "expression": "b + amplitude*sin(phase)/phi"
+    },
+    {
+      "id": "core_mix",
+      "expression": "(1 - amplitude)*b + amplitude*core_mean*cos(phase)"
+    },
+    {
+      "id": "grid_decay",
+      "expression": "b*exp(-amplitude*t) + amplitude*1.0e-9*sin(phase)"
+    },
+    {
+      "id": "composite_clip",
+      "expression": "b + amplitude*tanh(eq1 + eq7/sqrt3 - 1 + c_bias*sin(phase))"
+    }
+  ]
+}

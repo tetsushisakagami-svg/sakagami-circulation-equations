@@ -1,6 +1,6 @@
 {
   "name": "sakagami-circulation-equations-11111",
-  "laboratory_version": "4.105",
+  "laboratory_version": "4.106",
   "catalog_version": "2.400",
   "equation_count": 11111,
   "counts": {
@@ -316,7 +316,9 @@
       "parameters": [],
       "source": "sakagami_equations.py",
       "layer": "core",
-      "value": 1e-09
+      "value": 1e-09,
+      "value_full_precision": 1e-09,
+      "num_points": 2000
     },
     {
       "id": "eq8",
@@ -335,7 +337,9 @@
       "parameters": [],
       "source": "sakagami_equations.py",
       "layer": "core",
-      "value": 1.0
+      "value": 1.0,
+      "value_full_precision": 1.0,
+      "num_points": 2000
     },
     {
       "id": "eq9",
@@ -356,7 +360,9 @@
       ],
       "source": "sakagami_equations_extension.py",
       "layer": "base_hypothesis",
-      "value": 0.20889525031542
+      "value": 0.20889525031542,
+      "value_full_precision": 0.20889525031542003,
+      "num_points": 2000
     },
     {
       "id": "eq12",
@@ -375,7 +381,9 @@
       "parameters": [],
       "source": "sakagami_equations_extension.py",
       "layer": "base_hypothesis",
-      "value": 0.9999999999766942
+      "value": 0.9999999999766942,
+      "value_full_precision": 0.9999999999766942,
+      "num_points": 2000
     },
     {
       "id": "eq111",
@@ -394,7 +402,9 @@
       "parameters": [],
       "source": "sakagami_equations_111.py",
       "layer": "base_hypothesis",
-      "value": 0.9999999999766941
+      "value": 0.9999999999766941,
+      "value_full_precision": 0.9999999999766941,
+      "num_points": 2000
     },
     {
       "id": "eq112",
@@ -415,7 +425,9 @@
       "layer": "correction_hypothesis",
       "family_index": 0,
       "mode": 0,
-      "value": 6.055958099787722e-07
+      "value": 6.055958099787722e-07,
+      "value_full_precision": 6.055958099787722e-07,
+      "num_points": 2000
     },
     {
       "id": "eq1111",
@@ -436,7 +448,9 @@
       "layer": "correction_hypothesis",
       "family_index": 0,
       "mode": 999,
-      "value": 9.999999999584088e-10
+      "value": 9.999999999584088e-10,
+      "value_full_precision": 9.999999999584088e-10,
+      "num_points": 2000
     },
     {
       "id": "eq2111",
@@ -457,7 +471,9 @@
       "layer": "correction_hypothesis",
       "family_index": 1,
       "mode": 999,
-      "value": 1.001764705882353e-09
+      "value": 1.001764705882353e-09,
+      "value_full_precision": 1.001764705882353e-09,
+      "num_points": 2000
     },
     {
       "id": "eq11111",
@@ -478,7 +494,9 @@
       "layer": "correction_hypothesis",
       "family_index": 10,
       "mode": 999,
-      "value": 1.0017647059867742e-09
+      "value": 1.0017647059867742e-09,
+      "value_full_precision": 1.0017647059867742e-09,
+      "num_points": 2000
     }
   ],
   "history": [

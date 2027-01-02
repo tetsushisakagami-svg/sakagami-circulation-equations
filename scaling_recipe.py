@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Scaling-recipe library for sharded invariant audits.
-Verification Laboratory v4.105
+Verification Laboratory v4.106
 
 This module prepares the v3.800 sharded audit for a future 10^20-case run.
 It does not execute 10^20 cases, a GPU kernel, Fugaku, or any external
@@ -64,9 +64,9 @@ from sharded_invariant_scale import (
     plan_shards,
 )
 
-LABORATORY_VERSION = "4.105"
-PACKAGE_VERSION = "4.105"
-PACKAGE_ID = "SCALING-RECIPE-4.105"
+LABORATORY_VERSION = "4.106"
+PACKAGE_VERSION = "4.106"
+PACKAGE_ID = "SCALING-RECIPE-4.106"
 AUTHOR = "Tetsushi Sakagami"
 HYPOTHESIS_LABEL = "仮説"
 PHYSICAL_VALIDITY = "NOT_VERIFIED"

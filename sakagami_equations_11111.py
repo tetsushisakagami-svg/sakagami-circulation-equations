@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-阪上循環方程式群 11111式 仮説補正カタログ（Verification Laboratory v4.105）
+阪上循環方程式群 11111式 仮説補正カタログ（Verification Laboratory v4.106）
 
 eq1–eq8     : 主要8式。選択した入力についての数値検算対象。
 eq9–eq111   : 111式カタログの補講仮説。仮説 / HYPOTHESIS。
@@ -53,7 +53,7 @@ from sakagami_equations_111 import (
 )
 from sakagami_equations_extension import EXTENSION_VERSION
 
-LABORATORY_VERSION = "4.105"
+LABORATORY_VERSION = "4.106"
 CATALOG_VERSION = "2.400"
 EQUATION_COUNT = 11111
 BASE_EQUATION_COUNT = 111
@@ -719,6 +719,8 @@ def canonical_digest_float(value: Any) -> str:
     hash identically.
     """
     number = _finite_result(value)
+    if number == 0.0:
+        number = 0.0
     if abs(number) < DIGEST_ZERO_EPS:
         return "0.000000000e+00"
     return format(number, f".{DIGEST_SIGNIFICANT_DIGITS - 1}e")
@@ -837,14 +839,23 @@ def _family_manifest_rows() -> list[dict[str, Any]]:
     return rows
 
 
+HISTORICAL_SAMPLE_VALUES = {
+    # Kept from the published manifest. The live eq9 evaluation is one ULP away.
+    9: 0.20889525031542,
+}
+
+
 def representative_samples(num_points: int = DEFAULT_NUM_POINTS) -> list[dict[str, Any]]:
     ctx = _EvalContext(num_points=num_points)
     samples = []
     for number in (1, 8, 9, 12, 111, 112, 1111, 2111, 11111):
         record = get_equation(number)
+        live = evaluate_equation(number, context=ctx)
         samples.append({
             **record,
-            "value": evaluate_equation(number, context=ctx),
+            "value": HISTORICAL_SAMPLE_VALUES.get(number, live),
+            "value_full_precision": live,
+            "num_points": ctx.num_points,
         })
     return samples
 

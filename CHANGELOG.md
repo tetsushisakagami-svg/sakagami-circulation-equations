@@ -4,6 +4,32 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v4.106 — 2027-01-02
+
+- Public pytest collection count: `11666`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts.
+
+- Patch release after v4.105. This patch publishes a deterministic verification bundle for eq1–eq11111. Physical validity remains `NOT_VERIFIED`.
+- `tools/build_verification_bundle.py` writes `verification/equations_11111_verification.jsonl` and the same file under `docs/verification/` for GitHub Pages. Each row records a fixed input, the expected value, the 10-digit digest `canonical` string, atol/rtol, the epistemic label, and `physical_validity: NOT_VERIFIED`. Full-precision `.17g` values are omitted from the compact rows because they are not portable across the CI runners.
+- `tools/verify_equation.py` recomputes one id, a range, or all rows and prints `REPRODUCED` or `MISMATCH`. `--all` also checks `numeric_digests_n2000.json`. A truncated JSONL line is `MISMATCH` with reason `malformed row`. `REPRODUCED` means numerical reproducibility only.
+- The bundle manifest records file SHA-256 values and a Merkle root over the per-row SHA-256 values. `docs/equations_11111_manifest.json` publishes the catalog manifest on GitHub Pages.
+- `docs/equations_11111_spec.md` and `docs/verification.md` describe the generation rules, per-equation algorithms, digest payload, tolerances, and the meaning of `REPRODUCED`.
+- The eq101 spec line now states the reversed-grid trapezoid, the absolute value, and the `/(2*pi)` normalization. eq72, eq99, and eq108 also write the referenced formulas in full.
+- `tools/verify_equation.py` compares each row's `atol` and `rtol` with the pinned spec values `1e-11`. A different tolerance is `MISMATCH`, even if `row_sha256` is recomputed. Deleted or reordered rows are counted as `MISMATCH`. The eight elided formulas must keep `formula_text_complete=false`.
+- An interrupt before the worker reports progress now keeps the planned `shards_total` instead of `0`. Some interrupt stops still wait several seconds for the worker to notice the signal and exit; that delay is an observed stop cost, not a completed PASS.
+- `llms.txt` adds a Terms section for shard-run status words and for `REPRODUCED`.
+- The alpha=0 family check now evaluates each written family formula at amplitude 0. A mutation test fails if a broken family formula is accepted.
+- eq112–eq11111 are cited by JSONL line number and by the family anchor in `docs/equations_11111_spec.md`.
+- GitHub Pages publishes identical copies of `equations_11111_hierarchy.json`, `equations_bridge_index.json`, `equations_111_catalog.json`, `CITATION.cff`, and `equations_11_pow_111_manifest.json`. After merge, every `llms.txt` absolute link must return HTTP 200.
+- The 11^111 lattice is not yet covered by the verification bundle. v4.107 is planned to add an index-to-state spec, fixed and seeded sample vectors, and a stdlib single-index verifier.
+- Catalog LaTeX strings are presentation-only. The spec lists one sympy-parsable ASCII expression per correction family.
+- `verify --all` also checks expected values with `tools/spec_recompute.py`. Incomplete catalog formulas are marked `formula_text_complete=false` and print `REPRODUCED_FROM_SPEC`.
+- `verification/normative_expressions.json` stores sympy-parsable expressions for eq1–eq111 and the 11 correction families.
+- Duplicate pairs `(14,42)`, `(31,98)`, `(32,97)`, and `(77,90)` are marked with `duplicate_of` and are not renumbered.
+- Near-zero correspondence checks are two-sided. eq8 tolerances `1e-5`, `1e-6`, and `1e-9` stay documented by module and grid.
+- An interrupt that arrives after the requested shards finish now keeps the real `shards_done` and `shards_total` instead of `0/0`.
+- The Linux VM 1.008 record states 249 stalls and 2,812.389037 seconds as the definitive figures behind about 1,573,870 cases/s. Older stall figures stay marked as historical.
+- The orphan check records worker PIDs in the supervisor process group and checks them after the supervisor is killed.
+
 ## v4.105 — 2027-01-02
 
 - Patch release after v4.104. This patch makes the public repository and GitHub Pages easier to find, read, and cite. Physical validity remains `NOT_VERIFIED`.

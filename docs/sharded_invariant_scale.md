@@ -1,6 +1,6 @@
-# Sharded invariant scale — Verification Laboratory v4.105
+# Sharded invariant scale — Verification Laboratory v4.106
 
-`sharded_invariant_scale.py` (`PACKAGE_VERSION = "4.105"`) is a standard-library engine that verifies deterministic numerical and governance invariants across a large case space without holding every case in RAM.
+`sharded_invariant_scale.py` (`PACKAGE_VERSION = "4.106"`) is a standard-library engine that verifies deterministic numerical and governance invariants across a large case space without holding every case in RAM.
 
 ## Counts that must stay distinct
 
@@ -34,7 +34,7 @@ Do not enumerate `11**111` or `4 * 11**111`.
 
 ## Run
 
-Laboratory v3.800 adds a C99 reimplementation and Python-vs-C99 digest cross-check. See [c99_sharded_audit_bridge.md](c99_sharded_audit_bridge.md). Laboratory v3.900 adds the scaling recipe in [scaling_recipe.md](scaling_recipe.md). Laboratory v4.000 records a pre-run prediction, average cases per second, and resource-guard observations. Pytest collected items, CI-verified sharded cases, and the optional local Xeon benchmark remain distinct metrics.
+Laboratory v3.800 adds a C99 reimplementation and Python-vs-C99 digest cross-check. See [c99_sharded_audit_bridge.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/c99_sharded_audit_bridge.md). Laboratory v3.900 adds the scaling recipe in [scaling_recipe.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/scaling_recipe.md). Laboratory v4.000 records a pre-run prediction, average cases per second, and resource-guard observations. Pytest collected items, CI-verified sharded cases, and the optional local Xeon benchmark remain distinct metrics.
 
 A run limited with `--max-shards` reports `status=PARTIAL` and `shards_done/shards_total`. That partial result is not a PASS for the whole requested range, and `all_checks_passed` stays false. `checks_passed_in_completed_shards` records whether the finished shards passed. The default exit code stays 0 when the selected shards pass. `--require-complete` rejects a partial run with exit code 3 and prints a rejection line to stderr. A check failure still exits 1. SIGINT or SIGTERM stops the run with `status=INTERRUPTED`, `partial=true`, `all_checks_passed=false`, the cases actually checked, and exit code 130. `cases_aborted` counts only the cases not yet checked in the unfinished shard: shard size minus the cases already verified inside it. An interrupt during post-shard accounting still emits that INTERRUPTED JSON report. The C99 audit does not start the scale kernel after an interrupted Python phase.
 

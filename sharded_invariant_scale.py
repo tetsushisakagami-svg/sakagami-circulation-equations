@@ -30,14 +30,28 @@ if [ "${SAKAGAMI_DONT_WRITE_BYTECODE:-}" = 1 ]; then
   bflag=-B
 fi
 want_json=0
+total_cases=1111111
+shard_size=10000
+prev=
 for arg in "$@"; do
   if [ "$arg" = "--json" ]; then
     want_json=1
   fi
+  if [ "$prev" = "--total-cases" ]; then
+    total_cases=$arg
+  fi
+  if [ "$prev" = "--shard-size" ]; then
+    shard_size=$arg
+  fi
+  prev=$arg
 done
+planned_shards=0
+if [ "$shard_size" -gt 0 ] 2>/dev/null; then
+  planned_shards=$(( (total_cases + shard_size - 1) / shard_size ))
+fi
 if [ "$interrupted" -eq 1 ]; then
   if [ "$want_json" -eq 1 ]; then
-    echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":0,"shards_total":0,"cases_checked":0,"cases_aborted":0,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}'
+    printf '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":0,"shards_total":%s,"cases_checked":0,"cases_aborted":0,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}\n' "$planned_shards"
   else
     echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."
   fi
@@ -61,14 +75,37 @@ finished_pass=0
 if grep -q '"status": "PASS"' "$out" || grep -q 'status=PASS' "$out"; then
   finished_pass=1
 fi
+if [ -n "${SAKAGAMI_HOLD_MARKER:-}" ]; then
+  : > "$SAKAGAMI_HOLD_MARKER"
+fi
+if [ -n "${SAKAGAMI_HOLD_AFTER_COMPLETE:-}" ]; then
+  sleep "$SAKAGAMI_HOLD_AFTER_COMPLETE" || true
+fi
+json_count() {
+  sed -n "s/.*\"$1\": \\([0-9][0-9]*\\).*/\\1/p" "$out" | head -n 1
+}
 if [ "$interrupted" -eq 1 ] || { [ "$status" -eq 0 ] && grep -q "KeyboardInterrupt" "$err"; }; then
   if [ "$want_json" -eq 1 ]; then
     if grep -q '"status": "INTERRUPTED"' "$out" && grep -q '"shards_total"' "$out" && grep -q '"cases_aborted"' "$out"; then
       cat "$out"
-    elif [ "$finished_pass" -eq 1 ]; then
-      echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":0,"shards_total":0,"cases_checked":0,"cases_aborted":0,"status_note":"INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld."}'
     else
-      echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":0,"shards_total":0,"cases_checked":0,"cases_aborted":0,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}'
+      shards_done=`json_count shards_done`
+      shards_total=`json_count shards_total`
+      cases_checked=`json_count cases_checked`
+      cases_aborted=`json_count cases_aborted`
+      if [ -z "$shards_done" ]; then shards_done=`json_count shards_executed`; fi
+      if [ -z "$shards_total" ]; then shards_total=`json_count planned_shards`; fi
+      if [ -z "$shards_done" ]; then shards_done=0; fi
+      if [ -z "$shards_total" ] || [ "$shards_total" -eq 0 ]; then shards_total=$planned_shards; fi
+      if [ -z "$cases_checked" ]; then cases_checked=0; fi
+      if [ -z "$cases_aborted" ]; then cases_aborted=0; fi
+      if [ "$finished_pass" -eq 1 ]; then
+        note='INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld.'
+      else
+        note='INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range.'
+      fi
+      printf '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":%s,"shards_total":%s,"cases_checked":%s,"cases_aborted":%s,"status_note":"%s"}\n' \
+        "$shards_done" "$shards_total" "$cases_checked" "$cases_aborted" "$note"
     fi
   elif [ "$finished_pass" -eq 1 ]; then
     echo "INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld."
@@ -90,7 +127,7 @@ exit "$status"
 # -*- coding: utf-8 -*-
 """
 Memory-efficient sharded invariant verification engine.
-Verification Laboratory v4.105
+Verification Laboratory v4.106
 
 This module splits a large deterministic case space into shards, streams
 each case through a generator, and checks numerical and governance
@@ -265,9 +302,9 @@ from sharded_run_guard import (
     validate_contiguous_unique_ranges,
 )
 
-LABORATORY_VERSION = "4.105"
-PACKAGE_VERSION = "4.105"
-PACKAGE_ID = "SHARDED-INVARIANT-SCALE-4.105"
+LABORATORY_VERSION = "4.106"
+PACKAGE_VERSION = "4.106"
+PACKAGE_ID = "SHARDED-INVARIANT-SCALE-4.106"
 AUTHOR = "Tetsushi Sakagami"
 
 RESONANCE = 1.111

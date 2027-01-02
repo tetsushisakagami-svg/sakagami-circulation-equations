@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Normative ASCII/sympy expressions for eq1-eq111 and the 11 correction families.
+
+Catalog LaTeX is presentation-only. These expressions are the machine-readable
+normative forms. physical_validity remains NOT_VERIFIED.
+"""
+
+from __future__ import annotations
+
+BASE_EXPRESSIONS: dict[str, str] = {
+    "eq1": "Max(Min(Abs(sin(theta)), 1.0e-9))",
+    "eq2": "1 + epsilon*sin(theta_val)",
+    "eq3": "mean(c_bias + sin(k*theta)/phi**k)",
+    "eq4": "(-1)**n",
+    "eq5": "mean(Derivative(cos(theta), theta))",
+    "eq6": "Piecewise((1, Eq(sin(val), -sin(-val))), (0, True))",
+    "eq7": "sqrt(cos(theta)**2 + sin(theta)**2 + 1 + 1)",
+    "eq8": "Abs(Integral(Sum(c_bias + sin(k*theta)/phi**k, (k, 1, 6))*sqrt(cos(theta)**2 + sin(theta)**2 + 2), (theta, 0, 2*pi)))/(2*pi)",
+    "eq9": "norm_M_h*log(norm_M_h + 1)",
+    "eq10": "Abs(tanh(s) + tanh(-1.111*s)) + 1.0e-9",
+    "eq11": "Piecewise((1.111*phi**(1 - (radius_m/111)**2), radius_m <= 111), (1.0e-9*exp(-(radius_m - 111)/10), True))",
+    "eq12": "eq8 - (eq10_shift/(eq9_default + eq11_origin))*1.0e-9",
+    "eq13": "F(n+1)*F(n-1) - F(n)**2 - (-1)**n",
+    "eq14": "Abs(phi**2 - phi - 1)",
+    "eq15": "Abs(Round((phi**n - (1 - phi)**n)/sqrt(5)) - F(n))",
+    "eq16": "phi**(-k)",
+    "eq17": "Abs(F(n+1)/F(n) - phi)",
+    "eq18": "Max(Abs(F(n+1)*F(n-1) - F(n)**2 - (-1)**n))",
+    "eq19": "Abs(phi*(phi - 1) - 1)",
+    "eq20": "Sum(phi**(-k), (k, 1, k_max))",
+    "eq21": "lucas(n)",
+    "eq22": "Abs(det_Q_n**2 - 1)",
+    "eq23": "Abs(phi + psi - 1)",
+    "eq24": "Abs(F(n) - F(n-1) - F(n-2))",
+    "eq25": "mean(sin(theta))",
+    "eq26": "mean(cos(theta))",
+    "eq27": "Max(Abs(sin(theta)**2 + cos(theta)**2 - 1))",
+    "eq28": "Abs(mean(c_bias + sin(theta)/phi) - c_bias)",
+    "eq29": "Abs(Integral(sin(k*theta), (theta, 0, 2*pi)))",
+    "eq30": "Sum(1/phi**k, (k, 1, 6))",
+    "eq31": "Abs(cos(val) - cos(-val))",
+    "eq32": "Abs(sin(val) + sin(-val))",
+    "eq33": "sqrt(mean(sin(theta)**2))",
+    "eq34": "Abs(mean(Sum(c_bias + sin(k*theta)/phi**k, (k, 1, 6))) - 6*c_bias)",
+    "eq35": "Max(Abs((c_bias + sin(k*theta)/phi**k) - c_bias))",
+    "eq36": "mean(sin(theta)*cos(theta))",
+    "eq37": "trace_Q",
+    "eq38": "Max(eigenvals(Qmat))",
+    "eq39": "Min(eigenvals(Qmat))",
+    "eq40": "Abs(Max(Abs(eigenvals(Qmat**n))) - phi**n)",
+    "eq41": "frobenius(Qmat)",
+    "eq42": "Abs(phi**2 - phi - 1)",
+    "eq43": "det_Q",
+    "eq44": "Max(Abs(Qmat*Qmat - Qmat - Identity(2)))",
+    "eq45": "Abs(Q11 - F(n+1)) + Abs(Q12 - F(n)) + Abs(Q21 - F(n)) + Abs(Q22 - F(n-1))",
+    "eq46": "condition_number(Qmat)",
+    "eq47": "Abs(trace_Qn - lucas(n))",
+    "eq48": "Abs(prod_singular - Abs(det_Q))",
+    "eq49": "c_bias",
+    "eq50": "Abs(6*c_bias*sqrt(3) - 1)",
+    "eq51": "eq8",
+    "eq52": "Abs(1/c_bias - 6*sqrt(3))",
+    "eq53": "eq8_scaled",
+    "eq54": "Abs(eq8 - 1)",
+    "eq55": "6*c_bias*sqrt(3)",
+    "eq56": "c_bias*sqrt(3)",
+    "eq57": "Abs(eq8_perturbed - 1)",
+    "eq58": "Abs(6*c_bias*mean(T7) - 1)",
+    "eq59": "1/(6*sqrt(3))",
+    "eq60": "c_bias/1.0e-9",
+    "eq61": "exp(-fatigue)",
+    "eq62": "(1/phi)*exp(-fatigue)",
+    "eq63": "eq8*exp(-1.0e-9*fatigue)",
+    "eq64": "Max(1.0e-9, fatigue*1.0e-9)",
+    "eq65": "1/(1 + fatigue)",
+    "eq66": "Product(exp(-fatigue/steps), (i, 1, steps))",
+    "eq67": "tanh(1 - fatigue)",
+    "eq68": "phi**(-k)*exp(-fatigue)",
+    "eq69": "Product(exp(-fatigue/phi**k), (k, 1, 6))",
+    "eq70": "1 - exp(-1/(fatigue + 1.0e-9))",
+    "eq71": "Abs(eq5)/(1 + fatigue)",
+    "eq72": "Min(Abs(delta_12), 1.0e-9)",
+    "eq73": "corr(E_1, E_2)",
+    "eq74": "mean(E_1)*mean(T7)",
+    "eq75": "Integral(E_1*E_2, (theta, 0, 2*pi))",
+    "eq76": "Sum(mean(Ek**2), (k, 1, 6))",
+    "eq77": "Abs(eq8 - 6*c_bias*sqrt(3))",
+    "eq78": "eq2 + eq5",
+    "eq79": "Sum(phi**(-k)*mean(Ek), (k, 1, 6))/Sum(phi**(-k), (k, 1, 6))",
+    "eq80": "Sum(Abs(mean(Ek*Ekp1)), (k, 1, 5))",
+    "eq81": "Sum(F(k)*mean(sin(k*theta)), (k, 1, 6))",
+    "eq82": "mean(Esum*T7)",
+    "eq83": "Abs(mean(sin(theta) + sin(2*theta)))",
+    "eq84": "sqrt(mean((E_1*E_2)**2))",
+    "eq85": "eq8_N1000",
+    "eq86": "eq8_N2000",
+    "eq87": "Abs(eq8_N2000 - eq8_N1000)",
+    "eq88": "Abs(eq5_N2000 - eq5_N1000)",
+    "eq89": "Max(Abs(T7_N2000 - sqrt(3)))",
+    "eq90": "Abs(eq8 - 6*c_bias*sqrt(3))",
+    "eq91": "2*pi/(n_points - 1)",
+    "eq92": "eq1_N2000",
+    "eq93": "Abs(eq8_N1000 - 1)/(Abs(eq8_N2000 - 1) + 1.0e-9)",
+    "eq94": "Max(Abs(gradient_cos_interior + sin_interior))",
+    "eq95": "Abs(sin(0) - sin(2*pi))",
+    "eq96": "Abs(mean(cos(theta)) - 0)",
+    "eq97": "Abs(sin(val) + sin(-val))",
+    "eq98": "Abs(cos(val) - cos(-val))",
+    "eq99": "Piecewise((0, Eq(eq6, 1)), (1, True))",
+    "eq100": "Abs(Integral(Derivative(cos(theta), theta), (theta, 0, 2*pi)))",
+    "eq101": "Abs(eq8_forward - eq8_backward)",
+    "eq102": "Abs(mean(sin(theta)**2 + cos(theta)**2) - 1)",
+    "eq103": "Abs(det_Q_n + det_Q_np1)",
+    "eq104": "Abs(phi*(1/phi) - 1)",
+    "eq105": "Max(Abs((c_bias + sin(-k*theta)/phi**k) - (c_bias - sin(k*theta)/phi**k)))",
+    "eq106": "variance(T7)",
+    "eq107": "Abs(eq2_forward + eq2_backward - 2)",
+    "eq108": "Abs(eq8 - eq12)",
+    "eq109": "(Abs(eq13) + Abs(eq14) + Abs(eq27) + Abs(eq50) + Abs(eq54) + Abs(eq97) + Abs(eq104))/7",
+    "eq110": "Max(Abs(eq18), Abs(eq34), Abs(eq77), Abs(eq100), Abs(eq102), Abs(eq106), Abs(eq108))",
+    "eq111": "eq8 - Min(eq109 + eq110, 1.0e-9)",
+}
+
+FAMILY_EXPRESSIONS: dict[str, str] = {
+    "additive_mode": "b + amplitude*sin(phase)*c_bias",
+    "multiplicative_damped": "b*(1 + amplitude*cos(phase))",
+    "golden_blend": "(1 - amplitude)*b + amplitude*phi/(1 + t)",
+    "bias_sensitivity": "b + amplitude*tanh(b)*c_bias*cos(phase)",
+    "harmonic_mode": "b + amplitude*(sin(phase)**2 + cos(phase)**2 - 1) + amplitude*1.0e-6*sin(phase)",
+    "eq8_residual": "b + amplitude*tanh(eq8 - b)*sin(phase)",
+    "phase_rotation": "b*cos(amplitude*phase) + amplitude*sin(phase)",
+    "fibonacci_scale": "b + amplitude*sin(phase)/phi",
+    "core_mix": "(1 - amplitude)*b + amplitude*core_mean*cos(phase)",
+    "grid_decay": "b*exp(-amplitude*t) + amplitude*1.0e-9*sin(phase)",
+    "composite_clip": "b + amplitude*tanh(eq1 + eq7/sqrt3 - 1 + c_bias*sin(phase))",
+}
+
+
+def payload() -> dict[str, object]:
+    return {
+        "syntax": "sympy",
+        "latex_role": "presentation-only",
+        "physical_validity": "NOT_VERIFIED",
+        "base": [{"id": f"eq{number}", "expression": BASE_EXPRESSIONS[f"eq{number}"]} for number in range(1, 112)],
+        "families": [{"id": family_id, "expression": expression} for family_id, expression in FAMILY_EXPRESSIONS.items()],
+    }
+
+
+if __name__ == "__main__":
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    text = json.dumps(payload(), ensure_ascii=False, indent=2) + "\n"
+    (root / "verification" / "normative_expressions.json").write_text(text, encoding="utf-8")
+    (root / "docs" / "verification" / "normative_expressions.json").write_text(text, encoding="utf-8")
+    print("wrote normative_expressions.json")

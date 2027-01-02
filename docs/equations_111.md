@@ -1,7 +1,7 @@
 # 阪上循環方程式群 111式カタログ / Equations eq1–eq111
 
 Verification Laboratory catalog description. The catalog's own version is `2.300`.
-Public laboratory version: 4.105.
+Public laboratory version: 4.106.
 
 eq1–eq8 are selected-input numerical checks (`観測・数値検算対象`).
 eq9–eq111 are hypotheses (`仮説`). Physical validity is `NOT_VERIFIED`.

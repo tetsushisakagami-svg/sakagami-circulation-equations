@@ -8,6 +8,6 @@ authors:
 repository-code: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
 url: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
 license: MIT
-version: 4.105
+version: 4.106
 date-released: 2027-01-02
 abstract: Public research code for selected-input numerical checks. Physical meaning, independent replication, and peer review are unverified.

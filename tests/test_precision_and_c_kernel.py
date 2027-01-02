@@ -153,8 +153,8 @@ def test_cli_verify_json_reports_precision_audit_and_epistemic_guardrails(capsys
     assert code == 0
     assert report["all_checks_passed"] is True
     assert report["passed_checks"] == report["total_checks"]
-    assert report["laboratory_version"] == LABORATORY_VERSION == "4.105"
-    assert report["package_version"] == PACKAGE_VERSION == "4.105"
+    assert report["laboratory_version"] == LABORATORY_VERSION == "4.106"
+    assert report["package_version"] == PACKAGE_VERSION == "4.106"
     assert report["bridge_count"] == BRIDGE_COUNT == 9
     assert report["audit_scope"] == AUDIT_SCOPE == "NUMERICAL_PRECISION_AUDIT"
     assert report["benchmark_scope"] == BENCHMARK_SCOPE == "LOCAL_BENCHMARK_ONLY"

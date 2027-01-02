@@ -1,6 +1,6 @@
 # 阪上循環方程式群 11111式 仮説補正カタログ
 
-Verification Laboratory v4.105 における、物質化済み 11111 式カタログの機械可読説明です。第112〜11111式は 11^111 格子の正準参照部分集合です。
+Verification Laboratory v4.106 における、物質化済み 11111 式カタログの機械可読説明です。第112〜11111式は 11^111 格子の正準参照部分集合です。
 
 ## 位置づけ
 
@@ -44,7 +44,7 @@ base_number = 1 + (mode % 111)
 | 第9112〜10111式 | `grid_decay` | 1000 |
 | 第10112〜11111式 | `composite_clip` | 1000 |
 
-合計 11111 式です。層・族・モードの階層索引は [equations_11111_hierarchy.md](equations_11111_hierarchy.md) と `equations_11111_hierarchy.json` です。記号・次元・対応関係・反証可能性の索引は [equation_bridge_catalog.md](equation_bridge_catalog.md) です。
+合計 11111 式です。層・族・モードの階層索引は [equations_11111_hierarchy.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_hierarchy.md) と `equations_11111_hierarchy.json` です。記号・次元・対応関係・反証可能性の索引は [equation_bridge_catalog.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equation_bridge_catalog.md) です。
 
 ## 公開ファイル
 

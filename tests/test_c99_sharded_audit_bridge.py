@@ -153,7 +153,7 @@ def test_c99_scale_audit_and_python_batch_digest(c99_audit_report):
 def test_cli_verify_json_emits_epistemic_disclaimer(c99_audit_report):
     report = c99_audit_report
     assert report["all_checks_passed"] is True
-    assert report["laboratory_version"] == "4.105"
+    assert report["laboratory_version"] == "4.106"
     assert report["physical_validity"] == "NOT_VERIFIED"
     assert report["epistemic_label"] == "仮説"
     assert report["mathematical_proof_status"] == "UNPROVEN_THOUGHT_EXPERIMENT"
@@ -224,6 +224,10 @@ def test_interrupted_python_phase_does_not_start_scale_kernel(monkeypatch, capsy
     assert code == 130
     assert report["status"] == "INTERRUPTED"
     assert report["all_checks_passed"] is False
+    assert report["cases_checked"] == 5
+    assert report["cases_aborted"] == 100
+    assert report["shards_done"] == 0
+    assert report["shards_total"] == 1
     assert SCALE_CASES not in calls
     assert calls == [100, 100]
     assert "INTERRUPTED:" in captured.err
@@ -259,4 +263,9 @@ def test_c99_sigterm_returns_130_and_interrupted_json():
     report = json.loads(stdout)
     assert report["status"] == "INTERRUPTED"
     assert report["all_checks_passed"] is False
+    assert report["status"] != "PASS"
+    for key in ("cases_checked", "cases_aborted", "shards_done", "shards_total"):
+        assert key in report
+    assert report["shards_total"] == 2
+    assert report["cases_checked"] + report["cases_aborted"] <= 20000
     assert "INTERRUPTED:" in stderr

@@ -1,5 +1,5 @@
 {
-  "laboratory_version": "4.105",
+  "laboratory_version": "4.106",
   "catalog_version": "2.300",
   "catalog_laboratory_version": "2.300",
   "catalog_version_note": "equations_111_catalog.json keeps its own laboratory_version 2.300; that field is the catalog version, not the public laboratory version.",
@@ -12,9 +12,16 @@
     "canonical_pages": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/",
     "interactive_homepage": "https://circulation-equations.apps.grok.bot/",
     "interactive_homepage_canonical": false,
-    "interactive_homepage_indexing": "x-robots-tag: noindex is sent platform-wide by the host"
+    "interactive_homepage_indexing": "x-robots-tag: noindex is sent platform-wide by the host",
+    "verification_bundle": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification/equations_11111_verification.jsonl",
+    "verification_manifest": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification/manifest.json",
+    "verification_notes": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification.md",
+    "equations_11111_spec": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_spec.md",
+    "catalog_11111_manifest": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_manifest.json"
   },
   "equation_count": 111,
+  "scope": "eq1-eq111 only",
+  "scope_note": "This reference bundle covers the 111-equation catalog only. The 11,111-equation verification rows are published separately.",
   "equations": [
     {
       "id": "eq1",
@@ -1460,5 +1467,5 @@
       "anchor": "eq111"
     }
   ],
-  "sha256": "1c53f34b8fb36cf4df24c8d89a97e33d28d781bc5ce8745ad567e81e19d155b4"
+  "sha256": "06a209171e8626df947aaa74a085229cda35096ca8e9be91b62ad64b7b4d30b9"
 }

@@ -1,6 +1,6 @@
 # Equation bridge catalog / 式ブリッジ目録
 
-Verification Laboratory v4.105. The catalog file `equations_111_catalog.json` keeps its own `laboratory_version` `2.300`; that field is the catalog version, not the public laboratory version.
+Verification Laboratory v4.106.
 
 This catalog records symbols, domains, SI dimensions, correspondences, and falsifiability notes.
 eq1-eq8 remain `観測・数値検算対象`. eq9-eq11111 remain `仮説` / `NOT_VERIFIED`.

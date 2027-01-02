@@ -1,0 +1,43 @@
+{
+  "atol": "1e-11",
+  "canonical_json": "UTF-8, sort_keys=True, separators=(',', ':'), ensure_ascii=False",
+  "equation_count": 11111,
+  "files": [
+    {
+      "bytes": 5946073,
+      "pages_path": "docs/verification/equations_11111_verification.jsonl",
+      "path": "verification/equations_11111_verification.jsonl",
+      "rows": 11111,
+      "sha256": "5bda5188179d346f99086bf0beb50f7443bb865a4b992ba5916730b559c40b5e"
+    }
+  ],
+  "generator": "tools/build_verification_bundle.py",
+  "generator_version": "1.0.0",
+  "independent_replication": false,
+  "laboratory_version": "4.106",
+  "merkle_root": "a04681f6ffcea524ab1e30597d79321a0e6ce774f16ccf405baa5924b02765f6",
+  "merkle_rule": "Leaf i (equation number i+1) is SHA-256 of the canonical row JSON without row_sha256 and without a trailing newline. Parent nodes are SHA-256 of the raw 32-byte left digest followed by the raw 32-byte right digest. Leaves are ordered eq1 through eq11111. If a level has an odd count, the last digest is paired with itself. The Merkle root is the lowercase hex of the final digest.",
+  "pages": {
+    "catalog_manifest": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_manifest.json",
+    "jsonl": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification/equations_11111_verification.jsonl",
+    "manifest": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/verification/manifest.json"
+  },
+  "peer_reviewed": false,
+  "physical_validity": "NOT_VERIFIED",
+  "physical_validity_established": false,
+  "reproduced_means": "numerical reproducibility only",
+  "rtol": "1e-11",
+  "significant_digits": 12,
+  "source_commit": "00f31326295dc7f37a36d4e22a9d5f534732c2b2",
+  "source_commit_note": "source_commit is the main commit this laboratory branch started from. source_file_sha256 identifies the evaluator and manifest files actually read.",
+  "source_file_sha256": {
+    "equations_11111_manifest.json": "75a471811c8f429510b8bc806d7a8e0a71e6e3a1768b9fd190b749e355a41640",
+    "equations_111_catalog.json": "0657465ee3a57cbffba73ddc693a0a3fd262c41912af4610ca831fa4544af0a2",
+    "sakagami_equations.py": "fbe88b2eebc27b4bcc392e171908501ce5c838f1c0c6439fc60c26845a27ba8b",
+    "sakagami_equations_111.py": "e80576c4ca6bc257564233d701a35d128a9f34948177c34e1be3bb990e9a56f6",
+    "sakagami_equations_11111.py": "b9dc8fb13996811f9e3a5699c442516bd11915f3e19f8a606a55d92d75f154e2",
+    "sakagami_equations_extension.py": "2a78e828194230ba7e36ba8205c8d5fbbd17a2d28117c18eb5986d521e0cdb74"
+  },
+  "tolerance_reason": "Measured on this machine: CI-like Python 3.10.22 with NumPy 2.2.6 versus Python 3.12.3 with NumPy 2.5.5 differed on 300 of 11111 default values; max abs diff 4.45e-16 and max rel diff 2.92e-16. Stored expected values use 12 significant digits, which matched across those two environments, and values with abs < 1e-12 are stored as 0. That storage adds at most 5.0e-12 relative error and 5.0e-5 absolute error, and near-zero values below 1e-12. atol 1e-11 and rtol 1e-11 cover the version diff, the 12-digit storage, and the zero cutoff, with margin above the measured 4.45e-16 / 2.92e-16 diffs. Changing num_points from 2000 to 100 changed 4011 values, so num_points is pinned on every row.",
+  "verifiable_means": "numerical reproducibility of the recorded expected values; not physical correctness"
+}

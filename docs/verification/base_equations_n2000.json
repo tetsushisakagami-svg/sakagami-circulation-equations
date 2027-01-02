@@ -1,0 +1,890 @@
+[
+  {
+    "id": "eq1",
+    "num_points": 2000,
+    "value_full_precision": "1e-09",
+    "canonical_10sig": "1.000000000e-09",
+    "epistemic_label": "観測・数値検算対象",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq2",
+    "num_points": 2000,
+    "value_full_precision": "1.0070710678118655",
+    "canonical_10sig": "1.007071068e+00",
+    "epistemic_label": "観測・数値検算対象",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq3",
+    "num_points": 2000,
+    "value_full_precision": "0.09622504486493762",
+    "canonical_10sig": "9.622504486e-02",
+    "epistemic_label": "観測・数値検算対象",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq4",
+    "num_points": 2000,
+    "value_full_precision": "-1.0",
+    "canonical_10sig": "-1.000000000e+00",
+    "epistemic_label": "観測・数値検算対象",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq5",
+    "num_points": 2000,
+    "value_full_precision": "-2.842170943040401e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "観測・数値検算対象",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq6",
+    "num_points": 2000,
+    "value_full_precision": "1.0",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "観測・数値検算対象",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq7",
+    "num_points": 2000,
+    "value_full_precision": "1.7320508075688772",
+    "canonical_10sig": "1.732050808e+00",
+    "epistemic_label": "観測・数値検算対象",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq8",
+    "num_points": 2000,
+    "value_full_precision": "1.0",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "観測・数値検算対象",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq9",
+    "num_points": 2000,
+    "value_full_precision": "0.20889525031542003",
+    "canonical_10sig": "2.088952503e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq10",
+    "num_points": 2000,
+    "value_full_precision": "0.04251383442478038",
+    "canonical_10sig": "4.251383442e-02",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq11",
+    "num_points": 2000,
+    "value_full_precision": "1.6304103924319575",
+    "canonical_10sig": "1.630410392e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq12",
+    "num_points": 2000,
+    "value_full_precision": "0.9999999999766942",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq13",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq14",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq15",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq16",
+    "num_points": 2000,
+    "value_full_precision": "0.0557280900008412",
+    "canonical_10sig": "5.572809000e-02",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq17",
+    "num_points": 2000,
+    "value_full_precision": "9.771908393574336e-09",
+    "canonical_10sig": "9.771908394e-09",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq18",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq19",
+    "num_points": 2000,
+    "value_full_precision": "2.220446049250313e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq20",
+    "num_points": 2000,
+    "value_full_precision": "1.5278640450004204",
+    "canonical_10sig": "1.527864045e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq21",
+    "num_points": 2000,
+    "value_full_precision": "47.0",
+    "canonical_10sig": "4.700000000e+01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq22",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq23",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq24",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq25",
+    "num_points": 2000,
+    "value_full_precision": "5.684341886080802e-17",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq26",
+    "num_points": 2000,
+    "value_full_precision": "0.0004999999999999432",
+    "canonical_10sig": "5.000000000e-04",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq27",
+    "num_points": 2000,
+    "value_full_precision": "2.220446049250313e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq28",
+    "num_points": 2000,
+    "value_full_precision": "1.3877787807814457e-17",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq29",
+    "num_points": 2000,
+    "value_full_precision": "2.220446049250313e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq30",
+    "num_points": 2000,
+    "value_full_precision": "1.5278640450004204",
+    "canonical_10sig": "1.527864045e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq31",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq32",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq33",
+    "num_points": 2000,
+    "value_full_precision": "0.706929982388638",
+    "canonical_10sig": "7.069299824e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq34",
+    "num_points": 2000,
+    "value_full_precision": "1.1102230246251565e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq35",
+    "num_points": 2000,
+    "value_full_precision": "0.05572807279569742",
+    "canonical_10sig": "5.572807280e-02",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq36",
+    "num_points": 2000,
+    "value_full_precision": "1.4210854715202004e-17",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq37",
+    "num_points": 2000,
+    "value_full_precision": "1.0",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq38",
+    "num_points": 2000,
+    "value_full_precision": "1.618033988749895",
+    "canonical_10sig": "1.618033989e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq39",
+    "num_points": 2000,
+    "value_full_precision": "-0.6180339887498948",
+    "canonical_10sig": "-6.180339887e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq40",
+    "num_points": 2000,
+    "value_full_precision": "1.7763568394002505e-15",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq41",
+    "num_points": 2000,
+    "value_full_precision": "1.7320508075688772",
+    "canonical_10sig": "1.732050808e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq42",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq43",
+    "num_points": 2000,
+    "value_full_precision": "-1.0",
+    "canonical_10sig": "-1.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq44",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq45",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq46",
+    "num_points": 2000,
+    "value_full_precision": "2.6180339887498953",
+    "canonical_10sig": "2.618033989e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq47",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq48",
+    "num_points": 2000,
+    "value_full_precision": "1.1102230246251565e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq49",
+    "num_points": 2000,
+    "value_full_precision": "0.09622504486493763",
+    "canonical_10sig": "9.622504486e-02",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq50",
+    "num_points": 2000,
+    "value_full_precision": "1.1102230246251565e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq51",
+    "num_points": 2000,
+    "value_full_precision": "1.0",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq52",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq53",
+    "num_points": 2000,
+    "value_full_precision": "1.01",
+    "canonical_10sig": "1.010000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq54",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq55",
+    "num_points": 2000,
+    "value_full_precision": "0.9999999999999999",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq56",
+    "num_points": 2000,
+    "value_full_precision": "0.16666666666666666",
+    "canonical_10sig": "1.666666667e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq57",
+    "num_points": 2000,
+    "value_full_precision": "0.0010392304845412426",
+    "canonical_10sig": "1.039230485e-03",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq58",
+    "num_points": 2000,
+    "value_full_precision": "2.220446049250313e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq59",
+    "num_points": 2000,
+    "value_full_precision": "0.09622504486493763",
+    "canonical_10sig": "9.622504486e-02",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq60",
+    "num_points": 2000,
+    "value_full_precision": "96225044.86493762",
+    "canonical_10sig": "9.622504486e+07",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq61",
+    "num_points": 2000,
+    "value_full_precision": "0.8187307530779818",
+    "canonical_10sig": "8.187307531e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq62",
+    "num_points": 2000,
+    "value_full_precision": "0.5060034330369904",
+    "canonical_10sig": "5.060034330e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq63",
+    "num_points": 2000,
+    "value_full_precision": "0.9999999998",
+    "canonical_10sig": "9.999999998e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq64",
+    "num_points": 2000,
+    "value_full_precision": "1e-09",
+    "canonical_10sig": "1.000000000e-09",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq65",
+    "num_points": 2000,
+    "value_full_precision": "0.8333333333333334",
+    "canonical_10sig": "8.333333333e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq66",
+    "num_points": 2000,
+    "value_full_precision": "0.8187307530779816",
+    "canonical_10sig": "8.187307531e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq67",
+    "num_points": 2000,
+    "value_full_precision": "0.6640367702678491",
+    "canonical_10sig": "6.640367703e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq68",
+    "num_points": 2000,
+    "value_full_precision": "0.19327611299599887",
+    "canonical_10sig": "1.932761130e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq69",
+    "num_points": 2000,
+    "value_full_precision": "0.7367012643943482",
+    "canonical_10sig": "7.367012644e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq70",
+    "num_points": 2000,
+    "value_full_precision": "0.9932620528324658",
+    "canonical_10sig": "9.932620528e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq71",
+    "num_points": 2000,
+    "value_full_precision": "2.3684757858670006e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq72",
+    "num_points": 2000,
+    "value_full_precision": "2.3305771704687426e-11",
+    "canonical_10sig": "2.330577170e-11",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq73",
+    "num_points": 2000,
+    "value_full_precision": "-1.8068478216699084e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq74",
+    "num_points": 2000,
+    "value_full_precision": "0.16666666666666669",
+    "canonical_10sig": "1.666666667e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq75",
+    "num_points": 2000,
+    "value_full_precision": "0.05817764173314434",
+    "canonical_10sig": "5.817764173e-02",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq76",
+    "num_points": 2000,
+    "value_full_precision": "0.3634588319152471",
+    "canonical_10sig": "3.634588319e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq77",
+    "num_points": 2000,
+    "value_full_precision": "1.1102230246251565e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq78",
+    "num_points": 2000,
+    "value_full_precision": "1.0070710678118653",
+    "canonical_10sig": "1.007071068e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq79",
+    "num_points": 2000,
+    "value_full_precision": "0.09622504486493764",
+    "canonical_10sig": "9.622504486e-02",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq80",
+    "num_points": 2000,
+    "value_full_precision": "0.046296296296296294",
+    "canonical_10sig": "4.629629630e-02",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq81",
+    "num_points": 2000,
+    "value_full_precision": "8.526512829121202e-17",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq82",
+    "num_points": 2000,
+    "value_full_precision": "1.0",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq83",
+    "num_points": 2000,
+    "value_full_precision": "5.684341886080802e-17",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq84",
+    "num_points": 2000,
+    "value_full_precision": "0.12827074290978788",
+    "canonical_10sig": "1.282707429e-01",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq85",
+    "num_points": 2000,
+    "value_full_precision": "1.0",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq86",
+    "num_points": 2000,
+    "value_full_precision": "1.0",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq87",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq88",
+    "num_points": 2000,
+    "value_full_precision": "1.7053025658242405e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq89",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq90",
+    "num_points": 2000,
+    "value_full_precision": "1.1102230246251565e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq91",
+    "num_points": 2000,
+    "value_full_precision": "0.003143164235707647",
+    "canonical_10sig": "3.143164236e-03",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq92",
+    "num_points": 2000,
+    "value_full_precision": "1e-09",
+    "canonical_10sig": "1.000000000e-09",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq93",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq94",
+    "num_points": 2000,
+    "value_full_precision": "1.646578913550023e-06",
+    "canonical_10sig": "1.646578914e-06",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq95",
+    "num_points": 2000,
+    "value_full_precision": "2.4492935982947064e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq96",
+    "num_points": 2000,
+    "value_full_precision": "0.0004999999999999432",
+    "canonical_10sig": "5.000000000e-04",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq97",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq98",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq99",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq100",
+    "num_points": 2000,
+    "value_full_precision": "1.7763568394002505e-15",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq101",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq102",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq103",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq104",
+    "num_points": 2000,
+    "value_full_precision": "1.1102230246251565e-16",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq105",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq106",
+    "num_points": 2000,
+    "value_full_precision": "1.9721522630525295e-31",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq107",
+    "num_points": 2000,
+    "value_full_precision": "0.0",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq108",
+    "num_points": 2000,
+    "value_full_precision": "2.3305801732931286e-11",
+    "canonical_10sig": "2.330580173e-11",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq109",
+    "num_points": 2000,
+    "value_full_precision": "6.344131569286608e-17",
+    "canonical_10sig": "0.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq110",
+    "num_points": 2000,
+    "value_full_precision": "2.3305801732931286e-11",
+    "canonical_10sig": "2.330580173e-11",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  },
+  {
+    "id": "eq111",
+    "num_points": 2000,
+    "value_full_precision": "0.9999999999766941",
+    "canonical_10sig": "1.000000000e+00",
+    "epistemic_label": "仮説",
+    "physical_validity": "NOT_VERIFIED"
+  }
+]
