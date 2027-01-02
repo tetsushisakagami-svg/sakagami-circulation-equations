@@ -29,14 +29,32 @@ Run:
 
 from __future__ import annotations
 
+import os
+import signal
+import sys
+
+_C99_INTERRUPT_REQUESTED = False
+
+
+def _on_c99_interrupt(signum: int, frame: object) -> None:
+    global _C99_INTERRUPT_REQUESTED
+    _C99_INTERRUPT_REQUESTED = True
+
+
+def install_c99_interrupt_handlers() -> None:
+    """Map SIGINT and SIGTERM to the interrupt flag once handlers can run."""
+    signal.signal(signal.SIGINT, _on_c99_interrupt)
+    signal.signal(signal.SIGTERM, _on_c99_interrupt)
+
+
+install_c99_interrupt_handlers()
+
 import argparse
 import hashlib
 import json
 import math
-import os
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 from pathlib import Path
@@ -48,10 +66,21 @@ from sharded_invariant_scale import (
     HISTORY_VALUE,
     SYMMETRY_ATOL,
     TARGET_MILESTONE,
+    ShardRunInterrupted,
     expected_rest_gated_cases,
     plan_shards,
     verify_sharded_invariant_scale,
 )
+import sharded_invariant_scale as _scale
+
+
+def _on_c99_interrupt(signum: int, frame: object) -> None:
+    global _C99_INTERRUPT_REQUESTED
+    _C99_INTERRUPT_REQUESTED = True
+    _scale._INTERRUPT_REQUESTED = True
+
+
+install_c99_interrupt_handlers()
 
 LABORATORY_VERSION = "4.102"
 PACKAGE_VERSION = "4.102"
@@ -234,6 +263,8 @@ def verify_c99_sharded_audit(
     shard_size: int = DEFAULT_SHARD_SIZE,
     threads: int | None = None,
 ) -> dict[str, Any]:
+    if _C99_INTERRUPT_REQUESTED:
+        raise KeyboardInterrupt
     started = time.perf_counter()
     multi_threads = multi_thread_count(threads)
     compile_started = time.perf_counter()
@@ -509,7 +540,33 @@ def verify_c99_sharded_audit(
     return payload
 
 
+def _c99_interrupted_report() -> dict[str, Any]:
+    note = (
+        "INTERRUPTED: the C99 audit stopped before the requested range finished; "
+        "it is not a PASS for the requested range."
+    )
+    return {
+        "package_id": PACKAGE_ID,
+        "package_version": PACKAGE_VERSION,
+        "laboratory_version": LABORATORY_VERSION,
+        "status": "INTERRUPTED",
+        "partial": True,
+        "interrupted": True,
+        "all_checks_passed": False,
+        "physical_validity": "NOT_VERIFIED",
+        "epistemic_label": "仮説",
+        "status_note": note,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
+    install_c99_interrupt_handlers()
+    if _C99_INTERRUPT_REQUESTED:
+        report = _c99_interrupted_report()
+        if "--json" in (argv if argv is not None else sys.argv[1:]):
+            print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+        print(report["status_note"], file=sys.stderr)
+        return 130
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--verify", action="store_true")
@@ -530,6 +587,8 @@ def main(argv: list[str] | None = None) -> int:
             shard_size=args.shard_size,
             threads=args.threads,
         )
+        if _C99_INTERRUPT_REQUESTED:
+            raise KeyboardInterrupt
         if args.json:
             print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
         else:
@@ -543,6 +602,8 @@ def main(argv: list[str] | None = None) -> int:
             for item in report["checks"]:
                 mark = "PASS" if item["passed"] else "FAIL"
                 print(f"  {mark} {item['name']}: {item['detail']}")
+        if _C99_INTERRUPT_REQUESTED:
+            raise KeyboardInterrupt
         return 0 if report["all_checks_passed"] else 1
     except C99AuditInterrupted as exc:
         report = exc.python_report
@@ -556,12 +617,11 @@ def main(argv: list[str] | None = None) -> int:
         if report.get("status_note"):
             print(report["status_note"], file=sys.stderr)
         return 130
-    except KeyboardInterrupt:
-        print(
-            "INTERRUPTED: the C99 audit stopped before the requested range finished; "
-            "it is not a PASS for the requested range.",
-            file=sys.stderr,
-        )
+    except (KeyboardInterrupt, ShardRunInterrupted):
+        report = _c99_interrupted_report()
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+        print(report["status_note"], file=sys.stderr)
         return 130
     except (TypeError, ValueError, RuntimeError, OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
@@ -569,4 +629,12 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    install_c99_interrupt_handlers()
+    _c99_exit = main()
+    if _C99_INTERRUPT_REQUESTED:
+        _c99_exit = 130
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if _C99_INTERRUPT_REQUESTED:
+        _c99_exit = 130
+    os._exit(_c99_exit)

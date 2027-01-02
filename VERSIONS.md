@@ -97,7 +97,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 - 2026-12-30: 公開研究室版を v4.000 とし、シャード検証の資源停止と真正不一致を区別し、再開拒否とロック解放を追加した。あわせて 11111 式の層・族・モード階層を構造索引として公開した。記録済みダイジェストと Merkle root は維持する。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
 - 2026-12-31: 公開研究室版を v4.100 とし、式ブリッジ目録（記号・定義域・SI次元・対応関係・反証可能性）と検索可能な索引を追加した。あわせて iPhone 1.005 の最終観測記録を更新し、後続の試作実行記録を別文書にした。試作の pytest 件数と本リポジトリの pytest 件数は区別する。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
 - 2027-01-02: 公開研究室版を v4.101 とし、2027-01-02 の公開監査指摘に合わせて正規 URL、テスト件数、台帳表示、guard ラベル、文書の食い違いを直した。4.100 からの監査修正パッチであり、式ブリッジ目録と検索可能な索引は v4.100 の追加のまま残す。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
-- 2027-01-02: 公開研究室版を v4.102 とし、README の名称、LibreTexts の Markdown リンク、シャード部分実行の PARTIAL 表示を直した。`--max-shards` の部分実行は要求範囲全体の PASS とは書かない。`--require-complete` は部分実行を終了コード 3 で拒否する。検査失敗は終了コード 1 のまま。SIGINT / SIGTERM では `INTERRUPTED` とし、終了コード 130 を返す。中断した実行は PASS にも終了コード 0 にもしない。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
+- 2027-01-02: 公開研究室版を v4.102 とし、README の名称、LibreTexts の Markdown リンク、シャード部分実行の PARTIAL 表示を直した。`--max-shards` の部分実行は要求範囲全体の PASS とは書かない。`--require-complete` は部分実行を終了コード 3 で拒否する。検査失敗は終了コード 1 のまま。直接実行でハンドラ設置後に届いた SIGINT / SIGTERM は `INTERRUPTED` とし、終了コード 130 を返す。`python3 sharded_invariant_scale.py` の起動中に CPython が KeyboardInterrupt を握りつぶした場合は、要求範囲をすべて検査したうえで PASS と終了コード 0 になり得る。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
 
 ---
 

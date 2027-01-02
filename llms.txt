@@ -99,11 +99,14 @@
 
 ## Run
 pip install -r requirements.txt && pip install -e . && pytest -q
-# v4.102 public pytest collection count: 11531 collected tests. Count is not a physical-validity metric.
+# v4.102 public pytest collection count: 11540 collected tests. Count is not a physical-validity metric.
 # Separately, sharded_invariant_scale.py verifies 1,111,111 invariant cases across 112 shards.
 # C99 cross-check covers the same 1,111,111 cases and an 11,111,111-case CI scale audit.
 sakagami-sharded-invariants --verify --json
-python3 sharded_invariant_scale.py --verify --json
+./sharded_invariant_scale.py --verify --json
+# python3 sharded_invariant_scale.py starts Python before the supervisor; a swallowed startup interrupt can still exit 0 with PASS after a full-range check.
+# Shard CLI exit codes: 0 PASS or allowed PARTIAL; 1 check failure; 2 argparse usage error; 3 --require-complete rejected PARTIAL; 130 interrupt after handlers; -2 SIGINT before handlers; -15 SIGTERM before handlers.
+# An interrupt without --json writes an INTERRUPTED line to stdout and does not write status=PASS.
 python3 c99_sharded_audit_bridge.py --verify --json
 python3 scaling_recipe_bridge.py --verify --json
 python3 -m pip install --no-build-isolation --no-deps -e .
@@ -122,7 +125,10 @@ python3 symbolic_verification.py --verify --json
 python3 falsification_benchmark.py --verify --json
 python3 precision_and_interval_audit.py --verify --json
 python3 property_scale_harness.py --verify --json
-python3 sharded_invariant_scale.py --verify --json
+./sharded_invariant_scale.py --verify --json
+# python3 sharded_invariant_scale.py starts Python before the supervisor; a swallowed startup interrupt can still exit 0 with PASS after a full-range check.
+# Shard CLI exit codes: 0 PASS or allowed PARTIAL; 1 check failure; 2 argparse usage error; 3 --require-complete rejected PARTIAL; 130 interrupt after handlers; -2 SIGINT before handlers; -15 SIGTERM before handlers.
+# An interrupt without --json writes an INTERRUPTED line to stdout and does not write status=PASS.
 python3 c99_sharded_audit_bridge.py --verify --json
 python3 scaling_recipe_bridge.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json

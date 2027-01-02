@@ -408,7 +408,7 @@ Verification Laboratory v3.700 では、v3.600 の検証行列を維持したう
 
 ```bash
 pytest -q
-python3 sharded_invariant_scale.py --verify --json
+./sharded_invariant_scale.py --verify --json
 sakagami-sharded-invariants --verify --json
 ```
 
@@ -468,8 +468,10 @@ Verification Laboratory v4.000 では、このリポジトリ自身のシャー�
 ```bash
 pytest -q
 python3 sakagami_equations_11111.py --hierarchy-json
-python3 sharded_invariant_scale.py --verify --json
+./sharded_invariant_scale.py --verify --json
 ```
+
+直接実行が主経路です。`python3 sharded_invariant_scale.py --verify --json` は監督プロセスより先に Python を起動します。その起動中に CPython が KeyboardInterrupt を握りつぶすことがあり、その場合は要求範囲をすべて検査したうえで終了コード 0 と PASS になり得ます。site の import 中の SIGINT は、検査失敗ではなく、CPython が終了コード 1 で止まることもあります。
 
 ### Verification Laboratory v4.102 — Council follow-up patch
 
@@ -481,11 +483,13 @@ Verification Laboratory v4.102 は、README の名称、LibreTexts の Markdown 
 | --- | --- |
 | 0 | 要求範囲の PASS。`--require-complete` を付けない PARTIAL で、完了したシャードが通った場合も含む |
 | 1 | 検査失敗、または実行エラー |
+| 2 | argparse の使い方エラー |
 | 3 | `--require-complete` が PARTIAL 実行を拒否した |
-| 130 | SIGINT / SIGTERM で中断した（`INTERRUPTED`）。シャード後の集計中の中断でも JSON 報告を出す。C99 監査は Python 段階が中断したらスケールカーネルを始めない |
-| -2 | 監督プロセスが記録する前に SIGINT でプロセスが終了した |
+| 130 | ハンドラ設置後に SIGINT / SIGTERM で中断した（`INTERRUPTED`）。シャード後の集計中の中断でも JSON 報告を出す。C99 監査は Python 段階が中断したらスケールカーネルを始めない |
+| -2 | ハンドラ設置前に SIGINT でプロセスが終了した |
+| -15 | ハンドラ設置前に SIGTERM でプロセスが終了した |
 
-スクリプトを直接実行すると、先に `/bin/sh` の監督プロセスが起動する。監督プロセスは SIGINT / SIGTERM を記録し、中断を見た実行の PASS は転送しない。`python3 sharded_invariant_scale.py`、`python3 -B`、コンソールスクリプトは、監督プロセスより先に Python を起動する。その起動中に CPython が KeyboardInterrupt を握りつぶして処理を続けることがある。握りつぶされた信号はフラグにも pending にも残らない。この残りの窓では、終了コード 0 と PASS になり得る。その窓で観測した PASS は、要求した件数をすべて検査していた。手元の `python3` 起動 240 回では PASS が 2 回だった。直接実行の同じ窓では PASS は出ていない。ハンドラ設置前の信号は INTERRUPTED JSON を出せないことがある。このエンジンは単一プロセスで動く。
+スクリプトを直接実行すると、先に `/bin/sh` の監督プロセスが起動する。監督プロセスは SIGINT / SIGTERM を記録し、中断を見た実行の PASS は転送しない。`python3 sharded_invariant_scale.py`、`python3 -B`、コンソールスクリプトは、監督プロセスより先に Python を起動する。その起動中に CPython が KeyboardInterrupt を握りつぶして処理を続けることがある。握りつぶされた信号はフラグにも pending にも残らない。この残りの窓では、終了コード 0 と PASS になり得る。その窓で観測した PASS は、要求した件数をすべて検査していた。手元の `python3` 起動 240 回では PASS が 2 回だった。直接実行の同じ窓では PASS は出ていない。ハンドラ設置前の信号は INTERRUPTED JSON を出せないことがある。`--json` なしの中断は標準出力に INTERRUPTED 行を書き、`status=PASS` は書かない。このエンジンは単一プロセスで動く。
 
 ### Verification Laboratory v4.101 — Audit wording and label fixes
 
@@ -585,7 +589,7 @@ python3 symbolic_verification.py --verify --json
 python3 falsification_benchmark.py --verify --json
 python3 precision_and_interval_audit.py --verify --json
 python3 property_scale_harness.py --verify --json
-python3 sharded_invariant_scale.py --verify --json
+./sharded_invariant_scale.py --verify --json
 python3 c99_sharded_audit_bridge.py --verify --json
 python3 scaling_recipe_bridge.py --verify --json
 python3 hpc_supercomputer_bridge.py --verify --json
@@ -593,7 +597,7 @@ pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v4.102 時点の公開 pytest 収集件数は `pytest -q` で 11531 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v4.102 時点の公開 pytest 収集件数は `pytest -q` で 11540 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 

@@ -38,18 +38,20 @@ Laboratory v3.800 adds a C99 reimplementation and Python-vs-C99 digest cross-che
 
 A run limited with `--max-shards` reports `status=PARTIAL` and `shards_done/shards_total`. That partial result is not a PASS for the whole requested range, and `all_checks_passed` stays false. `checks_passed_in_completed_shards` records whether the finished shards passed. The default exit code stays 0 when the selected shards pass. `--require-complete` rejects a partial run with exit code 3 and prints a rejection line to stderr. A check failure still exits 1. SIGINT or SIGTERM stops the run with `status=INTERRUPTED`, `partial=true`, `all_checks_passed=false`, the cases actually checked, and exit code 130. `cases_aborted` counts only the cases not yet checked in the unfinished shard: shard size minus the cases already verified inside it. An interrupt during post-shard accounting still emits that INTERRUPTED JSON report. The C99 audit does not start the scale kernel after an interrupted Python phase.
 
-Direct execution starts a `/bin/sh` supervisor before Python. The supervisor records SIGINT and SIGTERM and does not forward a PASS report if it saw the interrupt. `python3 sharded_invariant_scale.py`, `python3 -B`, and the console script start Python before that supervisor. CPython can swallow a KeyboardInterrupt raised during that startup and continue. The swallowed signal leaves no flag and no pending signal, so the supervisor cannot see it. In that residual window the run can exit 0 with a PASS report. The PASS reports observed in that window had checked the full requested range. In one local `python3` sample, 2 of 240 trials in the 0.005–0.020 s window exited 0 with PASS. Direct execution of the same window did not report PASS in that sample. A signal before the handlers are installed may omit the INTERRUPTED JSON report.
+The primary run command is direct execution, `./sharded_invariant_scale.py --verify --json`. Direct execution starts a `/bin/sh` supervisor before Python. The supervisor records SIGINT and SIGTERM and does not forward a PASS report if it saw the interrupt. `python3 sharded_invariant_scale.py`, `python3 -B`, and the console script start Python before that supervisor. CPython can swallow a KeyboardInterrupt raised during that startup and continue. The swallowed signal leaves no flag and no pending signal, so the supervisor cannot see it. In that residual window the run can exit 0 with a PASS report. The PASS reports observed in that window had checked the full requested range. In one local `python3` sample, 2 of 240 trials in the 0.005–0.020 s window exited 0 with PASS. Direct execution of the same window did not report PASS in that sample. A signal before the handlers are installed may omit the INTERRUPTED JSON report. An interrupt without `--json` writes an INTERRUPTED line to stdout and does not write `status=PASS`.
 
 | Exit code | Meaning |
 | --- | --- |
 | 0 | PASS for the requested range, or PARTIAL when `--require-complete` is not set and the completed shards passed |
 | 1 | Check failure or error |
+| 2 | argparse usage error |
 | 3 | `--require-complete` rejected a PARTIAL run |
-| 130 | Interrupted by SIGINT or SIGTERM |
-| -2 | SIGINT ended the process before the supervisor recorded it |
+| 130 | Interrupted by SIGINT or SIGTERM after handlers are installed |
+| -2 | SIGINT ended the process before handlers were installed |
+| -15 | SIGTERM ended the process before handlers were installed |
 
 ```bash
-python3 sharded_invariant_scale.py --verify --json
+./sharded_invariant_scale.py --verify --json
 sakagami-sharded-invariants --verify --json
 python3 c99_sharded_audit_bridge.py --verify --json
 pytest -q tests/test_sharded_invariant_scale.py

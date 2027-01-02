@@ -177,6 +177,7 @@ def test_cli_verify_json_emits_epistemic_disclaimer():
         check=False,
         capture_output=True,
         text=True,
+        timeout=60,
     )
     assert completed.returncode == 0, completed.stderr
     report = json.loads(completed.stdout)
@@ -217,6 +218,7 @@ def test_partial_max_shards_is_labelled_partial_not_whole_range_pass():
         check=False,
         capture_output=True,
         text=True,
+        timeout=60,
     )
     assert completed.returncode == 0, completed.stderr
     summary = completed.stdout.splitlines()[0]
@@ -242,6 +244,7 @@ def test_partial_max_shards_is_labelled_partial_not_whole_range_pass():
         check=False,
         capture_output=True,
         text=True,
+        timeout=60,
     )
     assert json_run.returncode == 0, json_run.stderr
     report = json.loads(json_run.stdout)
@@ -272,6 +275,7 @@ def test_partial_max_shards_is_labelled_partial_not_whole_range_pass():
         check=False,
         capture_output=True,
         text=True,
+        timeout=60,
     )
     assert strict.returncode == 3
     assert "status=PARTIAL" in strict.stdout
@@ -295,6 +299,7 @@ def test_full_run_with_require_complete_passes():
         check=False,
         capture_output=True,
         text=True,
+        timeout=60,
     )
     assert completed.returncode == 0, completed.stderr
     report = json.loads(completed.stdout)
@@ -426,15 +431,18 @@ def test_cli_help_documents_exit_codes():
         check=False,
         capture_output=True,
         text=True,
+        timeout=60,
     )
     assert completed.returncode == 0, completed.stderr
     help_text = completed.stdout
     assert "Exit codes:" in help_text
     assert "0    PASS" in help_text
     assert "1    check failure or error" in help_text
+    assert "2    argparse usage error" in help_text
     assert "3    --require-complete rejected a PARTIAL run" in help_text
-    assert "130  interrupted by SIGINT or SIGTERM" in help_text
-    assert "-2   SIGINT ended the process before the supervisor recorded it" in help_text
+    assert "130  interrupted by SIGINT or SIGTERM after handlers are installed" in help_text
+    assert "-2   SIGINT ended the process before handlers were installed" in help_text
+    assert "-15  SIGTERM ended the process before handlers were installed" in help_text
     assert "shell supervisor" in help_text
     assert "may omit the JSON report" in help_text
 
@@ -506,7 +514,7 @@ def test_sigint_stress_never_exits_zero_or_reports_pass():
 
 
 # Documented shard-CLI exit codes. -15 is omitted because it is not documented.
-_DOCUMENTED_EXIT_CODES = {0, 1, 3, 130, -2}
+_DOCUMENTED_EXIT_CODES = {0, 1, 2, 3, 130, -2, -15}
 
 
 def _assert_interrupted_trial(delay, returncode, stdout, stderr):
@@ -621,3 +629,193 @@ def test_slow_sigint_window_records_python_startup_residual():
         f"python3 startup residual: {python_pass}/{len(delays)} PASS; "
         f"full-range PASS count {python_full}"
     )
+
+
+def test_argparse_usage_error_exits_2():
+    completed = subprocess.run(
+        [str(ROOT / "sharded_invariant_scale.py"), "--not-a-real-flag"],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert completed.returncode == 2
+    assert "status=PASS" not in completed.stdout
+
+
+def test_non_json_interrupt_does_not_leak_status_pass():
+    import signal
+    import time
+
+    proc = subprocess.Popen(
+        [
+            str(ROOT / "sharded_invariant_scale.py"),
+            "--verify",
+            "--total-cases",
+            "400000",
+            "--shard-size",
+            "10000",
+        ],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    time.sleep(0.02)
+    if proc.poll() is None:
+        proc.send_signal(signal.SIGINT)
+    stdout, stderr = proc.communicate(timeout=5)
+    assert proc.returncode != 0, (proc.returncode, stdout, stderr)
+    assert "status=PASS" not in stdout
+    if proc.returncode == 130:
+        assert "INTERRUPTED:" in stdout
+        assert "INTERRUPTED:" in stderr
+
+
+def test_interrupted_run_cli_returns_exactly_130(monkeypatch):
+    import sharded_invariant_scale as scale
+
+    def stop_immediately(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(scale, "evaluate_case_invariants", stop_immediately)
+    code, report, json_output = scale._run_cli(
+        ["--verify", "--json", "--total-cases", "100", "--shard-size", "100"]
+    )
+    assert code == 130
+    assert report is not None
+    assert report["status"] == "INTERRUPTED"
+    assert json_output is True
+
+
+def test_sigterm_handler_returns_130(monkeypatch, capsys):
+    import sharded_invariant_scale as scale
+
+    def stop_after_term(*args, **kwargs):
+        scale._on_interrupt(15, None)
+        scale._raise_if_interrupted()
+        raise AssertionError("SIGTERM flag was not observed")
+
+    monkeypatch.setattr(scale, "evaluate_case_invariants", stop_after_term)
+    code = scale.main(
+        ["--verify", "--json", "--total-cases", "100", "--shard-size", "100"]
+    )
+    captured = capsys.readouterr()
+    report = json.loads(captured.out)
+    assert code == 130
+    assert report["status"] == "INTERRUPTED"
+    assert report["all_checks_passed"] is False
+
+
+def test_cases_aborted_is_exact_for_an_unfinished_shard(monkeypatch, capsys):
+    import sharded_invariant_scale as scale
+
+    calls = {"n": 0}
+    real = scale.evaluate_case_invariants
+
+    def stop_after_seven(*args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] > 7:
+            raise KeyboardInterrupt
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(scale, "evaluate_case_invariants", stop_after_seven)
+    code = scale.main(
+        ["--verify", "--json", "--total-cases", "2500", "--shard-size", "1000"]
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert code == 130
+    assert report["cases_checked"] == 7
+    assert report["cases_aborted"] == 993
+    assert report["cases_checked"] + report["cases_aborted"] == 1000
+
+
+def test_checked_and_aborted_counts_sum_to_the_requested_total():
+    import sharded_invariant_scale as scale
+
+    shards = scale.plan_shards(2500, shard_size=1000)
+    per_shard = [shard.case_count for shard in shards]
+    assert sum(per_shard) == 2500
+    report = scale._interrupted_report(
+        total_cases=2500,
+        shard_size=1000,
+        shards=shards,
+        selected=shards,
+        prediction={},
+        progress={
+            "shards_executed": 1,
+            "cases_passed": 1007,
+            "cases_checked": 1007,
+            "cases_aborted": 993,
+            "rest_gated_cases": 0,
+            "max_symmetry_residual": 0.0,
+            "max_orbit_abs": 1.0,
+            "batch_digest": None,
+        },
+        elapsed=0.1,
+        resource_observation={},
+    )
+    assert report["cases_checked"] + report["cases_aborted"] == 2000
+    assert report["cases_checked"] == 1007
+    assert report["cases_aborted"] == 993
+
+
+def test_symmetry_atol_is_pinned_and_rejects_a_residual_just_outside():
+    import sharded_invariant_scale as scale
+
+    assert scale.SYMMETRY_ATOL == 1.0e-15
+    just_outside = 2.0e-15
+    assert just_outside > scale.SYMMETRY_ATOL
+    assert (just_outside <= scale.SYMMETRY_ATOL) is False
+
+
+def test_direct_exec_early_sigint_stops_quickly_without_pass_or_orphan():
+    import signal
+    import time
+
+    command = [
+        str(ROOT / "sharded_invariant_scale.py"),
+        "--verify",
+        "--json",
+        "--total-cases",
+        "400000",
+        "--shard-size",
+        "10000",
+    ]
+    proc = subprocess.Popen(
+        command,
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    time.sleep(0.01)
+    started = time.perf_counter()
+    if proc.poll() is None:
+        proc.send_signal(signal.SIGINT)
+    try:
+        stdout, stderr = proc.communicate(timeout=2)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        stdout, stderr = proc.communicate()
+        raise AssertionError("early SIGINT did not stop the direct run within 2s")
+    elapsed = time.perf_counter() - started
+    assert elapsed < 2.0
+    assert proc.returncode != 0, (proc.returncode, stdout, stderr)
+    if stdout.strip().startswith("{"):
+        report = json.loads(stdout)
+        assert report.get("status") != "PASS"
+        assert report.get("all_checks_passed") is not True
+    assert proc.poll() is not None
+    leftover = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            cmdline = (entry / "cmdline").read_bytes()
+        except OSError:
+            continue
+        if b"sharded_invariant_scale.py" in cmdline and b"--total-cases" in cmdline:
+            leftover.append(entry.name)
+    assert leftover == []

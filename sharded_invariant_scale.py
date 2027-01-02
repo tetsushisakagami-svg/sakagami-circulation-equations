@@ -1,37 +1,53 @@
 #!/bin/sh
 ''':'
 # Shell supervisor. Direct execution starts here, before Python. A SIGINT or
-# SIGTERM delivered to this process is recorded even if the Python worker
-# later exits 0. The worker is started separately so its stdout can be
-# withheld when this supervisor saw the interrupt.
+# SIGTERM is recorded even if it arrives before the worker pid is known.
+# dash ignores SIGINT in a background child, so the supervisor forwards TERM.
 interrupted=0
 child=
-forward_int() {
-  interrupted=1
-  if [ -n "$child" ]; then
-    kill -INT "$child" 2>/dev/null || true
-  fi
-}
-forward_term() {
+forward_signal() {
   interrupted=1
   if [ -n "$child" ]; then
     kill -TERM "$child" 2>/dev/null || true
   fi
 }
-trap forward_int INT
-trap forward_term TERM
+trap forward_signal INT
+trap forward_signal TERM
 out=`mktemp`
 err=`mktemp`
 cleanup() {
   rm -f "$out" "$err"
+  if [ -n "$child" ]; then
+    rm -f "/tmp/sakagami-sharded-interrupted-${child}.json"
+    kill -TERM "$child" 2>/dev/null || true
+  fi
 }
 trap cleanup EXIT
+python_bin=${SAKAGAMI_PYTHON:-python3}
 bflag=
 if [ "${SAKAGAMI_DONT_WRITE_BYTECODE:-}" = 1 ]; then
   bflag=-B
 fi
-SAKAGAMI_SUPERVISED=1 python3 -S $bflag "$0" "$@" >"$out" 2>"$err" &
+want_json=0
+for arg in "$@"; do
+  if [ "$arg" = "--json" ]; then
+    want_json=1
+  fi
+done
+if [ "$interrupted" -eq 1 ]; then
+  if [ "$want_json" -eq 1 ]; then
+    echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}'
+  else
+    echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."
+  fi
+  echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range." >&2
+  exit 130
+fi
+SAKAGAMI_SUPERVISED=1 SAKAGAMI_SUPERVISOR_PID=$$ "$python_bin" -S $bflag "$0" "$@" >"$out" 2>"$err" &
 child=$!
+if [ "$interrupted" -eq 1 ]; then
+  kill -TERM "$child" 2>/dev/null || true
+fi
 status=0
 while kill -0 "$child" 2>/dev/null; do
   wait "$child"
@@ -40,20 +56,25 @@ done
 wait "$child"
 status=$?
 cat "$err" >&2
-swallowed=0
-if grep -q "KeyboardInterrupt" "$err" && grep -q "Failed checking if argv\\[0\\] is an import path entry\\|Exception ignored" "$err"; then
-  swallowed=1
+finished_pass=0
+if grep -q '"status": "PASS"' "$out" || grep -q 'status=PASS' "$out"; then
+  finished_pass=1
 fi
-if [ "$interrupted" -eq 1 ] || { [ "$status" -eq 0 ] && [ "$swallowed" -eq 1 ]; }; then
-  if [ "$status" -ne 0 ] && [ "$status" -ne 130 ]; then
-    :
-  fi
-  if grep -q '"status": "PASS"' "$out"; then
-    :
+if [ "$interrupted" -eq 1 ] || { [ "$status" -eq 0 ] && grep -q "KeyboardInterrupt" "$err"; }; then
+  if [ "$want_json" -eq 1 ]; then
+    if [ "$finished_pass" -eq 1 ]; then
+      echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"status_note":"INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld."}'
+    else
+      echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}'
+    fi
+  elif [ "$finished_pass" -eq 1 ]; then
+    echo "INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld."
   else
-    cat "$out"
+    echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."
   fi
-  if ! grep -q "INTERRUPTED:" "$err"; then
+  if [ "$finished_pass" -eq 1 ]; then
+    echo "INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld." >&2
+  else
     echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range." >&2
   fi
   exit 130
@@ -85,27 +106,26 @@ This module uses only the Python 3.10+ standard library and is
 offline-compatible.
 
 Run:
-    python3 sharded_invariant_scale.py --verify --json
+    ./sharded_invariant_scale.py --verify --json
+
+`python3 sharded_invariant_scale.py --verify --json` starts Python
+before the supervisor. CPython can swallow a startup KeyboardInterrupt
+in that route, and a swallowed interrupt can still exit 0 with PASS
+after checking the full requested range.
 
 Exit codes:
     0    PASS for the requested range, or PARTIAL when --require-complete
          is not set and the completed shards passed
     1    check failure or error
+    2    argparse usage error
     3    --require-complete rejected a PARTIAL run
-    130  interrupted by SIGINT or SIGTERM
-    -2   SIGINT ended the process before the supervisor recorded it
+    130  interrupted by SIGINT or SIGTERM after handlers are installed
+    -2   SIGINT ended the process before handlers were installed
+    -15  SIGTERM ended the process before handlers were installed
 
 Direct execution starts a /bin/sh supervisor before Python. That
 supervisor records SIGINT and SIGTERM and does not forward a PASS
-report if it saw the interrupt. `python3 sharded_invariant_scale.py`,
-`python3 -B`, and the console script start Python first. CPython can
-swallow a KeyboardInterrupt raised during that startup and continue.
-A swallowed startup interrupt leaves no flag and no pending signal,
-so the later supervisor cannot see it. In that residual window the
-run can exit 0 with a PASS report. The PASS reports observed in that
-window had checked the full requested range. A signal before the
-interpreter starts, or before the handlers are installed, may omit
-the INTERRUPTED JSON report. This engine is single-process. If a
+report if it saw the interrupt. This engine is single-process. If a
 worker process is started, the child ignores SIGINT so only the
 parent records the interrupt.
 """
@@ -159,14 +179,42 @@ def _exec_shell_supervisor() -> None:
         return
     if sys.flags.dont_write_bytecode:
         os.environ["SAKAGAMI_DONT_WRITE_BYTECODE"] = "1"
+    os.environ["SAKAGAMI_PYTHON"] = sys.executable
     script = os.path.abspath(__file__)
     os.execv("/bin/sh", ["/bin/sh", script, *sys.argv[1:]])
+
+
+def _watch_supervisor_parent() -> None:
+    """Exit the worker if the shell supervisor disappears, including SIGKILL."""
+    raw = os.environ.get("SAKAGAMI_SUPERVISOR_PID")
+    if not raw:
+        return
+    parent = int(raw)
+
+    def _watch() -> None:
+        import time as time_module
+
+        while True:
+            if os.getppid() != parent:
+                os._exit(130)
+            try:
+                os.kill(parent, 0)
+            except OSError:
+                os._exit(130)
+            time_module.sleep(0.05)
+
+    import threading
+
+    thread = threading.Thread(target=_watch, name="sakagami-supervisor-watch", daemon=True)
+    thread.start()
 
 
 def _bootstrap_cli_process() -> None:
     global _INTERRUPT_REQUESTED
     _exec_shell_supervisor()
     install_interrupt_handlers()
+    if os.environ.get("SAKAGAMI_SUPERVISED") == "1":
+        _watch_supervisor_parent()
     try:
         import site
 
@@ -1153,9 +1201,11 @@ def _run_cli(argv: list[str] | None) -> tuple[int, dict[str, Any] | None, bool]:
             "  0    PASS for the requested range, or PARTIAL when "
             "--require-complete is not set and the completed shards passed\n"
             "  1    check failure or error\n"
+            "  2    argparse usage error\n"
             "  3    --require-complete rejected a PARTIAL run\n"
-            "  130  interrupted by SIGINT or SIGTERM\n"
-            "  -2   SIGINT ended the process before the supervisor recorded it\n"
+            "  130  interrupted by SIGINT or SIGTERM after handlers are installed\n"
+            "  -2   SIGINT ended the process before handlers were installed\n"
+            "  -15  SIGTERM ended the process before handlers were installed\n"
             "Direct execution starts a shell supervisor that records SIGINT "
             "and SIGTERM. python3 and the console script start Python first; "
             "a KeyboardInterrupt swallowed during that startup can still "

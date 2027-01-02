@@ -227,3 +227,36 @@ def test_interrupted_python_phase_does_not_start_scale_kernel(monkeypatch, capsy
     assert SCALE_CASES not in calls
     assert calls == [100, 100]
     assert "INTERRUPTED:" in captured.err
+
+
+def test_c99_sigterm_returns_130_and_interrupted_json():
+    import signal
+    import time
+
+    proc = subprocess.Popen(
+        [
+            sys.executable,
+            str(ROOT / "c99_sharded_audit_bridge.py"),
+            "--verify",
+            "--json",
+            "--total-cases",
+            "20000",
+            "--shard-size",
+            "10000",
+            "--threads",
+            "1",
+        ],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    time.sleep(0.2)
+    if proc.poll() is None:
+        proc.send_signal(signal.SIGTERM)
+    stdout, stderr = proc.communicate(timeout=30)
+    assert proc.returncode == 130, (proc.returncode, stdout, stderr)
+    report = json.loads(stdout)
+    assert report["status"] == "INTERRUPTED"
+    assert report["all_checks_passed"] is False
+    assert "INTERRUPTED:" in stderr
