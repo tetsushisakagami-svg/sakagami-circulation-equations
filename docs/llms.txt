@@ -99,7 +99,7 @@
 
 ## Run
 pip install -r requirements.txt && pip install -e . && pytest -q
-# v4.102 public pytest collection count: 11528 collected tests. Count is not a physical-validity metric.
+# v4.102 public pytest collection count: 11529 collected tests. Count is not a physical-validity metric.
 # Separately, sharded_invariant_scale.py verifies 1,111,111 invariant cases across 112 shards.
 # C99 cross-check covers the same 1,111,111 cases and an 11,111,111-case CI scale audit.
 sakagami-sharded-invariants --verify --json

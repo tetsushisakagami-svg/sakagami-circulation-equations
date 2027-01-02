@@ -826,15 +826,12 @@ def verify_sharded_invariant_scale(
             started=started,
             resource_observation=resource_observation,
         )
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ShardRunInterrupted) as exc:
         elapsed = time.perf_counter() - started
-        return _interrupted_report(
-            total_cases=total_cases,
-            shard_size=shard_size,
-            shards=shards,
-            selected=selected,
-            prediction=prediction,
-            progress={
+        progress = (
+            exc.progress
+            if isinstance(exc, ShardRunInterrupted)
+            else {
                 "shards_executed": summary["shards_executed"],
                 "cases_passed": summary["cases_passed"],
                 "cases_checked": summary["cases_checked"],
@@ -843,7 +840,15 @@ def verify_sharded_invariant_scale(
                 "max_symmetry_residual": summary["max_symmetry_residual"],
                 "max_orbit_abs": summary["max_orbit_abs"],
                 "batch_digest": summary["batch_digest"],
-            },
+            }
+        )
+        return _interrupted_report(
+            total_cases=total_cases,
+            shard_size=shard_size,
+            shards=shards,
+            selected=selected,
+            prediction=prediction,
+            progress=progress,
             elapsed=elapsed,
             resource_observation=resource_observation,
         )
@@ -1051,6 +1056,9 @@ def _completed_shard_report(
     return payload
 
 
+_STDOUT_JSON_WRITTEN = False
+
+
 def _emit_interrupted(report: Mapping[str, Any] | None, *, json_output: bool) -> None:
     payload = dict(report) if report is not None else _early_interrupted_report()
     payload["status"] = "INTERRUPTED"
@@ -1058,7 +1066,10 @@ def _emit_interrupted(report: Mapping[str, Any] | None, *, json_output: bool) ->
     payload["all_checks_passed"] = False
     payload["interrupted"] = True
     path = write_interrupted_json_atomic(payload)
-    if json_output:
+    # If a PASS or PARTIAL document is already on stdout, do not append a
+    # second JSON document. The interrupted report stays in the atomic file
+    # and on stderr.
+    if json_output and not _STDOUT_JSON_WRITTEN:
         print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
     print(
         "INTERRUPTED: the run stopped before the requested shard range finished; "
@@ -1105,7 +1116,9 @@ def _run_cli(argv: list[str] | None) -> tuple[int, dict[str, Any] | None, bool]:
         return 130, report, bool(args.json)
     if args.json or args.verify:
         if args.json:
+            global _STDOUT_JSON_WRITTEN
             print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+            _STDOUT_JSON_WRITTEN = True
             if report.get("status_note"):
                 print(report["status_note"], file=sys.stderr)
         else:
@@ -1158,6 +1171,8 @@ def main(argv: list[str] | None = None) -> int:
     if argv0 in {"sharded_invariant_scale.py", "sakagami-sharded-invariants"}:
         _bootstrap_cli_process()
     install_interrupt_handlers()
+    global _STDOUT_JSON_WRITTEN
+    _STDOUT_JSON_WRITTEN = False
     _LAST_PROGRESS.update(
         {
             "shards_executed": 0,
@@ -1209,10 +1224,12 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     _exit_code = main()
-    if interrupt_requested():
-        _exit_code = 130
     sys.stdout.flush()
     sys.stderr.flush()
+    # Recheck after flushing. A signal that arrives while a flush is blocked
+    # only sets the flag, so the cached code must not be used afterward.
+    if interrupt_requested():
+        _exit_code = 130
     # Skip interpreter finalizers after the exit code is fixed. A late
     # KeyboardInterrupt in a finalizer must not turn this into exit 0.
     os._exit(_exit_code)

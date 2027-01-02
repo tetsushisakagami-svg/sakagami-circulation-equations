@@ -43,9 +43,11 @@ def _reset_interrupt_state():
 
     scale._INTERRUPT_REQUESTED = False
     scale._INTERRUPT_SIGNAL = None
+    scale._STDOUT_JSON_WRITTEN = False
     yield
     scale._INTERRUPT_REQUESTED = False
     scale._INTERRUPT_SIGNAL = None
+    scale._STDOUT_JSON_WRITTEN = False
 
 
 def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
@@ -344,7 +346,8 @@ def test_interrupt_during_post_shard_accounting_emits_json(monkeypatch, capsys):
     import sharded_invariant_scale as scale
 
     def stop_during_accounting(selected):
-        raise KeyboardInterrupt
+        scale._INTERRUPT_REQUESTED = True
+        scale._raise_if_interrupted()
 
     monkeypatch.setattr(scale, "_expected_rest_for_selected", stop_during_accounting)
     code = scale.main(
@@ -367,7 +370,26 @@ def test_interrupt_during_post_shard_accounting_emits_json(monkeypatch, capsys):
     assert report["shards_total"] == 3
     assert report["cases_checked"] == 2500
     assert report["cases_aborted"] == 0
+    assert report["total_cases_requested"] == 2500
+    assert report["shard_size"] == 1000
     assert "not a PASS for the requested range" in report["status_note"]
+    assert "INTERRUPTED:" in captured.err
+
+
+def test_late_interrupt_does_not_append_second_json(capsys):
+    import sharded_invariant_scale as scale
+
+    scale._STDOUT_JSON_WRITTEN = True
+    scale._emit_interrupted(
+        {
+            "status": "INTERRUPTED",
+            "partial": True,
+            "all_checks_passed": False,
+        },
+        json_output=True,
+    )
+    captured = capsys.readouterr()
+    assert captured.out.strip() == ""
     assert "INTERRUPTED:" in captured.err
 
 

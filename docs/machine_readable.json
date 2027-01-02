@@ -164,7 +164,7 @@
   ],
   "entrypoints": {
     "test": "pytest -q",
-    "test_count": 11528,
+    "test_count": 11529,
     "sharded_invariant_cases": 1111111,
     "discoverability": "python3 search_discoverability_playbook.py --repo-dir . --json",
     "run": "python sakagami_equations.py",
