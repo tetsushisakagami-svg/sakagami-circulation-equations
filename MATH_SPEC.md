@@ -1,6 +1,6 @@
 # Mathematical Specification
 
-Verification Laboratory v4.101  
+Verification Laboratory v4.104  
 Package: `sakagami-circulation-equations`  
 Author: Tetsushi Sakagami
 
@@ -197,7 +197,7 @@ The CLI `python3 falsification_benchmark.py --verify --json` emits deterministic
 
 ## 6. Arbitrary-precision, interval enclosures, and the C99 reference kernel
 
-Implementation: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "4.101"`) and `kernels/sakagami_kernel.c`.  
+Implementation: `precision_and_interval_audit.py` (`PACKAGE_VERSION = "4.104"`) and `kernels/sakagami_kernel.c`.  
 Scope labels: `観測` / `NUMERICAL_PRECISION_AUDIT` / `LOCAL_BENCHMARK_ONLY`.  
 Bridge entries remain `仮説` with `physical_validity: NOT_VERIFIED`.
 
@@ -313,7 +313,7 @@ Passing these commands confirms that the selected computational checks ran. It d
 
 ## 9. 日本語要約
 
-本仕様書は、Verification Laboratory v4.101 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
+本仕様書は、Verification Laboratory v4.104 の記号・単位・定義域と、実装済み検算の範囲を記す。物理的意味、独立再現、査読、リーマン予想の証明、富岳など外部スーパーコンピュータでの実行は主張しない。
 
 - `c_bias = 1/(6√3)` は第8式を 1 にするための正規化であり、幾何学的由来は未確認である。
 - 過去記録 `0.81649658 = sqrt(2/3)` は入力ミスであり、状態は `RESOLVED_INPUT_ERROR` として保持する。

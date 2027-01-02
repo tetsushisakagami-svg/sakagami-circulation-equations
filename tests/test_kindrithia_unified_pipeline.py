@@ -170,14 +170,14 @@ def test_ai_log_hash_is_independent_of_pythonhashseed():
 def _assert_annotation_report(report, *, tier, target_id, hypothesis):
     markdown = report["markdown"]
     assert report["author"] == AUTHOR == "Tetsushi Sakagami"
-    assert report["version"] == f"v{LABORATORY_VERSION}" == "v4.101"
+    assert report["version"] == f"v{LABORATORY_VERSION}" == "v4.104"
     assert report["package_id"] == PACKAGE_ID
     assert report["target_id"] == target_id
     assert report["tier"] == tier
     assert report["banner"] == ANNOTATION_BANNER
     assert ANNOTATION_BANNER in markdown
     assert "Tetsushi Sakagami" in markdown
-    assert "v4.101" in markdown
+    assert "v4.104" in markdown
     assert PACKAGE_ID in markdown
     assert "[観測]" in markdown or "[仮説]" in markdown
     assert "[推論]" in markdown
@@ -352,7 +352,7 @@ def test_cli_eq_lattice_and_ai_log(tmp_path):
     assert eq_run.returncode == 0, eq_run.stderr
     eq_payload = json.loads(eq_run.stdout)
     assert eq_payload["target_id"] == "eq1"
-    assert eq_payload["version"] == "v4.101"
+    assert eq_payload["version"] == "v4.104"
 
     lattice_run = subprocess.run(
         [

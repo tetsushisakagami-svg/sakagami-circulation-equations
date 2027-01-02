@@ -144,7 +144,7 @@ def test_verify_package_guardrails_and_history():
     assert report["all_checks_passed"] is True
     assert report["passed_checks"] == report["total_checks"]
     assert report["bridge_count"] == 9
-    assert report["laboratory_version"] == LABORATORY_VERSION == "4.101"
+    assert report["laboratory_version"] == LABORATORY_VERSION == "4.104"
     assert report["package_version"] == PACKAGE_VERSION == "3.100"
     assert report["epistemic_label"] == "仮説"
     assert report["physical_validity"] == "NOT_VERIFIED"

@@ -153,7 +153,7 @@ def test_c99_scale_audit_and_python_batch_digest(c99_audit_report):
 def test_cli_verify_json_emits_epistemic_disclaimer(c99_audit_report):
     report = c99_audit_report
     assert report["all_checks_passed"] is True
-    assert report["laboratory_version"] == "4.101"
+    assert report["laboratory_version"] == "4.104"
     assert report["physical_validity"] == "NOT_VERIFIED"
     assert report["epistemic_label"] == "仮説"
     assert report["mathematical_proof_status"] == "UNPROVEN_THOUGHT_EXPERIMENT"
@@ -168,3 +168,95 @@ def test_cli_verify_json_emits_epistemic_disclaimer(c99_audit_report):
     assert "111%" not in dumped
     assert report["history"][0]["value"] == 0.81649658
     assert report["history"][0]["status"] == "RESOLVED_INPUT_ERROR"
+
+
+def test_interrupted_python_phase_does_not_start_scale_kernel(monkeypatch, capsys):
+    import c99_sharded_audit_bridge as bridge
+
+    calls: list[int] = []
+
+    def fake_compile(tmpdir):
+        return "binary"
+
+    def fake_run(binary, total_cases, shard_size, threads):
+        calls.append(total_cases)
+        return {
+            "cases_passed": total_cases,
+            "cases_failed": 0,
+            "rest_gated_cases": 0,
+            "max_symmetry_residual": 0.0,
+            "max_orbit_abs": 1.0,
+            "batch_digest": "0" * 64,
+            "threads": threads,
+        }
+
+    def fake_python(**kwargs):
+        return {
+            "status": "INTERRUPTED",
+            "all_checks_passed": False,
+            "cases_checked": 5,
+            "cases_aborted": 100,
+            "shards_done": 0,
+            "shards_total": 1,
+            "status_note": (
+                "INTERRUPTED: the run stopped before the requested shard range finished; "
+                "it is not a PASS for the requested range."
+            ),
+        }
+
+    monkeypatch.setattr(bridge, "compile_sharded_kernel", fake_compile)
+    monkeypatch.setattr(bridge, "run_c_kernel", fake_run)
+    monkeypatch.setattr(bridge, "verify_sharded_invariant_scale", fake_python)
+    code = bridge.main(
+        [
+            "--verify",
+            "--json",
+            "--total-cases",
+            "100",
+            "--shard-size",
+            "100",
+            "--threads",
+            "2",
+        ]
+    )
+    captured = capsys.readouterr()
+    report = json.loads(captured.out)
+    assert code == 130
+    assert report["status"] == "INTERRUPTED"
+    assert report["all_checks_passed"] is False
+    assert SCALE_CASES not in calls
+    assert calls == [100, 100]
+    assert "INTERRUPTED:" in captured.err
+
+
+def test_c99_sigterm_returns_130_and_interrupted_json():
+    import signal
+    import time
+
+    proc = subprocess.Popen(
+        [
+            sys.executable,
+            str(ROOT / "c99_sharded_audit_bridge.py"),
+            "--verify",
+            "--json",
+            "--total-cases",
+            "20000",
+            "--shard-size",
+            "10000",
+            "--threads",
+            "1",
+        ],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    time.sleep(0.2)
+    if proc.poll() is None:
+        proc.send_signal(signal.SIGTERM)
+    stdout, stderr = proc.communicate(timeout=30)
+    assert proc.returncode == 130, (proc.returncode, stdout, stderr)
+    report = json.loads(stdout)
+    assert report["status"] == "INTERRUPTED"
+    assert report["all_checks_passed"] is False
+    assert "INTERRUPTED:" in stderr

@@ -16,7 +16,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 
 ## 現在の公開版（main）
 
-**Verification Laboratory:** v4.103  
+**Verification Laboratory:** v4.104  
 **更新日:** 2027-01-02
 
 | モジュール | ファイル | 版 | 役割 | 限界 |
@@ -24,30 +24,30 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 | 主要8式 | `sakagami_equations.py` | 2.300 | 第1〜8式の数値実装 | 第8式の 1.0 は `c_bias` 正規化による |
 | 補講式 | `sakagami_equations_extension.py` | 1.02 | 第9〜12式 | 仮説・数値実験 |
 | 111式カタログ | `sakagami_equations_111.py` | 2.300 | 第1〜111式のカタログと評価器 | 第9〜111式は仮説。物理的妥当性は未検証 |
-| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 4.101 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
-| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 4.101 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
-| Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 4.101 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
-| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.100 / laboratory 4.101 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス、4×11^111 格子フロンティア命名 | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
-| 1L地球圏特殊ブリッジ | `earth_1l_special_bridge.py` | 2.900 / laboratory 4.101 | 1L参照式と循環定数を結ぶ補項式ブリッジ | 全エントリは仮説。既存物理の反証ではない。物理的妥当性は未検証 |
-| HPC / スパコン互換ブリッジ | `hpc_supercomputer_bridge.py` | 3.000 / laboratory 4.101 | 標準ライブラリの決定論的シャード実行・結合・ローカル検証 | 外部スパコン未実行。仮説出力は NOT_VERIFIED |
-| SymPy 記号検証 | `symbolic_verification.py` | 3.100 / laboratory 4.101 | 9 ブリッジの記号極限・O(λ) 展開・次元整合・数値照合 | 代数的恒等の確認。物理的妥当性は未検証 |
-| 標準パッケージング | `pyproject.toml` | 4.101 | PEP 621 メタデータ、任意 extras、CLI エントリポイント | インストール手順であり、物理的妥当性の証明ではない |
-| 数学仕様 | `MATH_SPEC.md` | laboratory 4.101 | 記号・SI単位・9ブリッジ・検証範囲の仕様 | 比喩を排した仕様書。物理的意味は未検証 |
-| CODATA 2022 反証ベンチマーク | `falsification_benchmark.py` | 3.300 / laboratory 4.101 | CODATA 2022 定数、収束次数、λ_max 二分法、除外判定 | 反証基準であり、物理的妥当性の証明ではない |
-| 任意精度・区間演算監査 | `precision_and_interval_audit.py` | 4.101 / laboratory 4.101 | 50桁 decimal、区間包囲、float64 誤差境界、C99 カーネル照合 | 数値誤差境界の観測。物理的妥当性の証明ではない |
-| C99 参照カーネル | `kernels/sakagami_kernel.c` | 4.101 / laboratory 4.101 | 純 C99 のブリッジ数値評価とローカルベンチマーク | LOCAL_BENCHMARK_ONLY。物理的真理の証明ではない |
-| プロパティスケール検査 | `property_scale_harness.py` | 4.101 / laboratory 4.101 | 対称行列・有界軌道・疲労ガード・SHA-256 キーの決定論検査 | 回帰確認であり、物理的妥当性の証明ではない |
-| シャード不変条件スケール検査 | `sharded_invariant_scale.py` | 4.101 / laboratory 4.101 | 1,111,111 件を 112 シャードで逐次検査するメモリ効率エンジン | pytest 収集件数とシャード検査件数は別。回帰確認であり物理的妥当性の証明ではない |
-| C99 シャード監査カーネル | `kernels/sharded_invariant_kernel.c` | 4.101 / laboratory 4.101 | 純 C99 のマルチスレッド不変条件監査 | pytest 件数・CI シャード件数・任意ローカルベンチマークは別。物理的真理の証明ではない |
-| C99 シャード監査ブリッジ | `c99_sharded_audit_bridge.py` | 4.101 / laboratory 4.101 | Python 対 C99 の厳密照合と 11,111,111 件 CI スケール検査 | C/Python 一致は回帰確認。外部スパコン実行ではない |
-| スケーリング手順 | `scaling_recipe_bridge.py` | 4.101 / laboratory 4.101 | 閉形式計数、カウンタ添字、整数ダイジェスト、SIMD、Merkle、チェックポイント、GPU ソース、抜き取り再計算 | 10^20 件・GPU・外部スパコンは未実行。見積もりは推論 |
-| シャード実行ガード | `sharded_run_guard.py` | 4.101 / laboratory 4.101 | 資源停止と真正不一致の区別、再開拒否、ロック解放 | 回帰確認であり、物理的妥当性の証明ではない |
-| 11111式階層索引 | `equations_11111_hierarchy.json` | laboratory 4.101 | 層・族・モード範囲の機械可読索引 | 番地であり、物理的妥当性の主張ではない |
-| 式ブリッジ目録 | `equation_physics_bridge.py` | 4.101 / laboratory 4.101 | 記号・定義域・SI次元・対応関係・反証可能性の索引と検査 | 対応関係は書かれた式についての記録。物理的妥当性は未検証 |
-| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.100 / laboratory 4.101 | SEO-01〜SEO-07 の手引きとローカル点検。GitHub Pages 案内・robots・sitemap を点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
+| 11111式カタログ | `sakagami_equations_11111.py` | catalog 2.400 / laboratory 4.104 | 第1〜11111式の仮説補正カタログと評価器 | 第9〜11111式は仮説。物理的妥当性は未検証 |
+| 11^111 補正格子 | `sakagami_equations_11_pow_111.py` | catalog 2.500 / laboratory 4.104 | `{0..10}^{111}` の遅延 BigInt 全単射と有界評価器 | 格子状態は仮説。全列挙は不可能。物理的妥当性は未検証 |
+| Kindrithia Unified Pipeline | `kindrithia_unified_pipeline.py` | 1.0 / laboratory 4.104 | 4層すべての式・格子状態に対する注釈レポートと AI ログ | 生成物は仮説注釈メモ。査読・物理的証明ではない |
+| てっちゃん予想検出器 | `tetsushi_conjecture_detector.py` | 2.100 / laboratory 4.104 | 有界軌道の有限ステップ思考実験、格子結合、4,400 / 44,000 命名スライス、4×11^111 格子フロンティア命名 | 非終端性・物理法則の証明ではない。命名は記号的仮説ラベル |
+| 1L地球圏特殊ブリッジ | `earth_1l_special_bridge.py` | 2.900 / laboratory 4.104 | 1L参照式と循環定数を結ぶ補項式ブリッジ | 全エントリは仮説。既存物理の反証ではない。物理的妥当性は未検証 |
+| HPC / スパコン互換ブリッジ | `hpc_supercomputer_bridge.py` | 3.000 / laboratory 4.104 | 標準ライブラリの決定論的シャード実行・結合・ローカル検証 | 外部スパコン未実行。仮説出力は NOT_VERIFIED |
+| SymPy 記号検証 | `symbolic_verification.py` | 3.100 / laboratory 4.104 | 9 ブリッジの記号極限・O(λ) 展開・次元整合・数値照合 | 代数的恒等の確認。物理的妥当性は未検証 |
+| 標準パッケージング | `pyproject.toml` | 4.104 | PEP 621 メタデータ、任意 extras、CLI エントリポイント | インストール手順であり、物理的妥当性の証明ではない |
+| 数学仕様 | `MATH_SPEC.md` | laboratory 4.104 | 記号・SI単位・9ブリッジ・検証範囲の仕様 | 比喩を排した仕様書。物理的意味は未検証 |
+| CODATA 2022 反証ベンチマーク | `falsification_benchmark.py` | 3.300 / laboratory 4.104 | CODATA 2022 定数、収束次数、λ_max 二分法、除外判定 | 反証基準であり、物理的妥当性の証明ではない |
+| 任意精度・区間演算監査 | `precision_and_interval_audit.py` | 4.104 / laboratory 4.104 | 50桁 decimal、区間包囲、float64 誤差境界、C99 カーネル照合 | 数値誤差境界の観測。物理的妥当性の証明ではない |
+| C99 参照カーネル | `kernels/sakagami_kernel.c` | 4.104 / laboratory 4.104 | 純 C99 のブリッジ数値評価とローカルベンチマーク | LOCAL_BENCHMARK_ONLY。物理的真理の証明ではない |
+| プロパティスケール検査 | `property_scale_harness.py` | 4.104 / laboratory 4.104 | 対称行列・有界軌道・疲労ガード・SHA-256 キーの決定論検査 | 回帰確認であり、物理的妥当性の証明ではない |
+| シャード不変条件スケール検査 | `sharded_invariant_scale.py` | 4.104 / laboratory 4.104 | 1,111,111 件を 112 シャードで逐次検査するメモリ効率エンジン | pytest 収集件数とシャード検査件数は別。回帰確認であり物理的妥当性の証明ではない |
+| C99 シャード監査カーネル | `kernels/sharded_invariant_kernel.c` | 4.104 / laboratory 4.104 | 純 C99 のマルチスレッド不変条件監査 | pytest 件数・CI シャード件数・任意ローカルベンチマークは別。物理的真理の証明ではない |
+| C99 シャード監査ブリッジ | `c99_sharded_audit_bridge.py` | 4.104 / laboratory 4.104 | Python 対 C99 の厳密照合と 11,111,111 件 CI スケール検査 | C/Python 一致は回帰確認。外部スパコン実行ではない |
+| スケーリング手順 | `scaling_recipe_bridge.py` | 4.104 / laboratory 4.104 | 閉形式計数、カウンタ添字、整数ダイジェスト、SIMD、Merkle、チェックポイント、GPU ソース、抜き取り再計算 | 10^20 件・GPU・外部スパコンは未実行。見積もりは推論 |
+| シャード実行ガード | `sharded_run_guard.py` | 4.104 / laboratory 4.104 | 資源停止と真正不一致の区別、再開拒否、ロック解放 | 回帰確認であり、物理的妥当性の証明ではない |
+| 11111式階層索引 | `equations_11111_hierarchy.json` | laboratory 4.104 | 層・族・モード範囲の機械可読索引 | 番地であり、物理的妥当性の主張ではない |
+| 式ブリッジ目録 | `equation_physics_bridge.py` | 4.104 / laboratory 4.104 | 記号・定義域・SI次元・対応関係・反証可能性の索引と検査 | 対応関係は書かれた式についての記録。物理的妥当性は未検証 |
+| 検索ヒット率改善ガイド | `search_discoverability_playbook.py` | 1.100 / laboratory 4.104 | SEO-01〜SEO-07 の手引きとローカル点検。GitHub Pages 案内・robots・sitemap を点検 | 検索順位・点検スコアは物理的妥当性や査読の指標ではない |
 | 統合版 | `sakagami_equations_v3_01.py` | 3.02-TetsushiWeb | 第1〜12式 + ガバナンス入力 | 疲労等は入力値。人間の状態は検知しない |
-| 検証付き演算 | `verified_compute.py` | laboratory 4.101 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
-| 既知恒等式照合 | `reference_check.py` | laboratory 4.101 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
+| 検証付き演算 | `verified_compute.py` | laboratory 4.104 | 解析値・格子比較 | 有限格子の比較であり収束証明ではない |
+| 既知恒等式照合 | `reference_check.py` | laboratory 4.104 | Cassini 等との照合 | `UNVERIFIED` は合格ではない |
 | 検証スイート | `sakagami_core_validation_suite.py` | 2.100 | モデル問題の残差実測 | ALL_GREEN 固定表示は廃止。C/OpenMP 未実装 |
 | Valcuria Engine | `valcuria_engine_v1_100.py` | 1.110 | Hardy Z(t) 探索・幾何 | リーマン予想の証明ではない。ファイル名は互換のため維持 |
 | Juno-Val Audit Core | `juno_val_audit_core_v1_200.c` | 1.200 | 文字列指標の監査 | GREEN は設定パターン未検出のみ |
@@ -97,7 +97,8 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 - 2026-12-30: 公開研究室版を v4.000 とし、シャード検証の資源停止と真正不一致を区別し、再開拒否とロック解放を追加した。あわせて 11111 式の層・族・モード階層を構造索引として公開した。記録済みダイジェストと Merkle root は維持する。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
 - 2026-12-31: 公開研究室版を v4.100 とし、式ブリッジ目録（記号・定義域・SI次元・対応関係・反証可能性）と検索可能な索引を追加した。あわせて iPhone 1.005 の最終観測記録を更新し、後続の試作実行記録を別文書にした。試作の pytest 件数と本リポジトリの pytest 件数は区別する。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
 - 2027-01-02: 公開研究室版を v4.101 とし、2027-01-02 の公開監査指摘に合わせて正規 URL、テスト件数、台帳表示、guard ラベル、文書の食い違いを直した。4.100 からの監査修正パッチであり、式ブリッジ目録と検索可能な索引は v4.100 の追加のまま残す。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
-- 2027-01-02: 公開研究室版を v4.103 とし、2027-01-01 の変異試験で見つかった判定を回帰テストで固定し、観測記録を GitHub Pages に追加した。公開案内の版表記、引用メタデータ、`llms.txt` の要約も揃えた。4.102 は別パッチの版番号として残す。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
+- 2027-01-02: 公開研究室版を v4.103 とし、2027-01-01 の変異試験で見つかった判定を回帰テストで固定し、観測記録を GitHub Pages に追加した。公開案内の版表記、引用メタデータ、`llms.txt` の要約も揃えた。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
+- 2027-01-02: 公開研究室版を v4.104 とした。`4.102` は公開されていない。README の名称、LibreTexts の Markdown リンク、シャード部分実行の PARTIAL 表示、SIGINT / SIGTERM の中断処理は v4.104 に含める。`--max-shards` の部分実行は要求範囲全体の PASS とは書かない。`--require-complete` は部分実行を終了コード 3 で拒否する。検査失敗は終了コード 1 のまま。直接実行でハンドラ設置後に届いた SIGINT / SIGTERM は `INTERRUPTED` とし、終了コード 130 を返す。`python3 sharded_invariant_scale.py` の起動中に CPython が KeyboardInterrupt を握りつぶした場合は、要求範囲をすべて検査したうえで PASS と終了コード 0 になり得る。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
 
 ---
 

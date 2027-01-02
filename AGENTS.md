@@ -1,8 +1,8 @@
 # Notes for AI agents
 
-- Setup: `pip install -r requirements.txt` and optionally `pip install -e .`; test: `pytest -q` (NumPy 2.x supported; `np.trapz` is replaced by a fallback). Packaging metadata lives in `pyproject.toml` (`version = "4.101"`, zero mandatory runtime dependencies).
+- Setup: `pip install -r requirements.txt` and optionally `pip install -e .`; test: `pytest -q` (NumPy 2.x supported; `np.trapz` is replaced by a fallback). Packaging metadata lives in `pyproject.toml` (`version = "4.104"`, zero mandatory runtime dependencies).
 - Main code: `sakagami_equations.py`. Verification: `verified_compute.py`, `reference_check.py`.
-- Public laboratory version: 4.101. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
+- Public laboratory version: 4.104. Module versions are listed in `VERSIONS.md` and `machine_readable.json`.
 - Equation bridge catalog: `equation_physics_bridge.py` and `equations_bridge_index.json`. Symbols, SI dimensions, correspondences, and falsifiability notes cover eq1–eq11111. A correspondence is recorded only when it holds. eq9–eq11111 remain `仮説` / `NOT_VERIFIED`. Do not dump 11,111 JSON rows.
 - Verification matrix: `tests/test_catalog_111_matrix.py`, `tests/test_bridge_regime_precision_matrix.py`, `tests/test_lattice_properties_and_adversarial.py`, `tests/test_property_scale_matrix.py`, `tests/test_catalog_111_dense_sweep.py`, `tests/test_bridges_dense_sweep.py`, `tests/test_lattice_dense_bijection.py`, `tests/test_sharded_invariant_scale.py`, `tests/test_c99_sharded_audit_bridge.py`, and `tests/test_scaling_recipe.py`. Keep every case substantive. Test counts are not a physical-validity metric. Do not enumerate `11**111` or `4 * 11**111`.
 - Property-scale harness: `property_scale_harness.py`. Deterministic matrix-symmetry, bounded-orbit, fatigue-guard, and SHA-256 seed checks. Results are regression coverage (`physical_validity: NOT_VERIFIED`). 10,000+ passed tests do not prove physical reality.

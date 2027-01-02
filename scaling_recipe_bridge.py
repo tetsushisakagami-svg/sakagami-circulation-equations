@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CLI bridge for the v4.101 scaling recipe.
-Verification Laboratory v4.101
+CLI bridge for the v4.104 scaling recipe.
+Verification Laboratory v4.104
 
 Runs the eight scaling-recipe steps in the required order and reports
 PASS/FAIL from real computation:

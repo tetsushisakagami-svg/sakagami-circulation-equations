@@ -1,6 +1,6 @@
 # 1L地球圏 補項式・特殊ブリッジパッケージ
 
-Verification Laboratory v4.101 の仮説ブリッジです。実装は `earth_1l_special_bridge.py`（`PACKAGE_VERSION = "2.900"`）です。
+Verification Laboratory v4.104 の仮説ブリッジです。実装は `earth_1l_special_bridge.py`（`PACKAGE_VERSION = "2.900"`）です。
 
 確立された 1L 地球圏の参照式と、阪上循環方程式群の定数（`c_bias`、`kappa = 1/6`、`PHYSICAL_FLOOR`）を、明示的な補項式 `Δ_Sakagami` で接続します。標準式は各開領域での参照のまま残します。本パッケージは特殊相対論・一般相対論・熱力学・量子論・電磁気学を反証・置換しません。
 
