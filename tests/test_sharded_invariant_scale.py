@@ -328,6 +328,36 @@ def test_interrupted_run_reports_interrupted_and_exits_130(monkeypatch, capsys):
     assert "INTERRUPTED:" in captured.err
 
 
+def test_interrupt_during_post_shard_accounting_emits_json(monkeypatch, capsys):
+    import sharded_invariant_scale as scale
+
+    def stop_during_accounting(selected):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(scale, "_expected_rest_for_selected", stop_during_accounting)
+    code = scale.main(
+        [
+            "--verify",
+            "--json",
+            "--total-cases",
+            "2500",
+            "--shard-size",
+            "1000",
+        ]
+    )
+    captured = capsys.readouterr()
+    report = json.loads(captured.out)
+    assert code == 130
+    assert report["status"] == "INTERRUPTED"
+    assert report["all_checks_passed"] is False
+    assert report["shards_done"] == 3
+    assert report["shards_total"] == 3
+    assert report["cases_checked"] == 2500
+    assert report["cases_aborted"] == 0
+    assert "not a PASS for the requested range" in report["status_note"]
+    assert "INTERRUPTED:" in captured.err
+
+
 def test_forbidden_claim_marker_forces_fail(monkeypatch, capsys):
     import sharded_invariant_scale as scale
 

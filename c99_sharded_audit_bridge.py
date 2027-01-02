@@ -56,6 +56,14 @@ from sharded_invariant_scale import (
 LABORATORY_VERSION = "4.102"
 PACKAGE_VERSION = "4.102"
 PACKAGE_ID = "C99-SHARDED-AUDIT-BRIDGE-4.102"
+
+
+class C99AuditInterrupted(Exception):
+    """Raised when the Python shard phase stops before the C scale kernel."""
+
+    def __init__(self, python_report: Mapping[str, Any]):
+        super().__init__("c99 sharded audit interrupted")
+        self.python_report = dict(python_report)
 AUTHOR = "Tetsushi Sakagami"
 HYPOTHESIS_LABEL = "仮説"
 PHYSICAL_VALIDITY = "NOT_VERIFIED"
@@ -239,6 +247,8 @@ def verify_c99_sharded_audit(
             total_cases=total_cases,
             shard_size=shard_size,
         )
+        if python_report.get("status") == "INTERRUPTED":
+            raise C99AuditInterrupted(python_report)
         scale = run_c_kernel(binary, SCALE_CASES, shard_size, multi_threads)
 
     py_digest = python_batch_digest(
@@ -534,6 +544,25 @@ def main(argv: list[str] | None = None) -> int:
                 mark = "PASS" if item["passed"] else "FAIL"
                 print(f"  {mark} {item['name']}: {item['detail']}")
         return 0 if report["all_checks_passed"] else 1
+    except C99AuditInterrupted as exc:
+        report = exc.python_report
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+        print(
+            "INTERRUPTED: the Python shard phase stopped before the C scale kernel; "
+            "it is not a PASS for the requested range.",
+            file=sys.stderr,
+        )
+        if report.get("status_note"):
+            print(report["status_note"], file=sys.stderr)
+        return 130
+    except KeyboardInterrupt:
+        print(
+            "INTERRUPTED: the C99 audit stopped before the requested range finished; "
+            "it is not a PASS for the requested range.",
+            file=sys.stderr,
+        )
+        return 130
     except (TypeError, ValueError, RuntimeError, OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

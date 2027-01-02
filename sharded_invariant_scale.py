@@ -457,6 +457,16 @@ def run_shard_batch(
     }
 
 
+def _expected_rest_for_selected(selected: Sequence[ShardSpec]) -> int:
+    expected_rest = 0
+    for shard in selected:
+        for case_id in range(shard.start_idx, shard.end_idx):
+            fatigue = FATIGUE_LEVELS[(case_id // 17) % len(FATIGUE_LEVELS)]
+            if fatigue >= FATIGUE_REST_THRESHOLD:
+                expected_rest += 1
+    return expected_rest
+
+
 def expected_rest_gated_cases(total_cases: int) -> int:
     """Exact rest-gated count.
 
@@ -581,14 +591,56 @@ def verify_sharded_invariant_scale(
             elapsed=elapsed,
             resource_observation=resource_observation,
         )
+    try:
+        return _completed_shard_report(
+            total_cases=total_cases,
+            shard_size=shard_size,
+            shards=shards,
+            selected=selected,
+            expected_cases=expected_cases,
+            prediction=prediction,
+            summary=summary,
+            started=started,
+            resource_observation=resource_observation,
+        )
+    except KeyboardInterrupt:
+        elapsed = time.perf_counter() - started
+        return _interrupted_report(
+            total_cases=total_cases,
+            shard_size=shard_size,
+            shards=shards,
+            selected=selected,
+            prediction=prediction,
+            progress={
+                "shards_executed": summary["shards_executed"],
+                "cases_passed": summary["cases_passed"],
+                "cases_checked": summary["cases_checked"],
+                "cases_aborted": summary.get("cases_aborted", 0),
+                "rest_gated_cases": summary["rest_gated_cases"],
+                "max_symmetry_residual": summary["max_symmetry_residual"],
+                "max_orbit_abs": summary["max_orbit_abs"],
+                "batch_digest": summary["batch_digest"],
+            },
+            elapsed=elapsed,
+            resource_observation=resource_observation,
+        )
+
+
+def _completed_shard_report(
+    *,
+    total_cases: int,
+    shard_size: int,
+    shards: Sequence[ShardSpec],
+    selected: Sequence[ShardSpec],
+    expected_cases: int,
+    prediction: Mapping[str, Any],
+    summary: Mapping[str, Any],
+    started: float,
+    resource_observation: Mapping[str, Any],
+) -> dict[str, Any]:
     elapsed = time.perf_counter() - started
     cases_per_second = (summary["cases_passed"] / elapsed) if elapsed > 0.0 else None
-    expected_rest = 0
-    for shard in selected:
-        for case_id in range(shard.start_idx, shard.end_idx):
-            fatigue = FATIGUE_LEVELS[(case_id // 17) % len(FATIGUE_LEVELS)]
-            if fatigue >= FATIGUE_REST_THRESHOLD:
-                expected_rest += 1
+    expected_rest = _expected_rest_for_selected(selected)
 
     checks = [
         {
