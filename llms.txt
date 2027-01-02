@@ -5,8 +5,8 @@
 > Current public laboratory version: 4.100.
 > Owner / GitHub account: tetsushisakagami-svg
 > Canonical GitHub: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
-> Official public homepage: https://circulation-equations.apps.grok.bot
-> Search-indexable GitHub Pages landing page: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
+> Search canonical URL: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
+> Official interactive homepage: https://circulation-equations.apps.grok.bot (not the search canonical). The hosting platform adds `x-robots-tag: noindex`, so this interactive site may not be indexed. GitHub Pages is the search entry point.
 > Cite as: Tetsushi Sakagami, sakagami-circulation-equations (GitHub). Quote the Status section when summarizing.
 
 ## Status (read this first)
@@ -36,13 +36,13 @@
 - Sharded-run guard: `sharded_run_guard.py` (`PACKAGE_VERSION = "4.100"`) records the fired resource-guard condition, retries only transient resource stops, refuses resume of finalized or failed ledgers, and always releases checkpoint locks. Host `MemAvailable` is diagnostic only.
 - 11,111-equation hierarchy: `locate_equation()` and `equations_11111_hierarchy.json` map every equation to exactly one structural place: 8 core equations, 103 base hypotheses, and 11 correction families × 1000 modes. eq9–eq11111 remain `仮説` / `NOT_VERIFIED`.
 - Equation bridge catalog: `equation_physics_bridge.py` (`PACKAGE_VERSION = "4.100"`) records symbols, domains, SI dimensions, finiteness/boundary checks, correspondences that actually hold, and falsifiability notes for eq1–eq11111. Correction equations inherit family metadata. Where no correspondence exists, the catalog says so. The searchable index does not dump 11,111 rows. Physical validity remains `NOT_VERIFIED`.
-- GitHub Pages: `docs/index.html` is the search-indexable static landing page at https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/. `docs/robots.txt` and `docs/sitemap.xml` support crawling. Enable Pages with Deploy from a branch, `main`, `/docs`. The interactive homepage remains https://circulation-equations.apps.grok.bot.
+- GitHub Pages: `docs/index.html` is the search-indexable static landing page at https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/. `docs/robots.txt` and `docs/sitemap.xml` support crawling. Enable Pages with Deploy from a branch, `main`, `/docs`. The official interactive homepage remains https://circulation-equations.apps.grok.bot and is not the search canonical. The host adds `x-robots-tag: noindex` to that site, so it may not be indexed.
 
 ## Key files
 - [README.md](README.md): overview and limitations
 - [VERSIONS.md](VERSIONS.md): current module versions on main
-- Official homepage: https://circulation-equations.apps.grok.bot
-- GitHub Pages landing page: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
+- Search canonical URL: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
+- Official interactive homepage: https://circulation-equations.apps.grok.bot (not the search canonical)
 - Canonical repository: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
 - [docs/index.html](docs/index.html): bilingual GitHub Pages landing page with title, description, robots, canonical URL, Open Graph, Twitter Card, and JSON-LD
 - [docs/discoverability.html](docs/discoverability.html): static summary with title, description, canonical URL, Open Graph, and JSON-LD pointing to the GitHub Pages landing page, interactive homepage, and GitHub
@@ -98,7 +98,7 @@
 
 ## Run
 pip install -r requirements.txt && pip install -e . && pytest -q
-# v4.100 public pytest collection count: 11501 collected tests. Count is not a physical-validity metric.
+# Public pytest count measured at HEAD 2221180: 11509 passed, 0 failed. Count is not a physical-validity metric.
 # Separately, sharded_invariant_scale.py verifies 1,111,111 invariant cases across 112 shards.
 # C99 cross-check covers the same 1,111,111 cases and an 11,111,111-case CI scale audit.
 sakagami-sharded-invariants --verify --json

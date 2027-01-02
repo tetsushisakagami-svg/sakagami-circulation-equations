@@ -4,6 +4,15 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## 2027-01-02 — after v4.100
+
+- Recorded merged PR #49 (`c198fc8`, head `5093654`): validation checks were tightened, and an optional external hash comparison was added. The guard records `PINNED_FILE_GIVEN` when a pinned anchor file is supplied. It does not verify that the file is stored separately.
+- Recorded merged PR #50 (`2221180`, head `32e82d9`): pinned-anchor `Manifest SHA` parsing rejects malformed values and duplicate fields.
+- Public pytest count measured at HEAD `2221180`: `11509` passed, `0` failed. This replaces the earlier `11501` figure. The count is distinct from the `1,111,111` / `11,111,111` sharded-case counts and from prototype pytest item counts.
+- Search canonical URL is GitHub Pages. The interactive site is the official interactive homepage and is not the search canonical. The host adds `x-robots-tag: noindex` to the interactive site, so it may not be indexed.
+- Prototype ledger lines now say the result was shown on the prototype's own screen. Ledger files and keys are unpublished, so that display is not verified by a third party.
+- Physical validity remains `NOT_VERIFIED`. eq9–eq11111 remain `仮説`. Past record `0.81649658` stays `RESOLVED_INPUT_ERROR`.
+
 ## v4.100 — 2026-12-31
 
 - Reviewed repository code, tests, docs, GitHub Pages pages, links, and version markers. Restored duplicated history lines in `VERSIONS.md` as retained records rather than deleting the earlier history block.

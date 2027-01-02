@@ -1,13 +1,13 @@
 # 阪上循環方程式群 (Sakagami Circulation Equations)
 
-**阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。対話型の公式公開ホームページは [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) 、検索向けの GitHub Pages 案内は [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) 、一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
+**阪上循環方程式群**（**Sakagami Circulation Equations**）は、GitHub アカウント `tetsushisakagami-svg` が公開する数値検算・仮説整理の研究コードです。検索エンジン向けの正規 URL は GitHub Pages [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/) です。[https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot) は対話型の公式ホームページであり、検索向けの正規 URL ではありません。配信ホストが応答ヘッダー `x-robots-tag: noindex` を付けるため、この対話型サイトは検索結果に載らないことがあります。検索の入口は GitHub Pages です。一次ソースは [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations) です。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証です。
 
 **著者**: 阪上哲史（Tetsushi Sakagami / Origin-0 👑）  
 **ステータス**: Verification Laboratory v4.100 — Equation bridge catalog, review fixes, and prototype-run records。数値検算・物理的意味は未検証<br>
 **公開日（リポジトリ作成日）**: 2026-08-05<br>
 **言語**: Python 3.10+  
-**公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
-**GitHub Pages 案内**: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)  
+**対話型の公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)  
+**検索エンジン向けの正規 URL（GitHub Pages）**: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)  
 **公開リポジトリ**: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
 
 ---
@@ -573,7 +573,7 @@ pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v4.100 時点の公開 pytest 収集件数は `pytest -q` で 11501 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+公開 main `2221180` で測った pytest 件数は `pytest -q` で 11509 passed、失敗 0 です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 
@@ -620,12 +620,12 @@ Verification Laboratory v4.100 時点の公開 pytest 収集件数は `pytest -q
 
 人間の読者と検索・要約系ツールが同じ一次情報を辿れるように、次を揃えています。
 
-- 対話型の公式公開ホームページ: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
-- 検索向け GitHub Pages 案内: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
+- 対話型の公式ホームページ（検索向けの正規 URL ではない）: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
+- 検索エンジン向けの正規 URL（GitHub Pages）: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
 - 公開 GitHub: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
 - 機械可読要約: [llms.txt](llms.txt)、[machine_readable.json](machine_readable.json)、[VERSIONS.md](VERSIONS.md)
 - パッケージングと数学仕様: [pyproject.toml](pyproject.toml)、[MATH_SPEC.md](MATH_SPEC.md)
-- 静的ランディングページ: [docs/index.html](docs/index.html)（正規 URL は GitHub Pages）
+- 静的ランディングページ: [docs/index.html](docs/index.html)（検索エンジン向けの正規 URL は GitHub Pages。対話型サイトは検索向けの正規 URL ではない）
 - 静的案内ページ: [docs/discoverability.html](docs/discoverability.html)
 - iPhone 長時間数値検算の観測記録: [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md)、[docs/iphone_challenge_2026-12-31.html](docs/iphone_challenge_2026-12-31.html)
 - 試作検証プログラムの後続実行記録: [docs/prototype_verification_runs_2026-12-31.md](docs/prototype_verification_runs_2026-12-31.md)、[docs/prototype_verification_runs_2026-12-31.html](docs/prototype_verification_runs_2026-12-31.html)
@@ -715,10 +715,10 @@ python3 search_discoverability_playbook.py --repo-dir . --json
 - **目的**: オープンサイエンス・透明性確保
 - **内容**: メインの実装・テスト・ドキュメント
 - **対象**: 誰でも自由にアクセス可能
-- **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
+- **対話型の公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
 - **GitHub Pages 案内**: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
 - **GitHub**: [https://github.com/tetsushisakagami-svg/sakagami-circulation-equations](https://github.com/tetsushisakagami-svg/sakagami-circulation-equations)
-- SNS や解説記事から共有するときは、上記の公式ホームページ、GitHub Pages 案内、または GitHub の一次ソースへリンクを集約してください。
+- SNS や解説記事から共有するときは、検索エンジン向けの正規 URL である GitHub Pages、対話型の公式ホームページ、または GitHub の一次ソースへリンクを集約してください。
 
 ### 非公開版
 - **目的**: 追加の管理・セキュリティシステム
@@ -732,7 +732,7 @@ python3 search_discoverability_playbook.py --repo-dir . --json
 - **著者**: 阪上哲史（Tetsushi Sakagami）
 - **Email**: tetsushisakagami@icloud.com
 - **GitHub**: [@tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
-- **公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
+- **対話型の公式ホームページ**: [https://circulation-equations.apps.grok.bot](https://circulation-equations.apps.grok.bot)
 - **GitHub Pages 案内**: [https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/)
 
 ---

@@ -675,9 +675,9 @@ def verify(
             pinned_anchor_reason,
 
         "anchor_storage": (
-            "SEPARATE_PINNED_FILE"
+            "PINNED_FILE_GIVEN"
             if pinned_anchor_file is not None
-            else "NOT_PINNED_SEPARATELY"
+            else "NO_PINNED_FILE_GIVEN"
         ),
 
         "actual_manifest_sha256":
