@@ -1691,12 +1691,12 @@ def render_html() -> str:
   <style>
     body {{ font-family: "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif; line-height: 1.7; max-width: 64rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; color: #1c1915; background: #f7f4ee; }}
     a {{ color: #0b57d0; }}
-    .table-wrap {{ overflow-x: auto; max-width: 100%; }}
+    .table-wrap {{ box-sizing: border-box; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }}
     table {{ width: 100%; border-collapse: collapse; background: #fffdf8; font-size: 0.92rem; }}
     th, td {{ border: 1px solid #ddd4c4; padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }}
     th {{ background: #efe8da; }}
     .note {{ background: #f3efe4; color: #6b3f12; padding: 0.8rem 1rem; border-radius: 0.6rem; }}
-    input {{ width: 100%; max-width: 28rem; padding: 0.4rem 0.5rem; }}
+    input {{ box-sizing: border-box; width: 100%; max-width: 28rem; padding: 0.4rem 0.5rem; }}
     code {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }}
   </style>
 </head>

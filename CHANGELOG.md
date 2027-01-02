@@ -7,10 +7,10 @@ Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 ## v4.101 — 2027-01-01
 
 - Patch release after v4.100. The laboratory convention has used hundredths for feature releases (`4.000`, `4.100`); `4.101` marks an audit-fix patch rather than a new feature layer.
-- Recorded PR #49 and PR #50: validation checks were tightened, optional external anchors were added, and malformed or duplicate Manifest SHA fields in pinned anchors are rejected.
-- Search canonical URL is the GitHub Pages site. The interactive site remains the official interactive homepage and is not the search canonical. The interactive site may send `x-robots-tag: noindex`.
+- Recorded PR #49 and PR #50. Verified with git: PR #49 merge `c198fc8` / head `5093654`; PR #50 merge `2221180` / head `32e82d9`. Those changes tightened validation checks, added optional external anchors, and rejected malformed or duplicate Manifest SHA fields in pinned anchors.
+- Search canonical URL is the GitHub Pages site. The interactive site remains the official interactive homepage and is not the search canonical. The interactive site's host currently sends `x-robots-tag: noindex` (observed in the 2027-01-02 audit).
 - Prototype ledger statements now say the result was shown on the prototype screen and is not third-party verified, because ledger files and keys are not published.
-- Guard label `SEPARATE_PINNED_FILE` is now `PINNED_FILE_GIVEN`, because the code records that a pinned file was supplied and does not verify a separate storage location.
+- Guard labels now describe what the code checks: `PINNED_FILE_GIVEN` when a pinned file was supplied, and `NO_PINNED_FILE_GIVEN` when none was supplied. The previous empty-case value `NOT_PINNED_SEPARATELY` and the previous supplied-file value `SEPARATE_PINNED_FILE` may still appear in older records. The code does not verify a separate storage location.
 - Mapper documentation now states that the checksum is the SHA-256 of canonical JSON, not of the raw file bytes.
 - Public pytest collection count: `11519`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts and from prototype pytest item counts. At HEAD `2221180`, before this patch, collection was `11509`.
 - Hypothesis outputs remain `仮説` / `NOT_VERIFIED`. Physical validity remains `NOT_VERIFIED`.

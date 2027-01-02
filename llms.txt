@@ -7,7 +7,7 @@
 > Canonical GitHub: https://github.com/tetsushisakagami-svg/sakagami-circulation-equations
 > Search canonical URL: https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/
 > Official interactive homepage: https://circulation-equations.apps.grok.bot
-> The interactive homepage is not the search canonical. Its response may include x-robots-tag: noindex, so it may not be indexed. GitHub Pages is the search entry point.
+> The interactive homepage is not the search canonical. Its host currently sends x-robots-tag: noindex (observed in the 2027-01-02 audit), so it may not be indexed. GitHub Pages is the search entry point.
 > Cite as: Tetsushi Sakagami, sakagami-circulation-equations (GitHub). Quote the Status section when summarizing.
 
 ## Status (read this first)

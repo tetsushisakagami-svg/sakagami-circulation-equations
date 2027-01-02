@@ -19,7 +19,9 @@ def test_search_canonical_is_github_pages():
     assert data["canonical_homepage"] == PAGES
     assert data["search_canonical_url"] == PAGES
     assert data["interactive_homepage"] == INTERACTIVE
-    assert data["interactive_homepage_may_be_noindex"] is True
+    assert data["interactive_homepage_sends_noindex"] is True
+    assert "currently sends" in data["interactive_homepage_note"]
+    assert "2027-01-02" in data["interactive_homepage_note"]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
     index = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
@@ -47,9 +49,20 @@ def test_prototype_ledger_claims_are_screen_only():
 
 def test_guard_label_does_not_claim_separate_storage():
     source = (ROOT / "kindrithia_canonical_guard_v1_004.py").read_text(encoding="utf-8")
-    assert "SEPARATE_PINNED_FILE" not in source
-    assert "PINNED_FILE_GIVEN" in source
+    assert '"PINNED_FILE_GIVEN"' in source
+    assert '"NO_PINNED_FILE_GIVEN"' in source
+    assert '"SEPARATE_PINNED_FILE"' not in source
+    assert '"NOT_PINNED_SEPARATELY"' not in source
+    assert "古い記録" in source
+    assert "NOT_PINNED_SEPARATELY" in source
     assert guard.VERSION == "1.004"
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "NOT_PINNED_SEPARATELY" in changelog
+    assert "older records" in changelog
+    assert "c198fc8" in changelog
+    assert "5093654" in changelog
+    assert "2221180" in changelog
+    assert "32e82d9" in changelog
 
 
 def test_mapper_help_says_canonical_json_hash():
@@ -110,6 +123,8 @@ def test_mobile_tables_have_overflow_wrappers():
         html = (ROOT / "docs" / name).read_text(encoding="utf-8")
         assert "overflow-x: auto" in html
         assert "table-wrap" in html
+        assert "box-sizing: border-box" in html
+        assert "-webkit-overflow-scrolling: touch" in html
 
 
 def test_published_pytest_count_matches_collection():

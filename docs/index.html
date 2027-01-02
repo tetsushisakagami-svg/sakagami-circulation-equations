@@ -178,7 +178,7 @@
         <li>
           対話型の公式ホームページ / Official interactive homepage:
           <a href="https://circulation-equations.apps.grok.bot/">https://circulation-equations.apps.grok.bot/</a>
-          （検索向けの正規 URL ではない。応答ヘッダーに noindex が付く場合がある）
+          （検索向けの正規 URL ではない。ホストは現在 <code>x-robots-tag: noindex</code> を送っている。2027-01-02 の監査で観測）
         </li>
         <li>
           公開リポジトリ / GitHub repository:
@@ -210,7 +210,7 @@
     </section>
 
     <p class="note">
-      検索エンジン向けの正規 URL（canonical）はこの GitHub Pages です。対話型の公式ホームページは https://circulation-equations.apps.grok.bot/ で、検索向けの正規 URL ではありません。対話型サイトの応答ヘッダーに <code>x-robots-tag: noindex</code> が付く場合があり、そのときは検索結果に載らないことがあります。
+      検索エンジン向けの正規 URL（canonical）はこの GitHub Pages です。対話型の公式ホームページは https://circulation-equations.apps.grok.bot/ で、検索向けの正規 URL ではありません。対話型サイトのホストは現在、応答ヘッダーに <code>x-robots-tag: noindex</code> を付けています（2027-01-02 の監査で観測）。そのため検索結果に載らないことがあります。
       数値検算は選択した入力に対する確認であり、全入力の無矛盾性、数学的収束、自然界の法則を証明しません。
       過去の値 <code>0.81649658 = sqrt(2/3)</code> は入力ミスの記録で、状態は <code>RESOLVED_INPUT_ERROR</code> です。
     </p>

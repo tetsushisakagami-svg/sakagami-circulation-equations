@@ -31,6 +31,10 @@ KINDRITHIA-CHARTER-PRACTICAL-1.003 の本文を、
   作り直されると一致してしまう。期待アンカーは、検証するファイルとは
   別の場所に保管した控え（--pinned-anchor-file）と照合することを勧める。
   控えまで一緒に差し替えられた場合は、この方法でも検出できない。
+- anchor_storage は、控えファイルが渡されたとき PINNED_FILE_GIVEN、
+  渡されなかったとき NO_PINNED_FILE_GIVEN を記録する。保管場所そのものは
+  検証しない。古い記録には SEPARATE_PINNED_FILE や NOT_PINNED_SEPARATELY
+  が残っていることがある。
 - OpenAI公式認証や独立第三者認証を主張しない。
 ===============================================================================
 """
@@ -677,7 +681,7 @@ def verify(
         "anchor_storage": (
             "PINNED_FILE_GIVEN"
             if pinned_anchor_file is not None
-            else "NOT_PINNED_SEPARATELY"
+            else "NO_PINNED_FILE_GIVEN"
         ),
 
         "actual_manifest_sha256":
