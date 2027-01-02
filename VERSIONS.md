@@ -17,7 +17,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 ## 現在の公開版（main）
 
 **Verification Laboratory:** v4.101  
-**更新日:** 2027-01-01
+**更新日:** 2027-01-02
 
 | モジュール | ファイル | 版 | 役割 | 限界 |
 |---|---|---|---|---|
@@ -96,7 +96,7 @@ GitHub: [tetsushisakagami-svg](https://github.com/tetsushisakagami-svg)
 - 2026-12-29: 上の v3.900 行は、以前の更新で同じ文が続いて残った記録です。削除せず保持します。
 - 2026-12-30: 公開研究室版を v4.000 とし、シャード検証の資源停止と真正不一致を区別し、再開拒否とロック解放を追加した。あわせて 11111 式の層・族・モード階層を構造索引として公開した。記録済みダイジェストと Merkle root は維持する。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
 - 2026-12-31: 公開研究室版を v4.100 とし、式ブリッジ目録（記号・定義域・SI次元・対応関係・反証可能性）と検索可能な索引を追加した。あわせて iPhone 1.005 の最終観測記録を更新し、後続の試作実行記録を別文書にした。試作の pytest 件数と本リポジトリの pytest 件数は区別する。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
-- 2027-01-01: 公開研究室版を v4.101 とし、公開監査の指摘に合わせて正規 URL、テスト件数、台帳表示、guard ラベル、文書の食い違いを直した。4.100 からのパッチ版である。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
+- 2027-01-02: 公開研究室版を v4.101 とし、2027-01-02 の公開監査指摘に合わせて正規 URL、テスト件数、台帳表示、guard ラベル、文書の食い違いを直した。4.100 からの監査修正パッチであり、式ブリッジ目録と検索可能な索引は v4.100 の追加のまま残す。仮説出力は `仮説` / `NOT_VERIFIED` / `UNPROVEN_THOUGHT_EXPERIMENT` のまま。
 
 ---
 

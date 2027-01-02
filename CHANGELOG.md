@@ -4,9 +4,9 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
-## v4.101 — 2027-01-01
+## v4.101 — 2027-01-02
 
-- Patch release after v4.100. The laboratory convention has used hundredths for feature releases (`4.000`, `4.100`); `4.101` marks an audit-fix patch rather than a new feature layer.
+- 2027-01-02 audit-fix patch after v4.100. The laboratory convention has used hundredths for feature releases (`4.000`, `4.100`); `4.101` marks an audit-fix patch rather than a new feature layer. Equation-bridge metadata and the searchable index remain the v4.100 additions.
 - Recorded PR #49 and PR #50. Verified with git: PR #49 merge `c198fc8` / head `5093654`; PR #50 merge `2221180` / head `32e82d9`. Those changes tightened validation checks, added optional external anchors, and rejected malformed or duplicate Manifest SHA fields in pinned anchors.
 - Search canonical URL is the GitHub Pages site. The interactive site remains the official interactive homepage and is not the search canonical. The interactive site's host currently sends `x-robots-tag: noindex` (observed in the 2027-01-02 audit).
 - Prototype ledger statements now say the result was shown on the prototype screen and is not third-party verified, because ledger files and keys are not published.

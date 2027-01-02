@@ -116,6 +116,19 @@ def test_pages_copies_and_citation_exist():
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     assert "Tetsushi" in citation
     assert "github.io/sakagami-circulation-equations" in citation
+    history = "Laboratory v4.100 adds equation-bridge metadata"
+    misattributed = "Laboratory v4.101 adds equation-bridge metadata"
+    for path in (
+        ROOT / "MATH_SPEC.md",
+        ROOT / "llms.txt",
+        ROOT / "docs" / "llms.txt",
+    ):
+        text = path.read_text(encoding="utf-8")
+        assert history in text
+        assert misattributed not in text
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "## v4.101 — 2027-01-02" in changelog
+    assert "2027-01-02 audit-fix patch" in changelog
 
 
 def test_mobile_tables_have_overflow_wrappers():
