@@ -201,3 +201,39 @@ def test_verify_rehashed_manifest_fails_when_pinned_anchor_kept(tmp_path, capsys
     assert report["checks"]["manifest_sha256"] is True
     assert report["checks"]["pinned_anchor"] is False
     assert report["pinned_anchor_sha256"] == original_anchor
+
+
+def test_verify_pinned_anchor_must_match_expected_and_actual(tmp_path, capsys):
+    body, manifest, manifest_sha256, body_sha256 = _pin_fixture(tmp_path)
+    pin_path = tmp_path / "pinned_anchor.txt"
+    report_path = tmp_path / "report.json"
+
+    # 控えが期待値とだけ一致し、実マニフェストとは食い違う場合。
+    pin_path.write_text(manifest_sha256 + "\n", encoding="utf-8")
+    body.write_text(BODY_TEXT + "tamper\n", encoding="utf-8")
+    rebuilt = guard.build_manifest(body, COMMIT)
+    manifest.write_text(guard.manifest_text(rebuilt), encoding="utf-8")
+    rebuilt_anchor = guard.sha256_text(guard.read_limited_text(manifest))
+    assert rebuilt_anchor != manifest_sha256
+    capsys.readouterr()
+    exit_code = guard.verify(body, manifest, manifest_sha256, report_path, pin_path)
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert exit_code == 1
+    assert report["checks"]["pinned_anchor"] is False
+    assert report["checks"]["manifest_sha256"] is False
+
+    # 控えが実マニフェストとだけ一致し、期待値とは食い違う場合。
+    body.write_text(BODY_TEXT, encoding="utf-8")
+    restored = guard.build_manifest(body, COMMIT)
+    manifest.write_text(guard.manifest_text(restored), encoding="utf-8")
+    manifest_sha256 = guard.sha256_text(guard.read_limited_text(manifest))
+    pin_path.write_text(manifest_sha256 + "\n", encoding="utf-8")
+    other_expected = "11" * 32
+    assert other_expected != manifest_sha256
+    capsys.readouterr()
+    exit_code = guard.verify(body, manifest, other_expected, report_path, pin_path)
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert exit_code == 1
+    assert report["checks"]["manifest_sha256"] is False
+    assert report["checks"]["pinned_anchor"] is False
+    assert report["pinned_anchor_sha256"] == manifest_sha256

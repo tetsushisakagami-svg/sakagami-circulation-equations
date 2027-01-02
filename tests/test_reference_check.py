@@ -39,14 +39,25 @@ class ReferenceCheckTests(unittest.TestCase):
 
     def test_odd_function_requires_true_not_truthy_values(self):
         # 2027-01-01 変異試験: True 以外の真値（2, -1, 1.001, NaN）を不合格にする。
+        # 実装は `is True`。`== True` だと 1 / 1.0 / np.True_ が通る。
         model = rc.SakagamiEquationsBridge(num_points=101)
         self.assertTrue(rc.check_odd_function(model)["passed"])
-        for bad in (2, -1, 1.001, float("nan")):
+        for bad in (2, -1, 1, 1.0, 1.001, float("nan"), np.True_):
             model.eq6_time_reversal_symmetry = lambda _v, value=bad: value
             self.assertFalse(
                 rc.check_odd_function(model)["passed"],
                 msg=f"check_odd_function accepted {bad!r} instead of True",
             )
+
+    def test_odd_function_requires_all_samples_not_any(self):
+        model = rc.SakagamiEquationsBridge(num_points=101)
+        self.assertTrue(rc.check_odd_function(model)["passed"])
+
+        def one_false(value):
+            return False if value == 0.0 else True
+
+        model.eq6_time_reversal_symmetry = one_false
+        self.assertFalse(rc.check_odd_function(model)["passed"])
 
     def test_eq8_and_eq7_reject_offset_sign_flip_and_nan(self):
         model = rc.SakagamiEquationsBridge(num_points=101)
@@ -72,6 +83,22 @@ class ReferenceCheckTests(unittest.TestCase):
             self.assertFalse(rc.check_pythagorean_tensor(model)["passed"])
         model.eq8_holonomic_recirculation_integral = original_eq8
         model.eq7_tensor_T7_norm = original_eq7
+
+    def test_eq8_tolerance_boundary_and_signed_error(self):
+        model = rc.SakagamiEquationsBridge(num_points=101)
+        analytic = float(rc.Fraction(6, 1) * (1.0 / (6.0 * np.sqrt(3))) * np.sqrt(3))
+        just_inside = analytic + rc.TOL * 0.5
+        just_outside = analytic + rc.TOL * 1.000001
+        model.eq8_holonomic_recirculation_integral = lambda: just_inside
+        self.assertTrue(rc.check_eq8_by_construction(model)["passed"])
+        model.eq8_holonomic_recirculation_integral = lambda: just_outside
+        self.assertFalse(rc.check_eq8_by_construction(model)["passed"])
+        # TOL を 1e6 倍すると 1e-6 のずれが通る。既存 TOL は緩めない。
+        model.eq8_holonomic_recirculation_integral = lambda: analytic + 1e-6
+        self.assertFalse(rc.check_eq8_by_construction(model)["passed"])
+        # abs を外すと、解析値より小さい値の差が負になり TOL 未満と誤判定しうる。
+        model.eq8_holonomic_recirculation_integral = lambda: analytic - 1e-6
+        self.assertFalse(rc.check_eq8_by_construction(model)["passed"])
 
 
 if __name__ == "__main__":

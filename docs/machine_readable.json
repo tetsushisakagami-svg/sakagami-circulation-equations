@@ -15,8 +15,8 @@
   "github_pages_source": "docs/",
   "github_pages_enablement": "Settings -> Pages -> Deploy from a branch -> main -> /docs",
   "language": "Python 3.10+",
-  "laboratory_version": "4.101",
-  "previous_laboratory_version": "4.100",
+  "laboratory_version": "4.103",
+  "previous_laboratory_version": "4.101",
   "retained_prior_laboratory_version": "3.900",
   "equations": 8,
   "extended_equations": 12,
@@ -164,7 +164,7 @@
   ],
   "entrypoints": {
     "test": "pytest -q",
-    "test_count": 11549,
+    "test_count": 11603,
     "sharded_invariant_cases": 1111111,
     "discoverability": "python3 search_discoverability_playbook.py --repo-dir . --json",
     "run": "python sakagami_equations.py",
@@ -197,7 +197,10 @@
     "scaling_recipe_bridge_verify": "python3 scaling_recipe_bridge.py --verify --json",
     "sakagami_scaling_recipe_cli": "sakagami-scaling-recipe --verify --json",
     "equation_physics_bridge_verify": "python3 equation_physics_bridge.py --verify --json",
-    "sakagami_equation_bridge_cli": "sakagami-equation-bridge --verify --json"
+    "sakagami_equation_bridge_cli": "sakagami-equation-bridge --verify --json",
+    "llms_txt": "llms.txt",
+    "llms_full_txt": "llms-full.txt",
+    "citation_cff": "CITATION.cff"
   },
   "license": "MIT"
 }

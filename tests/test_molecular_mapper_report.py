@@ -77,3 +77,24 @@ def test_expected_sha256_rejects_rehashed_tampering(tmp_path):
         reader.load_report(path, expected_sha256=stored)
     with pytest.raises(ValueError, match="separately stored expected sha256"):
         reader.load_report(path, expected_sha256="00" * 32)
+
+
+def test_expected_sha256_is_case_insensitive_and_rejects_prefix_or_last_digit_mismatch(tmp_path):
+    path = tmp_path / "report.json"
+    original = signed_report()
+    path.write_text(json.dumps(original), encoding="utf-8")
+    stored = original["sha256"]
+    assert reader.load_report(path, expected_sha256=stored.upper())["status"] == "PASS_WITH_WARNINGS"
+    assert reader.load_report(path, expected_sha256=f"  {stored.upper()}  ")["status"] == "PASS_WITH_WARNINGS"
+
+    flipped_last = stored[:-1] + ("0" if stored[-1] != "0" else "1")
+    assert flipped_last[:16] == stored[:16]
+    assert flipped_last != stored
+    with pytest.raises(ValueError, match="separately stored expected sha256"):
+        reader.load_report(path, expected_sha256=flipped_last)
+
+    prefix_only = stored[:16] + ("0" * 48)
+    if prefix_only == stored:
+        prefix_only = stored[:16] + ("1" * 48)
+    with pytest.raises(ValueError, match="separately stored expected sha256"):
+        reader.load_report(path, expected_sha256=prefix_only)
