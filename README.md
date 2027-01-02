@@ -634,6 +634,8 @@ Verification Laboratory v4.101 時点の公開 pytest 収集件数は `pytest -q
 - iPhone 長時間数値検算の観測記録: [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md)、[docs/iphone_challenge_2026-12-31.html](docs/iphone_challenge_2026-12-31.html)
 - 試作検証プログラムの後続実行記録: [docs/prototype_verification_runs_2026-12-31.md](docs/prototype_verification_runs_2026-12-31.md)、[docs/prototype_verification_runs_2026-12-31.html](docs/prototype_verification_runs_2026-12-31.html)
 - 式ブリッジ目録: [docs/equation_bridge_catalog.md](docs/equation_bridge_catalog.md)、[docs/equation_bridge_catalog.html](docs/equation_bridge_catalog.html)、[equations_bridge_index.json](equations_bridge_index.json)
+- 変異試験の記録（2027-01-01）: [docs/mutation_testing_2027-01-01.md](docs/mutation_testing_2027-01-01.md)、[docs/mutation_testing_2027-01-01.html](docs/mutation_testing_2027-01-01.html)
+- この記録追加後の公開 pytest 収集件数: 11549（回帰確認用。物理的妥当性の指標ではない）
 - クローラ向け: [docs/robots.txt](docs/robots.txt)、[docs/sitemap.xml](docs/sitemap.xml)
 - 点検スクリプト: `search_discoverability_playbook.py`（標準ライブラリのみ。SEO-01〜SEO-07 の手引きとローカル点検）
 

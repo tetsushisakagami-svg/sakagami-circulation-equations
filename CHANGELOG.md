@@ -4,6 +4,15 @@ Public laboratory versions of sakagami-circulation-equations.
 Physical meaning, independent replication, and peer review remain unverified.
 Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 
+## v4.103 — 2027-01-02
+
+- Patch recorded as `4.103`. Open PR #52 uses `4.102`; this entry follows that patch. Equation-bridge metadata and the searchable index remain the v4.100 additions.
+- Added regression tests that lock the 2027-01-01 mutation-test fixes: `check_odd_function` requires `True`; validation-suite residuals reject negative or NaN values; stored `backend_diff` rejects a negative value; `operator_consistency` / `reproducibility` require `True`; guard and mapper reject a mismatching separately given pin / expected SHA-256; `verified_compute` and `reference_check` reject `+1`, `-1`, `+0.001`, NaN, and sign flip on eq8 and eq7.
+- Added `docs/mutation_testing_2027-01-01.md` and `docs/mutation_testing_2027-01-01.html`. Counts are taken from the 2027-01-01 observation records. Physical validity remains `NOT_VERIFIED`.
+- Public pytest collection count on this branch: `11549`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts. After rebase onto main following PR #52, recount.
+- Hypothesis outputs remain `仮説` / `NOT_VERIFIED`. Physical validity remains `NOT_VERIFIED`.
+- Past record `0.81649658` (`RESOLVED_INPUT_ERROR`) is retained.
+
 ## v4.101 — 2027-01-02
 
 - 2027-01-02 audit-fix patch after v4.100. The laboratory convention has used hundredths for feature releases (`4.000`, `4.100`); `4.101` marks an audit-fix patch rather than a new feature layer. Equation-bridge metadata and the searchable index remain the v4.100 additions.

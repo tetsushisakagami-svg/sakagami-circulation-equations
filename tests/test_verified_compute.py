@@ -4,6 +4,8 @@ import sys
 import unittest
 from unittest.mock import patch
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import verified_compute as vc  # noqa: E402
@@ -62,6 +64,27 @@ class VerifiedComputeTests(unittest.TestCase):
         self.assertEqual([call.args[0] for call in bridge.call_args_list], [150, 200])
         self.assertTrue(result.converged)
         self.assertEqual(result.status, "VERIFIED")
+
+    def test_eq8_and_eq7_reject_offset_sign_flip_and_nan(self):
+        mutations = (
+            lambda value: value + 1,
+            lambda value: value - 1,
+            lambda value: value + 0.001,
+            lambda value: float("nan"),
+            lambda value: -value,
+        )
+        for mutate in mutations:
+            with patch.object(vc, "SakagamiEquationsBridge") as bridge:
+                bridge.return_value.eq8_holonomic_recirculation_integral.return_value = mutate(1.0)
+                eq8 = vc.verify_circulation_rate(num_points=100)
+            self.assertEqual(eq8.status, "FAILED", msg=f"eq8 accepted mutated value {eq8.value!r}")
+
+            with patch.object(vc, "SakagamiEquationsBridge") as bridge:
+                bridge.return_value.eq7_tensor_T7_norm.return_value = mutate(
+                    np.full(8, np.sqrt(3.0))
+                )
+                eq7 = vc.verify_tensor_norm(num_points=100)
+            self.assertEqual(eq7.status, "FAILED", msg=f"eq7 accepted mutated value {eq7.value!r}")
 
 
 if __name__ == "__main__":

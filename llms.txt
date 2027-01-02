@@ -61,6 +61,7 @@
 - [docs/iphone_challenge_2026-12-31.md](docs/iphone_challenge_2026-12-31.md): iPhone long-run numerical-check observation record (2026-12-31); final 2,130,000,000 cases; consistency checks only, physical_validity NOT_VERIFIED
 - [docs/prototype_verification_runs_2026-12-31.md](docs/prototype_verification_runs_2026-12-31.md): later prototype verification runs; distinct from this repository's pytest counts; not a verification of all 11,111 equations
 - [docs/equation_bridge_catalog.md](docs/equation_bridge_catalog.md): symbols, SI dimensions, correspondences, and falsifiability notes
+- [docs/mutation_testing_2027-01-01.md](docs/mutation_testing_2027-01-01.md): 2027-01-01 mutation-testing observation record; missed checks, later public fixes, and remaining limits; physical_validity NOT_VERIFIED
 - [equation_physics_bridge.py](equation_physics_bridge.py): equation bridge catalog and checks
 - [equations_11111_hierarchy.json](equations_11111_hierarchy.json): machine-readable hierarchy index generated from code
 - [sakagami_equations_11_pow_111.py](sakagami_equations_11_pow_111.py): lazy 11^111 BigInt correction lattice (states labeled 仮説)
@@ -100,6 +101,7 @@
 ## Run
 pip install -r requirements.txt && pip install -e . && pytest -q
 # v4.101 public pytest collection count: 11519 collected tests. Count is not a physical-validity metric.
+# v4.103 branch pytest collection count: 11549 collected tests. Count is not a physical-validity metric.
 # Separately, sharded_invariant_scale.py verifies 1,111,111 invariant cases across 112 shards.
 # C99 cross-check covers the same 1,111,111 cases and an 11,111,111-case CI scale audit.
 sakagami-sharded-invariants --verify --json

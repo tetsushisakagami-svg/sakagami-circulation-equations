@@ -173,3 +173,31 @@ def test_verify_mismatched_pinned_anchor_reports_failed_check(tmp_path, capsys):
     assert printed_checks
     assert any(line.startswith("pinned_anchor") and line.endswith("FAIL") for line in printed_checks)
     assert not all(line.endswith("PASS") for line in printed_checks)
+
+
+def test_verify_rehashed_manifest_fails_when_pinned_anchor_kept(tmp_path, capsys):
+    body, manifest, original_anchor, body_sha256 = _pin_fixture(tmp_path)
+    pin_path = tmp_path / "pinned_anchor.txt"
+    pin_path.write_text(original_anchor + "\n", encoding="utf-8")
+    body.write_text(BODY_TEXT + "tamper\n", encoding="utf-8")
+    rebuilt = guard.build_manifest(body, COMMIT)
+    manifest.write_text(guard.manifest_text(rebuilt), encoding="utf-8")
+    rebuilt_anchor = guard.sha256_text(guard.read_limited_text(manifest))
+    assert rebuilt_anchor != original_anchor
+    report_path = tmp_path / "report.json"
+    capsys.readouterr()
+
+    # 期待アンカーまで新しい値に置き換えても、別に保管した控えが残っていれば拒否する。
+    exit_code = guard.verify(
+        body,
+        manifest,
+        rebuilt_anchor,
+        report_path,
+        pin_path,
+    )
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert exit_code == 1
+    assert report["status"] == "FAIL_CLOSED"
+    assert report["checks"]["manifest_sha256"] is True
+    assert report["checks"]["pinned_anchor"] is False
+    assert report["pinned_anchor_sha256"] == original_anchor
