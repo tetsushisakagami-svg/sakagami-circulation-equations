@@ -36,7 +36,7 @@ Do not enumerate `11**111` or `4 * 11**111`.
 
 Laboratory v3.800 adds a C99 reimplementation and Python-vs-C99 digest cross-check. See [c99_sharded_audit_bridge.md](c99_sharded_audit_bridge.md). Laboratory v3.900 adds the scaling recipe in [scaling_recipe.md](scaling_recipe.md). Laboratory v4.000 records a pre-run prediction, average cases per second, and resource-guard observations. Pytest collected items, CI-verified sharded cases, and the optional local Xeon benchmark remain distinct metrics.
 
-A run limited with `--max-shards` reports `status=PARTIAL` and `shards_done/shards_total`. That partial result is not a PASS for the whole requested range. The default exit code stays 0 when the selected shards pass. `--require-complete` exits non-zero on a partial run.
+A run limited with `--max-shards` reports `status=PARTIAL` and `shards_done/shards_total`. That partial result is not a PASS for the whole requested range, and `all_checks_passed` stays false. `checks_passed_in_completed_shards` records whether the finished shards passed. The default exit code stays 0 when the selected shards pass. `--require-complete` exits non-zero on a partial run and prints a rejection line to stderr. SIGINT or SIGTERM stops the run with `status=INTERRUPTED`, the cases actually checked, `cases_aborted` for a shard that was started and not finished, and exit code 130.
 
 ```bash
 python3 sharded_invariant_scale.py --verify --json

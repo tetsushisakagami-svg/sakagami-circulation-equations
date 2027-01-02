@@ -236,7 +236,11 @@ def test_partial_max_shards_is_labelled_partial_not_whole_range_pass():
     assert report["partial"] is True
     assert report["shards_done"] == 1
     assert report["shards_total"] == 3
-    assert report["all_checks_passed"] is True
+    assert report["all_checks_passed"] is False
+    assert report["checks_passed_in_completed_shards"] is True
+    assert "not a PASS for the requested range" in report["status_note"]
+    assert "not a PASS for the requested range" in report["note"]
+    assert "PARTIAL:" in json_run.stderr
 
     strict = subprocess.run(
         [
@@ -258,3 +262,77 @@ def test_partial_max_shards_is_labelled_partial_not_whole_range_pass():
     )
     assert strict.returncode != 0
     assert "status=PARTIAL" in strict.stdout
+    assert "REJECTED: --require-complete, status=PARTIAL, shards 1/3" in strict.stderr
+
+
+def test_full_run_with_require_complete_passes():
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "sharded_invariant_scale.py"),
+            "--verify",
+            "--json",
+            "--total-cases",
+            "2500",
+            "--shard-size",
+            "1000",
+            "--require-complete",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads(completed.stdout)
+    assert report["status"] == "PASS"
+    assert report["all_checks_passed"] is True
+    assert report["partial"] is False
+
+
+def test_interrupted_run_reports_interrupted_and_exits_130(monkeypatch, capsys):
+    import sharded_invariant_scale as scale
+
+    calls = {"n": 0}
+    real = scale.evaluate_case_invariants
+
+    def stop_after_five(*args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] > 5:
+            raise KeyboardInterrupt
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(scale, "evaluate_case_invariants", stop_after_five)
+    code = scale.main(
+        [
+            "--verify",
+            "--json",
+            "--total-cases",
+            "2500",
+            "--shard-size",
+            "1000",
+            "--require-complete",
+        ]
+    )
+    captured = capsys.readouterr()
+    report = json.loads(captured.out)
+    assert code == 130
+    assert report["status"] == "INTERRUPTED"
+    assert report["status"] != "PARTIAL"
+    assert report["all_checks_passed"] is False
+    assert report["shards_done"] == 0
+    assert report["shards_total"] == 3
+    assert report["cases_checked"] == 5
+    assert report["cases_aborted"] == 1000
+    assert "not a PASS for the requested range" in report["status_note"]
+    assert "INTERRUPTED:" in captured.err
+
+
+def test_forbidden_claim_marker_forces_fail(monkeypatch):
+    import sharded_invariant_scale as scale
+
+    monkeypatch.setattr(scale, "FORBIDDEN_CLAIM_MARKERS", ("NOT_VERIFIED",))
+    report = scale.verify_sharded_invariant_scale(total_cases=100, shard_size=100)
+    assert report["status"] == "FAIL"
+    assert report["all_checks_passed"] is False
+    assert any(item["name"] == "forbidden_claim_marker" for item in report["checks"])

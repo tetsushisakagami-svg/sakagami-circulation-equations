@@ -473,7 +473,7 @@ python3 sharded_invariant_scale.py --verify --json
 
 ### Verification Laboratory v4.102 — Council follow-up patch
 
-Verification Laboratory v4.102 は、README の名称、LibreTexts の Markdown リンク、`--max-shards` の部分実行表示を直すパッチです。部分実行は `PARTIAL` と `shards_done/shards_total` を示し、要求範囲全体の PASS とは書きません。既定の終了コードは、選択したシャードが通れば 0 のままです。`--require-complete` は部分実行で非 0 を返します。
+Verification Laboratory v4.102 は、README の名称、LibreTexts の Markdown リンク、`--max-shards` の部分実行表示を直すパッチです。部分実行は `PARTIAL` と `shards_done/shards_total` を示し、要求範囲全体の PASS とは書きません。既定の終了コードは、選択したシャードが通れば 0 のままです。`--require-complete` は部分実行で非 0 を返します。SIGINT / SIGTERM で止めた実行は `INTERRUPTED` とし、終了コード 130 を返します。
 
 ### Verification Laboratory v4.101 — Audit wording and label fixes
 
@@ -581,7 +581,7 @@ pytest -q
 python3 search_discoverability_playbook.py --repo-dir . --json
 ```
 
-Verification Laboratory v4.102 時点の公開 pytest 収集件数は `pytest -q` で 11520 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
+Verification Laboratory v4.102 時点の公開 pytest 収集件数は `pytest -q` で 11523 件です。これとは別に、シャード検査エンジンは 112 シャードで 1,111,111 件の不変条件ケースを検査し、C99 カーネルは同じ 1,111,111 件を Python と照合したうえで 11,111,111 件の CI スケール検査を行います。任意のローカル Xeon ベンチマーク 4,444,444,444 件は第三の指標であり、毎 PR の CI では実行しません。pytest 収集件数、CI シャード件数、ローカルベンチマーク件数は混同しません。件数は回帰確認用であり、物理的妥当性や査読の指標ではありません。
 
 `sakagami_equations.py` は各式の計算結果を画面に表示し、`verified_compute.py` は第5・7・8式の数値検算結果を JSON で標準出力します。ファイルは自動保存しません。`python reference_check.py` は既知の恒等式との照合結果を表示し、`logs/reference_check.jsonl` に追記します。
 

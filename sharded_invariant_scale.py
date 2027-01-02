@@ -32,6 +32,7 @@ import argparse
 import hashlib
 import json
 import math
+import signal
 import sys
 import time
 from dataclasses import dataclass
@@ -361,6 +362,14 @@ def _batch_digest(
     return hasher.hexdigest()
 
 
+class ShardRunInterrupted(Exception):
+    """Raised when SIGINT or SIGTERM stops a shard run before it finishes."""
+
+    def __init__(self, progress: dict[str, Any]):
+        super().__init__("sharded invariant run interrupted")
+        self.progress = progress
+
+
 def run_shard_batch(
     shards: Sequence[ShardSpec],
     max_shards: int | None = None,
@@ -376,24 +385,52 @@ def run_shard_batch(
     rest_gated = 0
     max_symmetry_residual = 0.0
     max_orbit_abs = 0.0
-    for shard in selected:
-        if shard.end_idx < shard.start_idx:
-            raise ValueError("shard end_idx must be >= start_idx")
-        for case_id, alpha, dim, fatigue, label, peg in iter_case_params(shard):
-            ok, residual, orbit_abs, rest_active = evaluate_case_invariants(
-                case_id, alpha, dim, fatigue, label, peg
-            )
-            if not ok:
-                raise AssertionError(
-                    f"invariant failed for case_id={case_id} shard={shard.shard_index}"
+    shards_completed = 0
+    cases_checked_in_shard = 0
+    current_shard_cases = 0
+    shard_started = False
+    try:
+        for shard in selected:
+            if shard.end_idx < shard.start_idx:
+                raise ValueError("shard end_idx must be >= start_idx")
+            shard_started = True
+            current_shard_cases = shard.case_count
+            cases_checked_in_shard = 0
+            for case_id, alpha, dim, fatigue, label, peg in iter_case_params(shard):
+                ok, residual, orbit_abs, rest_active = evaluate_case_invariants(
+                    case_id, alpha, dim, fatigue, label, peg
                 )
-            if rest_active:
-                rest_gated += 1
-            if residual > max_symmetry_residual:
-                max_symmetry_residual = residual
-            if orbit_abs > max_orbit_abs:
-                max_orbit_abs = orbit_abs
-            passed += 1
+                if not ok:
+                    raise AssertionError(
+                        f"invariant failed for case_id={case_id} shard={shard.shard_index}"
+                    )
+                if rest_active:
+                    rest_gated += 1
+                if residual > max_symmetry_residual:
+                    max_symmetry_residual = residual
+                if orbit_abs > max_orbit_abs:
+                    max_orbit_abs = orbit_abs
+                passed += 1
+                cases_checked_in_shard += 1
+            shards_completed += 1
+            shard_started = False
+            current_shard_cases = 0
+            cases_checked_in_shard = 0
+    except KeyboardInterrupt as exc:
+        unfinished = shard_started and shards_completed < len(selected)
+        progress = {
+            "shards_executed": shards_completed,
+            "shards_started": shards_completed + (1 if unfinished else 0),
+            "cases_passed": passed,
+            "cases_checked": passed,
+            "cases_aborted": current_shard_cases if unfinished else 0,
+            "cases_checked_in_unfinished_shard": cases_checked_in_shard if unfinished else 0,
+            "rest_gated_cases": rest_gated,
+            "max_symmetry_residual": max_symmetry_residual,
+            "max_orbit_abs": max_orbit_abs,
+            "batch_digest": None,
+        }
+        raise ShardRunInterrupted(progress) from exc
     digest = _batch_digest(
         selected,
         passed,
@@ -404,6 +441,8 @@ def run_shard_batch(
     return {
         "shards_executed": len(selected),
         "cases_passed": passed,
+        "cases_checked": passed,
+        "cases_aborted": 0,
         "rest_gated_cases": rest_gated,
         "max_symmetry_residual": max_symmetry_residual,
         "max_orbit_abs": max_orbit_abs,
@@ -424,6 +463,80 @@ def expected_rest_gated_cases(total_cases: int) -> int:
     if extra < 0:
         extra = 0
     return full * 17 + extra
+
+
+def _interrupted_report(
+    *,
+    total_cases: int,
+    shard_size: int,
+    shards: Sequence[ShardSpec],
+    selected: Sequence[ShardSpec],
+    prediction: Mapping[str, Any],
+    progress: Mapping[str, Any],
+    elapsed: float,
+    resource_observation: Mapping[str, Any],
+) -> dict[str, Any]:
+    shards_done = int(progress["shards_executed"])
+    cases_checked = int(progress["cases_checked"])
+    note = (
+        "INTERRUPTED: the run stopped before the requested shard range finished; "
+        "it is not a PASS for the requested range."
+    )
+    payload: dict[str, Any] = {
+        "package_id": PACKAGE_ID,
+        "package_version": PACKAGE_VERSION,
+        "laboratory_version": LABORATORY_VERSION,
+        "author": AUTHOR,
+        "offline_compatible": OFFLINE_COMPATIBLE,
+        "total_cases_requested": total_cases,
+        "shard_size": shard_size,
+        "planned_shards": len(shards),
+        "selected_shards": len(selected),
+        "shards_executed": shards_done,
+        "shards_done": shards_done,
+        "shards_total": len(shards),
+        "partial": False,
+        "interrupted": True,
+        "cases_passed": int(progress["cases_passed"]),
+        "cases_checked": cases_checked,
+        "cases_failed": 0,
+        "cases_aborted": int(progress["cases_aborted"]),
+        "pre_run_prediction": dict(prediction),
+        "rest_gated_cases": int(progress["rest_gated_cases"]),
+        "max_symmetry_residual": progress["max_symmetry_residual"],
+        "max_orbit_abs": progress["max_orbit_abs"],
+        "batch_digest": progress["batch_digest"],
+        "checks_passed_in_completed_shards": shards_done > 0,
+        "all_checks_passed": False,
+        "status": "INTERRUPTED",
+        "status_note": note,
+        "epistemic_label": HYPOTHESIS_LABEL,
+        "physical_validity": PHYSICAL_VALIDITY,
+        "physical_validity_established": False,
+        "independent_replication": False,
+        "peer_reviewed": False,
+        "mathematical_proof_status": MATHEMATICAL_PROOF_STATUS,
+        "checks": [
+            {
+                "name": "run_interrupted",
+                "passed": False,
+                "detail": (
+                    f"shards_done={shards_done} shards_total={len(shards)} "
+                    f"cases_checked={cases_checked} cases_aborted={progress['cases_aborted']}"
+                ),
+            }
+        ],
+        "passed_checks": 0,
+        "total_checks": 1,
+        "note": note,
+    }
+    payload["sha256_digest"] = sha256_digest(payload)
+    payload["elapsed_seconds"] = elapsed
+    payload["cases_per_second"] = (
+        (cases_checked / elapsed) if elapsed > 0.0 else None
+    )
+    payload["resource_guard"] = dict(resource_observation)
+    return payload
 
 
 def verify_sharded_invariant_scale(
@@ -447,7 +560,20 @@ def verify_sharded_invariant_scale(
     }
     resource_observation = evaluate_resource_guard()
     started = time.perf_counter()
-    summary = run_shard_batch(shards, max_shards=max_shards)
+    try:
+        summary = run_shard_batch(shards, max_shards=max_shards)
+    except ShardRunInterrupted as exc:
+        elapsed = time.perf_counter() - started
+        return _interrupted_report(
+            total_cases=total_cases,
+            shard_size=shard_size,
+            shards=shards,
+            selected=selected,
+            prediction=prediction,
+            progress=exc.progress,
+            elapsed=elapsed,
+            resource_observation=resource_observation,
+        )
     elapsed = time.perf_counter() - started
     cases_per_second = (summary["cases_passed"] / elapsed) if elapsed > 0.0 else None
     expected_rest = 0
@@ -540,8 +666,9 @@ def verify_sharded_invariant_scale(
         "shards_total": len(shards),
         "partial": summary["shards_executed"] < len(shards),
         "cases_passed": summary["cases_passed"],
+        "cases_checked": summary["cases_checked"],
         "cases_failed": 0,
-        "cases_aborted": 0,
+        "cases_aborted": summary["cases_aborted"],
         "pre_run_prediction": prediction,
         "rest_gated_cases": summary["rest_gated_cases"],
         "max_symmetry_residual": summary["max_symmetry_residual"],
@@ -554,13 +681,22 @@ def verify_sharded_invariant_scale(
         "sharded_invariant_cases": summary["cases_passed"],
         "passed_checks": passed_checks,
         "total_checks": len(checks),
-        "all_checks_passed": passed_checks == len(checks),
+        "checks_passed_in_completed_shards": passed_checks == len(checks),
+        "all_checks_passed": (
+            passed_checks == len(checks) and summary["shards_executed"] == len(shards)
+        ),
         "status": (
             "FAIL"
             if passed_checks != len(checks)
             else "PARTIAL"
             if summary["shards_executed"] < len(shards)
             else "PASS"
+        ),
+        "status_note": (
+            "PARTIAL: this run did not cover the whole shard range; "
+            "it is not a PASS for the requested range."
+            if summary["shards_executed"] < len(shards) and passed_checks == len(checks)
+            else None
         ),
         "epistemic_label": HYPOTHESIS_LABEL,
         "physical_validity": PHYSICAL_VALIDITY,
@@ -595,11 +731,16 @@ def verify_sharded_invariant_scale(
         },
         "checks": checks,
         "note": (
-            "Sharded invariant checks measure deterministic numerical and "
-            "governance coverage. They do not establish physical validity, "
-            "independent replication, or peer review. Pytest collected test "
-            "items must not be conflated with the 1,111,111 sharded invariant "
-            "cases verified across 112 shards."
+            "PARTIAL: this run did not cover the whole shard range; "
+            "it is not a PASS for the requested range."
+            if summary["shards_executed"] < len(shards) and passed_checks == len(checks)
+            else (
+                "Sharded invariant checks measure deterministic numerical and "
+                "governance coverage. They do not establish physical validity, "
+                "independent replication, or peer review. Pytest collected test "
+                "items must not be conflated with the 1,111,111 sharded invariant "
+                "cases verified across 112 shards."
+            )
         ),
         "epistemic_disclaimer": (
             "仮説 / NOT_VERIFIED / UNPROVEN_THOUGHT_EXPERIMENT. "
@@ -611,7 +752,9 @@ def verify_sharded_invariant_scale(
     for marker in FORBIDDEN_CLAIM_MARKERS:
         if marker in dumped:
             payload["all_checks_passed"] = False
+            payload["checks_passed_in_completed_shards"] = False
             payload["status"] = "FAIL"
+            payload["status_note"] = None
             payload["checks"].append(
                 {"name": "forbidden_claim_marker", "passed": False, "detail": marker}
             )
@@ -637,6 +780,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Exit non-zero when --max-shards leaves the run partial.",
     )
     args = parser.parse_args(argv)
+
+    def _on_sigterm(signum: int, frame: Any) -> None:
+        raise KeyboardInterrupt
+
+    previous_sigterm = signal.getsignal(signal.SIGTERM)
+    signal.signal(signal.SIGTERM, _on_sigterm)
     try:
         report = verify_sharded_invariant_scale(
             total_cases=args.total_cases,
@@ -646,6 +795,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.json or args.verify:
             if args.json:
                 print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+                if report.get("status_note"):
+                    print(report["status_note"], file=sys.stderr)
             else:
                 print(
                     f"verify status={report['status']} "
@@ -653,17 +804,15 @@ def main(argv: list[str] | None = None) -> int:
                     f"{report['shards_total']} "
                     f"passed_checks={report['passed_checks']}/"
                     f"{report['total_checks']} cases_passed={report['cases_passed']} "
+                    f"cases_checked={report['cases_checked']} "
                     f"physical_validity={report['physical_validity']} "
                     f"sha256={report['sha256_digest']}"
                 )
                 for item in report["checks"]:
                     mark = "PASS" if item["passed"] else "FAIL"
                     print(f"  {mark} {item['name']}: {item['detail']}")
-                if report["partial"]:
-                    print(
-                        "PARTIAL: this run did not cover the whole shard range; "
-                        "it is not a PASS for the requested range."
-                    )
+                if report.get("status_note"):
+                    print(report["status_note"])
         else:
             print(
                 f"sharded invariant scale laboratory v{LABORATORY_VERSION} "
@@ -671,15 +820,38 @@ def main(argv: list[str] | None = None) -> int:
                 f"cases_passed={report['cases_passed']} "
                 f"shards_done={report['shards_done']}/{report['shards_total']}"
             )
+            if report.get("status_note"):
+                print(report["status_note"])
             print("仮説 / NOT_VERIFIED / sharded coverage is not a physical proof")
+        if report["status"] == "INTERRUPTED":
+            return 130
+        if report["status"] == "PARTIAL":
+            if args.require_complete:
+                print(
+                    "REJECTED: --require-complete, "
+                    f"status=PARTIAL, shards {report['shards_done']}/{report['shards_total']}",
+                    file=sys.stderr,
+                )
+                return 1
+            return 0 if report["checks_passed_in_completed_shards"] else 1
         if not report["all_checks_passed"]:
             return 1
-        if args.require_complete and report["partial"]:
-            return 1
         return 0
+    except KeyboardInterrupt:
+        # verify_sharded_invariant_scale converts an in-run interrupt into a
+        # report. A KeyboardInterrupt here means the stop arrived outside that
+        # conversion, so still exit 130 rather than dying without a status.
+        print(
+            "INTERRUPTED: the run stopped before the requested shard range finished; "
+            "it is not a PASS for the requested range.",
+            file=sys.stderr,
+        )
+        return 130
     except (TypeError, ValueError, RuntimeError, AssertionError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
+    finally:
+        signal.signal(signal.SIGTERM, previous_sigterm)
 
 
 if __name__ == "__main__":
