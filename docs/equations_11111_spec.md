@@ -366,7 +366,7 @@ Decode `N` with the lattice rule above, then open line `N` and the family anchor
 
 ## 許容差の測定 / Measured tolerance
 
-On this machine, Python 3.10.22 with NumPy 2.2.6 and Python 3.12.3 with NumPy 2.5.5 produced identical 12-significant-digit rows. Full binary64 values differed on 300 equations. The largest absolute difference was `4.45e-16`. The largest relative difference was `2.92e-16`. Rounding a full value to 12 significant digits changed it by at most `5.0e-12` relative and `5.0e-5` absolute. `atol=1e-11` and `rtol=1e-11` sit above those measured differences and the storage rounding.
+On this machine, Python 3.10.22 with NumPy 2.2.6 and Python 3.12.3 with NumPy 2.5.5 produced identical 12-significant-digit rows. A GitHub Actions Python 3.10 runner can regenerate a few rows with different 12-digit and 10-digit strings. Those differences stay inside `atol=1e-11` and `rtol=1e-11`. The committed JSONL and pinned digests are the published reference. Full binary64 values differed on 300 equations. The largest absolute difference was `4.45e-16`. The largest relative difference was `2.92e-16`. Rounding a full value to 12 significant digits changed it by at most `5.0e-12` relative and `5.0e-5` absolute. `atol=1e-11` and `rtol=1e-11` sit above those measured differences and the storage rounding.
 
 ## 数値ダイジェスト / Numeric digest
 

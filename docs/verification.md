@@ -42,7 +42,7 @@ eq8 の許容差は用途で違います。`PHYSICAL_FLOOR=1e-9` は床定数で
 
 各行の `atol` と `rtol` は `1e-11` です。判定は `abs(observed - expected) <= atol + rtol * abs(expected)` です。期待値は 12 有効数字です。`abs(value) < 1e-12` の値は `0` として保存します。
 
-この環境で、Python 3.10.22 / NumPy 2.2.6 と Python 3.12.3 / NumPy 2.5.5 の 12 有効数字の行は一致しました。binary64 のままでは 300 式が異なり、最大絶対差は `4.45e-16`、最大相対差は `2.92e-16` でした。12 有効数字への丸めは最大で相対 `5.0e-12`、絶対 `5.0e-5` です。`1e-11` はその測定差と保存丸めより大きく、余裕があります。`num_points` を 2000 から 100 に変えると 4011 個の値が変わったので、各行に `num_points` を固定しています。
+この作業マシンでは、Python 3.10.22 / NumPy 2.2.6 と Python 3.12.3 / NumPy 2.5.5 の 12 有効数字の行は一致しました。GitHub Actions の Python 3.10 runner では、一部の行の 12 有効数字と 10 有効数字がこの公開ファイルと一致しないことがあります。差は `atol=1e-11` と `rtol=1e-11` の内側です。公開 JSONL と pinned digest は committed file を正とします。binary64 のままでは 300 式が異なり、最大絶対差は `4.45e-16`、最大相対差は `2.92e-16` でした。12 有効数字への丸めは最大で相対 `5.0e-12`、絶対 `5.0e-5` です。`1e-11` はその測定差と保存丸めより大きく、余裕があります。`num_points` を 2000 から 100 に変えると 4011 個の値が変わったので、各行に `num_points` を固定しています。
 
 式本文は行に入れません。生成規則は [docs/equations_11111_spec.md](https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_spec.md) に族ごとに書いてあります。カタログの LaTeX 文字列は表示用です。規範となる式は spec の ASCII `expression` です。
 

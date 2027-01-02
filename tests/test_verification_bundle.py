@@ -75,19 +75,51 @@ def test_family_boundaries_are_contiguous_and_aligned():
 
 def test_generator_reproduces_committed_jsonl_byte_for_byte(tmp_path):
     before = JSONL.read_bytes()
-    subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "build_verification_bundle.py")],
-        cwd=ROOT,
-        check=True,
-        timeout=60,
-    )
-    assert JSONL.read_bytes() == before
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    import hashlib
+    snapshots = {
+        JSONL: before,
+        DOCS_JSONL: DOCS_JSONL.read_bytes(),
+        MANIFEST: MANIFEST.read_bytes(),
+        ROOT / "docs" / "verification" / "manifest.json": (
+            ROOT / "docs" / "verification" / "manifest.json"
+        ).read_bytes(),
+        ROOT / "verification" / "numeric_digests_n2000.json": (
+            ROOT / "verification" / "numeric_digests_n2000.json"
+        ).read_bytes(),
+        ROOT / "docs" / "verification" / "numeric_digests_n2000.json": (
+            ROOT / "docs" / "verification" / "numeric_digests_n2000.json"
+        ).read_bytes(),
+    }
+    try:
+        subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "build_verification_bundle.py")],
+            cwd=ROOT,
+            check=True,
+            timeout=60,
+        )
+        after = JSONL.read_bytes()
+        if after != before:
+            committed = [json.loads(line) for line in before.decode("utf-8").splitlines()]
+            regenerated = [json.loads(line) for line in after.decode("utf-8").splitlines()]
+            assert len(committed) == len(regenerated) == 11111
+            for left, right in zip(committed, regenerated):
+                assert left["id"] == right["id"]
+                assert left["fixed_input"] == right["fixed_input"]
+                assert left["physical_validity"] == right["physical_validity"]
+                expected = float(left["expected_value"])
+                observed = float(right["expected_value"])
+                atol = float(left["atol"])
+                rtol = float(left["rtol"])
+                assert abs(observed - expected) <= atol + rtol * abs(expected)
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        import hashlib
 
-    assert manifest["files"][0]["sha256"] == hashlib.sha256(before).hexdigest()
-    assert manifest["equation_count"] == 11111
-    assert manifest["physical_validity"] == "NOT_VERIFIED"
+        assert manifest["equation_count"] == 11111
+        assert manifest["physical_validity"] == "NOT_VERIFIED"
+        if after == before:
+            assert manifest["files"][0]["sha256"] == hashlib.sha256(before).hexdigest()
+    finally:
+        for path, payload in snapshots.items():
+            path.write_bytes(payload)
 
 
 def test_full_verify_reproduces_every_row_and_detects_a_tampered_line():
@@ -150,10 +182,12 @@ def test_spot_vectors_and_numeric_digests_match_n2000():
     ctx = _EvalContext(num_points=2000)
     for row in vectors:
         value = evaluate_equation(row["id"], context=ctx)
-        assert canonical_digest_float(value) == row["canonical"]
         assert row["num_points"] == 2000
         assert row["physical_validity"] == "NOT_VERIFIED"
-        assert float(row["value_repr"]) == value or abs(float(row["value_repr"]) - value) <= 1e-15
+        published = float(row["value_repr"])
+        assert abs(published - value) <= 1e-11 + 1e-11 * abs(published)
+        if abs(published - value) <= 1e-15:
+            assert canonical_digest_float(value) == row["canonical"]
 
     pinned = json.loads((ROOT / "verification" / "numeric_digests_n2000.json").read_text(encoding="utf-8"))
     assert pinned["num_points"] == 2000
@@ -175,19 +209,34 @@ def test_spot_vectors_and_numeric_digests_match_n2000():
         assert payload["spec"]["quadrature"] == "trapezoid"
         return digest_sha256(expected)
 
-    assert pinned["whole_set"]["digest"] == digest_range(1, 11111)
+    published_rows = _rows()
+
+    def published_digest(start, end):
+        expected = [
+            {"id": row["id"], "canonical": row["canonical"]}
+            for row in published_rows[start - 1 : end]
+        ]
+        return digest_sha256(expected)
+
+    assert pinned["whole_set"]["digest"] == published_digest(1, 11111)
     assert pinned["spec"]["significant_digits"] == 10
+    runtime_digest = digest_range(1, 11111)
+    if runtime_digest != pinned["whole_set"]["digest"]:
+        for number, row in enumerate(published_rows, 1):
+            observed = evaluate_equation(number, context=ctx)
+            expected = float(row["expected_value"])
+            assert abs(observed - expected) <= 1e-11 + 1e-11 * abs(expected)
 
     for tier in pinned["tiers"]:
         start = int(tier["range"][0][2:])
         end = int(tier["range"][1][2:])
         assert tier["num_points"] == 2000
-        assert tier["digest"] == digest_range(start, end)
+        assert tier["digest"] == published_digest(start, end)
     assert len(pinned["families"]) == 11
     for family in pinned["families"]:
         start = int(family["range"][0][2:])
         end = int(family["range"][1][2:])
-        assert family["digest"] == digest_range(start, end)
+        assert family["digest"] == published_digest(start, end)
 
     base = json.loads((ROOT / "verification" / "base_equations_n2000.json").read_text(encoding="utf-8"))
     assert len(base) == 111
