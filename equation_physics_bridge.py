@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Equation bridge catalog for Verification Laboratory v4.100.
+"""Equation bridge catalog for Verification Laboratory v4.101.
 
 This module records symbols, domains, SI dimensions, correspondences to
 known mathematics, and falsifiability notes for eq1-eq11111.
@@ -53,8 +53,8 @@ from sakagami_equations_11111 import (
 )
 from sakagami_equations_extension import SakagamiExtendedBridge
 
-PACKAGE_VERSION = "4.100"
-BRIDGE_VERSION = "4.100"
+PACKAGE_VERSION = "4.101"
+BRIDGE_VERSION = "4.101"
 DIMENSIONLESS = (0, 0, 0, 0, 0, 0)
 LENGTH = (0, 1, 0, 0, 0, 0)
 SI_BASIS = ("M", "L", "T", "Theta", "I", "N")
@@ -1691,11 +1691,12 @@ def render_html() -> str:
   <style>
     body {{ font-family: "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif; line-height: 1.7; max-width: 64rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; color: #1c1915; background: #f7f4ee; }}
     a {{ color: #0b57d0; }}
+    .table-wrap {{ box-sizing: border-box; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }}
     table {{ width: 100%; border-collapse: collapse; background: #fffdf8; font-size: 0.92rem; }}
     th, td {{ border: 1px solid #ddd4c4; padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }}
     th {{ background: #efe8da; }}
     .note {{ background: #f3efe4; color: #6b3f12; padding: 0.8rem 1rem; border-radius: 0.6rem; }}
-    input {{ width: 100%; max-width: 28rem; padding: 0.4rem 0.5rem; }}
+    input {{ box-sizing: border-box; width: 100%; max-width: 28rem; padding: 0.4rem 0.5rem; }}
     code {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }}
   </style>
 </head>
@@ -1720,20 +1721,20 @@ def render_html() -> str:
   </p>
   <pre id="lookup" class="note" hidden></pre>
   <h2>Main 111 equations</h2>
-  <table id="main">
+  <div class="table-wrap"><table id="main">
     <thead><tr><th>ID</th><th>Name</th><th>Family</th><th>Status</th><th>Holds</th><th>Known result / note</th></tr></thead>
     <tbody>
       {''.join(rows)}
     </tbody>
-  </table>
+  </table></div>
   <h2>Correction families (eq112–eq11111)</h2>
   <p>Each correction equation inherits the family record and the base equation <code>1 + (mode % 111)</code>.</p>
-  <table id="families">
+  <div class="table-wrap"><table id="families">
     <thead><tr><th>Family</th><th>Range</th><th>Formula</th><th>Correspondence</th></tr></thead>
     <tbody>
       {''.join(family_rows)}
     </tbody>
-  </table>
+  </table></div>
   <p>過去記録 <code>0.81649658</code>（<code>RESOLVED_INPUT_ERROR</code>）は保持します。</p>
   <script>
     const INDEX = {payload};

@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>11111式の階層 / 11,111-equation hierarchy — Verification Laboratory v4.100</title>
+  <title>11111式の階層 / 11,111-equation hierarchy — Verification Laboratory v4.101</title>
   <meta name="description" content="阪上循環方程式群の11111式を、リポジトリ実装の層・族・モード範囲で示す構造索引。第9式以降は仮説。物理的意味・独立再現・査読は未検証。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/equations_11111_hierarchy.html">
   <style>
     body { font-family: "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif; line-height: 1.7; max-width: 52rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; color: #1c1915; background: #f7f4ee; }
     a { color: #0b57d0; }
+    .table-wrap { box-sizing: border-box; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; background: #fffdf8; }
     th, td { border: 1px solid #ddd4c4; padding: 0.45rem 0.55rem; text-align: left; vertical-align: top; }
     th { background: #efe8da; }
@@ -21,7 +22,7 @@
   <p><a href="index.html">GitHub Pages 案内へ戻る</a></p>
   <h1>11111式の階層 / 11,111-equation hierarchy</h1>
   <p>
-    Verification Laboratory v4.100。このページはカタログ構造の案内です。
+    Verification Laboratory v4.101。このページはカタログ構造の案内です。
     件数と範囲は <code>sakagami_equations_11111.py</code> から生成した索引と一致させます。
     個々の式に新しい意味は付けません。
   </p>
@@ -32,7 +33,7 @@
   </p>
   <h2>件数</h2>
   <p><code>11111 = 8 core + 103 base hypotheses + 11 correction families × 1000 modes</code></p>
-  <table>
+  <div class="table-wrap"><table>
     <thead>
       <tr><th>層</th><th>範囲</th><th>件数</th><th>ラベル</th></tr>
     </thead>
@@ -41,14 +42,14 @@
       <tr><td>base_hypothesis</td><td>第9〜111式</td><td>103</td><td><code>仮説</code> / <code>NOT_VERIFIED</code></td></tr>
       <tr><td>correction_hypothesis</td><td>第112〜11111式</td><td>11000</td><td><code>仮説</code> / <code>NOT_VERIFIED</code></td></tr>
     </tbody>
-  </table>
+  </table></div>
   <h2>補正層の全単射</h2>
   <pre><code>N = 112..11111
 offset = N - 112
 family_index = offset // 1000
 mode = offset % 1000
 base_number = 1 + (mode % 111)</code></pre>
-  <table>
+  <div class="table-wrap"><table>
     <thead>
       <tr><th>範囲</th><th>family</th><th>件数</th></tr>
     </thead>
@@ -65,7 +66,7 @@ base_number = 1 + (mode % 111)</code></pre>
       <tr><td>第9112〜10111式</td><td><code>grid_decay</code></td><td>1000</td></tr>
       <tr><td>第10112〜11111式</td><td><code>composite_clip</code></td><td>1000</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>
     基盤カタログ第1〜111式の族範囲は
     <a href="https://github.com/tetsushisakagami-svg/sakagami-circulation-equations/blob/main/docs/equations_111.md">docs/equations_111.md</a>

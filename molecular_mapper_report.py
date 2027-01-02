@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Read v2 molecular mapper JSON reports without importing private AI code.
 
-The checksum detects accidental changes, not malicious tampering or chemistry.
+The checksum is the SHA-256 of the canonical JSON body with the sha256 field
+removed (UTF-8, sorted keys, no extra whitespace). It is not a hash of the raw
+file bytes. It detects accidental changes, not malicious tampering or chemistry.
 A keyless checksum can be recomputed after a change. To notice that, pass the
-report's SHA-256 kept in a separate place (--expected-sha256 or
+report's canonical-JSON SHA-256 kept in a separate place (--expected-sha256 or
 --expected-sha256-file). If that separate copy is replaced too, it is not detected.
 """
 from __future__ import annotations
@@ -57,10 +59,11 @@ def read_expected_sha256_file(path: Path) -> str:
 
 
 def load_report(path: Path, expected_sha256: str | None = None) -> dict[str, Any]:
-    """Validate report structure and SHA-256; no authenticity is implied.
+    """Validate report structure and canonical-JSON SHA-256; no authenticity is implied.
 
-    expected_sha256, if given, is a copy kept separately; the report's own
-    sha256 must equal it.
+    The compared digest is SHA-256 of the canonical JSON body, not of the raw
+    file bytes. expected_sha256, if given, is a copy kept separately; the
+    report's own sha256 must equal it.
     """
     data = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant,
                       object_pairs_hook=_unique_object)
@@ -140,9 +143,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("--expected-sha256", default=None,
-                        help="report SHA-256 kept in a separate place")
+                        help="canonical-JSON report SHA-256 kept in a separate place")
     parser.add_argument("--expected-sha256-file", type=Path, default=None,
-                        help="file holding the separately kept report SHA-256")
+                        help="file holding the separately kept canonical-JSON report SHA-256")
     args = parser.parse_args(argv)
     try:
         if args.expected_sha256 is not None and args.expected_sha256_file is not None:

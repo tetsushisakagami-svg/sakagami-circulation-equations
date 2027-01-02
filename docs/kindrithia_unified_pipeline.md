@@ -1,6 +1,6 @@
 # Kindrithia Unified Pipeline v1.0
 
-Verification Laboratory v4.100 の注釈・翻訳パイプライン説明です。実装は `kindrithia_unified_pipeline.py`、パッケージ ID は `KINDRITHIA-UNIFIED-PIPELINE-1.0` です。
+Verification Laboratory v4.101 の注釈・翻訳パイプライン説明です。実装は `kindrithia_unified_pipeline.py`、パッケージ ID は `KINDRITHIA-UNIFIED-PIPELINE-1.0` です。
 
 ## 位置づけ
 
