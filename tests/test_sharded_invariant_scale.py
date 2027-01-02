@@ -1039,7 +1039,7 @@ def test_completed_interrupt_reports_real_shard_counts():
             text=True,
             start_new_session=True,
         )
-        time.sleep(0.045 + (index % 10) * 0.002)
+        time.sleep(0.045 + (index % 10) * 0.002 if index < 40 else 0.070 + (index - 40) * 0.008)
         if proc.poll() is None:
             proc.send_signal(signal.SIGINT)
         stdout, stderr = proc.communicate(timeout=5)
