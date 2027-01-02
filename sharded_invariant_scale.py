@@ -75,6 +75,12 @@ finished_pass=0
 if grep -q '"status": "PASS"' "$out" || grep -q 'status=PASS' "$out"; then
   finished_pass=1
 fi
+if [ -n "${SAKAGAMI_HOLD_MARKER:-}" ]; then
+  : > "$SAKAGAMI_HOLD_MARKER"
+fi
+if [ -n "${SAKAGAMI_HOLD_AFTER_COMPLETE:-}" ]; then
+  sleep "$SAKAGAMI_HOLD_AFTER_COMPLETE" || true
+fi
 json_count() {
   sed -n "s/.*\"$1\": \\([0-9][0-9]*\\).*/\\1/p" "$out" | head -n 1
 }

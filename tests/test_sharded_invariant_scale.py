@@ -1016,47 +1016,44 @@ def _process_group_members(pgid: int) -> list[str]:
     return members
 
 
-def test_completed_interrupt_reports_real_shard_counts():
+def test_completed_interrupt_reports_real_shard_counts(tmp_path):
+    import os
     import signal
     import time
 
-    command = [
-        str(ROOT / "sharded_invariant_scale.py"),
-        "--verify",
-        "--json",
-        "--total-cases",
-        "20",
-        "--shard-size",
-        "10",
-    ]
-    observed = 0
-    for index in range(80):
-        proc = subprocess.Popen(
-            command,
-            cwd=ROOT,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            start_new_session=True,
-        )
-        time.sleep(0.045 + (index % 10) * 0.002 if index < 40 else 0.070 + (index - 40) * 0.008)
-        if proc.poll() is None:
-            proc.send_signal(signal.SIGINT)
-        stdout, stderr = proc.communicate(timeout=5)
-        if proc.returncode != 130 or not stdout.strip().startswith("{"):
-            continue
-        report = json.loads(stdout)
-        if report.get("status") != "INTERRUPTED":
-            continue
-        if report.get("cases_checked") != 20 and "after the requested range finished" not in report.get("status_note", ""):
-            continue
-        observed += 1
-        assert report["shards_total"] == 2, report
-        assert report["shards_done"] == 2, report
-        assert report["shards_total"] != 0
-        if observed >= 1:
-            break
-    assert observed >= 1, "no completed interrupt race was observed"
+    marker = tmp_path / "hold-after-complete"
+    env = os.environ.copy()
+    env["SAKAGAMI_HOLD_AFTER_COMPLETE"] = "2"
+    env["SAKAGAMI_HOLD_MARKER"] = str(marker)
+    proc = subprocess.Popen(
+        [
+            str(ROOT / "sharded_invariant_scale.py"),
+            "--verify",
+            "--json",
+            "--total-cases",
+            "20",
+            "--shard-size",
+            "10",
+        ],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+        env=env,
+    )
+    deadline = time.time() + 5
+    while time.time() < deadline and not marker.exists() and proc.poll() is None:
+        time.sleep(0.01)
+    assert marker.exists(), "completed run did not reach the hold point"
+    proc.send_signal(signal.SIGINT)
+    stdout, stderr = proc.communicate(timeout=5)
+    assert proc.returncode == 130, stderr
+    report = json.loads(stdout)
+    assert report["status"] == "INTERRUPTED"
+    assert report["shards_total"] == 2, report
+    assert report["shards_done"] == 2, report
+    assert report["cases_checked"] == 20 or "after the requested range finished" in report.get("status_note", "")
 
 
 def test_early_interrupt_reports_planned_shards_total():
