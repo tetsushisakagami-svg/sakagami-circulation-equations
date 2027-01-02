@@ -236,7 +236,7 @@ def test_pinned_digests_rebuild_from_published_jsonl_only():
     assert len(rows) == 11111
     for row in rows:
         assert "canonical" in row
-        assert "value_17g" in row
+        assert "value_17g" not in row
 
     def rebuild(start, end):
         expected = [{"id": row["id"], "canonical": row["canonical"]} for row in rows[start - 1 : end]]

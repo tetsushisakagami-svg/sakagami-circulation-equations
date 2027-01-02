@@ -10,7 +10,7 @@ Verification Laboratory v4.106.
 
 Each JSONL line is one object with keys:
 
-`id`, `layer`, `family`, `epistemic_label`, `physical_validity`, `fixed_input`, `expected_value`, `canonical`, `value_17g`, `significant_digits`, `atol`, `rtol`, `row_sha256`. Incomplete catalog formulas also store `formula_text_complete=false` and `normative_source`. Duplicate equations store `duplicate_of`.
+`id`, `layer`, `family`, `epistemic_label`, `physical_validity`, `fixed_input`, `expected_value`, `canonical`, `significant_digits`, `atol`, `rtol`, `row_sha256`. Incomplete catalog formulas also store `formula_text_complete=false` and `normative_source`. Duplicate equations store `duplicate_of`.
 
 Canonical JSON is UTF-8, `sort_keys=True`, `separators=(',', ':')`, `ensure_ascii=False`. `row_sha256` is SHA-256 of that canonical object after removing `row_sha256`. The file line is the canonical object including `row_sha256`, then a newline.
 
@@ -23,7 +23,7 @@ Canonical JSON is UTF-8, `sort_keys=True`, `separators=(',', ':')`, `ensure_asci
 
 `canonical` is the digest value: 10 significant digits, round-half-even, `format(value, '.9e')` after normalizing `-0.0` to `0.0`. If `abs(value) < 1e-12`, the stored canonical string is `0.000000000e+00`. The 14 pinned digests consume this `canonical` string. They do not consume `expected_value`.
 
-`value_17g` is the full-precision evaluation stored with `format(value, '.17g')` after normalizing `-0.0` to `0.0`.
+Full-precision `.17g` values are not stored on the compact rows. On GitHub Actions, eq73 regenerated as `-4.81826085778642e-16` while this machine stored `-1.8068478216699084e-16`. Both collapse to `expected_value` `0` and `canonical` `0.000000000e+00`. The compact row therefore keeps the portable 12-digit and 10-digit strings only. Full-precision base values remain in `verification/base_equations_n2000.json`.
 
 A recompute matches when `abs(observed - expected) <= atol + rtol * abs(expected)`. The comparison uses `expected_value`.
 
@@ -443,7 +443,7 @@ Base catalog ranges:
 
 An independent reimplementation should reproduce the 48 spot vectors in `tests/fixtures/equation_spot_vectors.json` and the pinned digests in `verification/numeric_digests_n2000.json` at `N=2000`. Full-precision base values are in `verification/base_equations_n2000.json`. `tools/spec_recompute.py` is a spec-only recompute written from this note; it does not import the repository evaluators.
 
-The compact JSONL remains the per-row recompute layer. It is generated deterministically and published on Pages. The full formula-and-name export is not committed. Each compact row stores the fixed input, including `num_points` and every default parameter that changes the value, plus the expected value, the digest `canonical` string, the `.17g` value, significant digits, atol, rtol, epistemic label, and `physical_validity: NOT_VERIFIED`.
+The compact JSONL remains the per-row recompute layer. It is generated deterministically and published on Pages. The full formula-and-name export is not committed. Each compact row stores the fixed input, including `num_points` and every default parameter that changes the value, plus the expected value, the digest `canonical` string, significant digits, atol, rtol, epistemic label, and `physical_validity: NOT_VERIFIED`.
 
 ## 予算 / Budget
 

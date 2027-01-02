@@ -9,7 +9,7 @@ Past record `0.81649658 = sqrt(2/3)` is kept as `RESOLVED_INPUT_ERROR`.
 - Public pytest collection count: `11656`. This is distinct from the `1,111,111` / `11,111,111` sharded-case counts.
 
 - Patch release after v4.105. This patch publishes a deterministic verification bundle for eq1–eq11111. Physical validity remains `NOT_VERIFIED`.
-- `tools/build_verification_bundle.py` writes `verification/equations_11111_verification.jsonl` and the same file under `docs/verification/` for GitHub Pages. Each row records a fixed input, the expected value, the 10-digit digest `canonical` string, the `.17g` value, atol/rtol, the epistemic label, and `physical_validity: NOT_VERIFIED`.
+- `tools/build_verification_bundle.py` writes `verification/equations_11111_verification.jsonl` and the same file under `docs/verification/` for GitHub Pages. Each row records a fixed input, the expected value, the 10-digit digest `canonical` string, atol/rtol, the epistemic label, and `physical_validity: NOT_VERIFIED`. Full-precision `.17g` values are omitted from the compact rows because they are not portable across the CI runners.
 - `tools/verify_equation.py` recomputes one id, a range, or all rows and prints `REPRODUCED` or `MISMATCH`. `--all` also checks `numeric_digests_n2000.json`. A truncated JSONL line is `MISMATCH` with reason `malformed row`. `REPRODUCED` means numerical reproducibility only.
 - The bundle manifest records file SHA-256 values and a Merkle root over the per-row SHA-256 values. `docs/equations_11111_manifest.json` publishes the catalog manifest on GitHub Pages.
 - `docs/equations_11111_spec.md` and `docs/verification.md` describe the generation rules, per-equation algorithms, digest payload, tolerances, and the meaning of `REPRODUCED`.

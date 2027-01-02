@@ -192,7 +192,6 @@ def build_rows() -> list[dict[str, Any]]:
             "fixed_input": inputs,
             "expected_value": canonical_expected(value),
             "canonical": canonical_digest_value(value),
-            "value_17g": canonical_float(value),
             "significant_digits": SIGNIFICANT_DIGITS,
             "atol": "1e-11",
             "rtol": "1e-11",
