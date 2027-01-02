@@ -1,4 +1,4 @@
-# HPC / Supercomputer templates — Verification Laboratory v4.104
+# HPC / Supercomputer templates — Verification Laboratory v4.105
 
 日本語と英語の運用ガイドです。  
 Bilingual operations guide for the offline sharded runner.

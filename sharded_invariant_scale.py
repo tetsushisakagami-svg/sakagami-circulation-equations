@@ -13,12 +13,13 @@ forward_signal() {
 }
 trap forward_signal INT
 trap forward_signal TERM
-out=`mktemp`
-err=`mktemp`
+tmpdir=${TMPDIR:-/tmp}
+out=`mktemp "$tmpdir/sakagami-supervisor.XXXXXX"`
+err=`mktemp "$tmpdir/sakagami-supervisor.XXXXXX"`
 cleanup() {
   rm -f "$out" "$err"
   if [ -n "$child" ]; then
-    rm -f "/tmp/sakagami-sharded-interrupted-${child}.json"
+    rm -f "$tmpdir/sakagami-sharded-interrupted-${child}.json"
     kill -TERM "$child" 2>/dev/null || true
   fi
 }
@@ -36,14 +37,14 @@ for arg in "$@"; do
 done
 if [ "$interrupted" -eq 1 ]; then
   if [ "$want_json" -eq 1 ]; then
-    echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}'
+    echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":0,"shards_total":0,"cases_checked":0,"cases_aborted":0,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}'
   else
     echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."
   fi
   echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range." >&2
   exit 130
 fi
-SAKAGAMI_SUPERVISED=1 SAKAGAMI_SUPERVISOR_PID=$$ "$python_bin" -S $bflag "$0" "$@" >"$out" 2>"$err" &
+SAKAGAMI_SUPERVISED=1 SAKAGAMI_SUPERVISOR_PID=$$ SAKAGAMI_SUPERVISOR_OUT="$out" SAKAGAMI_SUPERVISOR_ERR="$err" "$python_bin" -S $bflag "$0" "$@" >"$out" 2>"$err" &
 child=$!
 if [ "$interrupted" -eq 1 ]; then
   kill -TERM "$child" 2>/dev/null || true
@@ -62,20 +63,24 @@ if grep -q '"status": "PASS"' "$out" || grep -q 'status=PASS' "$out"; then
 fi
 if [ "$interrupted" -eq 1 ] || { [ "$status" -eq 0 ] && grep -q "KeyboardInterrupt" "$err"; }; then
   if [ "$want_json" -eq 1 ]; then
-    if [ "$finished_pass" -eq 1 ]; then
-      echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"status_note":"INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld."}'
+    if grep -q '"status": "INTERRUPTED"' "$out" && grep -q '"shards_total"' "$out" && grep -q '"cases_aborted"' "$out"; then
+      cat "$out"
+    elif [ "$finished_pass" -eq 1 ]; then
+      echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":0,"shards_total":0,"cases_checked":0,"cases_aborted":0,"status_note":"INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld."}'
     else
-      echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}'
+      echo '{"status":"INTERRUPTED","partial":true,"interrupted":true,"all_checks_passed":false,"shards_done":0,"shards_total":0,"cases_checked":0,"cases_aborted":0,"status_note":"INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."}'
     fi
   elif [ "$finished_pass" -eq 1 ]; then
     echo "INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld."
   else
     echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range."
   fi
-  if [ "$finished_pass" -eq 1 ]; then
-    echo "INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld." >&2
-  else
-    echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range." >&2
+  if ! grep -q "INTERRUPTED:" "$err"; then
+    if [ "$finished_pass" -eq 1 ]; then
+      echo "INTERRUPTED: an interrupt arrived after the requested range finished; the PASS result is withheld." >&2
+    else
+      echo "INTERRUPTED: the run stopped before the requested shard range finished; it is not a PASS for the requested range." >&2
+    fi
   fi
   exit 130
 fi
@@ -85,7 +90,7 @@ exit "$status"
 # -*- coding: utf-8 -*-
 """
 Memory-efficient sharded invariant verification engine.
-Verification Laboratory v4.104
+Verification Laboratory v4.105
 
 This module splits a large deterministic case space into shards, streams
 each case through a generator, and checks numerical and governance
@@ -196,6 +201,13 @@ def _watch_supervisor_parent() -> None:
 
         while True:
             if os.getppid() != parent:
+                for key in ("SAKAGAMI_SUPERVISOR_OUT", "SAKAGAMI_SUPERVISOR_ERR"):
+                    path = os.environ.get(key)
+                    if path:
+                        try:
+                            os.unlink(path)
+                        except OSError:
+                            pass
                 os._exit(130)
             try:
                 os.kill(parent, 0)
@@ -215,6 +227,8 @@ def _bootstrap_cli_process() -> None:
     install_interrupt_handlers()
     if os.environ.get("SAKAGAMI_SUPERVISED") == "1":
         _watch_supervisor_parent()
+    if interrupt_requested():
+        os._exit(130)
     try:
         import site
 
@@ -251,9 +265,9 @@ from sharded_run_guard import (
     validate_contiguous_unique_ranges,
 )
 
-LABORATORY_VERSION = "4.104"
-PACKAGE_VERSION = "4.104"
-PACKAGE_ID = "SHARDED-INVARIANT-SCALE-4.104"
+LABORATORY_VERSION = "4.105"
+PACKAGE_VERSION = "4.105"
+PACKAGE_ID = "SHARDED-INVARIANT-SCALE-4.105"
 AUTHOR = "Tetsushi Sakagami"
 
 RESONANCE = 1.111
@@ -1189,7 +1203,10 @@ def _emit_interrupted(report: Mapping[str, Any] | None, *, json_output: bool) ->
         file=sys.stderr,
     )
     if path:
-        print(f"INTERRUPTED report: {path}", file=sys.stderr)
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
 
 
 def _run_cli(argv: list[str] | None) -> tuple[int, dict[str, Any] | None, bool]:

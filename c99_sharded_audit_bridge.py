@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Python-vs-C99 exact cross-verification bridge for sharded invariant audits.
-Verification Laboratory v4.104
+Verification Laboratory v4.105
 
 This module compiles kernels/sharded_invariant_kernel.c with a strict C99
 warning line, runs the multi-threaded kernel, and cross-checks the results
@@ -34,11 +34,14 @@ import signal
 import sys
 
 _C99_INTERRUPT_REQUESTED = False
+_scale = None
 
 
 def _on_c99_interrupt(signum: int, frame: object) -> None:
     global _C99_INTERRUPT_REQUESTED
     _C99_INTERRUPT_REQUESTED = True
+    if _scale is not None:
+        _scale._INTERRUPT_REQUESTED = True
 
 
 def install_c99_interrupt_handlers() -> None:
@@ -73,18 +76,11 @@ from sharded_invariant_scale import (
 )
 import sharded_invariant_scale as _scale
 
-
-def _on_c99_interrupt(signum: int, frame: object) -> None:
-    global _C99_INTERRUPT_REQUESTED
-    _C99_INTERRUPT_REQUESTED = True
-    _scale._INTERRUPT_REQUESTED = True
-
-
 install_c99_interrupt_handlers()
 
-LABORATORY_VERSION = "4.104"
-PACKAGE_VERSION = "4.104"
-PACKAGE_ID = "C99-SHARDED-AUDIT-BRIDGE-4.104"
+LABORATORY_VERSION = "4.105"
+PACKAGE_VERSION = "4.105"
+PACKAGE_ID = "C99-SHARDED-AUDIT-BRIDGE-4.105"
 
 
 class C99AuditInterrupted(Exception):

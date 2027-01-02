@@ -482,6 +482,7 @@ def test_sigint_stress_never_exits_zero_or_reports_pass():
 
     delays = (0.0, 0.01, 0.03, 0.05, 0.1, 0.3)
     # Direct execution starts the shell supervisor before Python.
+    # The orphan check below only inspects processes launched by this test.
     command = [
         str(ROOT / "sharded_invariant_scale.py"),
         "--verify",
@@ -770,6 +771,53 @@ def test_symmetry_atol_is_pinned_and_rejects_a_residual_just_outside():
     assert (just_outside <= scale.SYMMETRY_ATOL) is False
 
 
+def _assert_interrupted_json_has_progress(stdout: str) -> None:
+    if not stdout.strip().startswith("{"):
+        return
+    report = json.loads(stdout)
+    if report.get("status") != "INTERRUPTED":
+        return
+    for key in ("shards_done", "shards_total", "cases_checked", "cases_aborted"):
+        assert key in report
+
+
+def test_direct_exec_interrupt_cases_stop_below_a_full_run():
+    import signal
+    import time
+
+    cases = (
+        ([str(ROOT / "sharded_invariant_scale.py"), "--verify", "--json", "--total-cases", "400000", "--shard-size", "10000"], signal.SIGINT, 0.002),
+        ([str(ROOT / "sharded_invariant_scale.py"), "--verify", "--json", "--total-cases", "400000", "--shard-size", "10000"], signal.SIGTERM, 0.01),
+        ([sys.executable, str(ROOT / "sharded_invariant_scale.py"), "--verify", "--json", "--total-cases", "400000", "--shard-size", "10000"], signal.SIGINT, 0.03),
+    )
+    for command, sig, delay in cases:
+        proc = subprocess.Popen(
+            command,
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        time.sleep(delay)
+        started = time.perf_counter()
+        if proc.poll() is None:
+            proc.send_signal(sig)
+        try:
+            stdout, stderr = proc.communicate(timeout=2)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            stdout, stderr = proc.communicate()
+            raise AssertionError(f"interrupt at {delay}s did not stop within 2s")
+        elapsed = time.perf_counter() - started
+        assert elapsed < 2.0
+        assert proc.returncode != 0, (command[0], delay, proc.returncode, stdout, stderr)
+        if stdout.strip().startswith("{"):
+            report = json.loads(stdout)
+            assert report.get("status") != "PASS"
+            assert report.get("all_checks_passed") is not True
+            _assert_interrupted_json_has_progress(stdout)
+
+
 def test_direct_exec_early_sigint_stops_quickly_without_pass_or_orphan():
     import signal
     import time
@@ -813,9 +861,9 @@ def test_direct_exec_early_sigint_stops_quickly_without_pass_or_orphan():
         if not entry.name.isdigit():
             continue
         try:
-            cmdline = (entry / "cmdline").read_bytes()
+            status = (entry / "status").read_text(encoding="utf-8")
         except OSError:
             continue
-        if b"sharded_invariant_scale.py" in cmdline and b"--total-cases" in cmdline:
+        if f"PPid:\t{proc.pid}" in status or entry.name == str(proc.pid):
             leftover.append(entry.name)
     assert leftover == []

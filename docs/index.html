@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>阪上循環方程式群 / Sakagami Circulation Equations — Verification Laboratory v4.104</title>
-  <meta name="description" content="阪上循環方程式群（Sakagami Circulation Equations）の検索向け公開案内。著者 tetsushisakagami-svg。Verification Laboratory v4.104。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
+  <title>阪上循環方程式群 / Sakagami Circulation Equations — Verification Laboratory v4.105</title>
+  <meta name="description" content="阪上循環方程式群（Sakagami Circulation Equations）の検索向け公開案内。著者 tetsushisakagami-svg。Verification Laboratory v4.105。観測・推論・仮説・比喩を区別し、物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Tetsushi Sakagami">
   <link rel="canonical" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
   <link rel="alternate" hreflang="ja" href="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="阪上循環方程式群 / Sakagami Circulation Equations">
-  <meta property="og:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v4.104">
+  <meta property="og:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v4.105">
   <meta property="og:description" content="公開研究コードの検索向け案内。数値検算は選択した入力に対する確認であり、物理法則・独立再現・査読の証明ではない。">
   <meta property="og:url" content="https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v4.104">
+  <meta name="twitter:title" content="阪上循環方程式群 / Sakagami Circulation Equations — v4.105">
   <meta name="twitter:description" content="公開研究コードの検索向け案内。物理的意味・独立再現・査読は未検証（NOT_VERIFIED）。">
   <script type="application/ld+json">
   {
@@ -51,7 +51,7 @@
         "programmingLanguage": "Python",
         "runtimePlatform": "Python 3.10+",
         "license": "https://opensource.org/licenses/MIT",
-        "version": "4.104",
+        "version": "4.105",
         "dateCreated": "2026-08-05",
         "author": {
           "@type": "Person",
@@ -60,7 +60,7 @@
           "url": "https://github.com/tetsushisakagami-svg"
         },
         "isAccessibleForFree": true,
-        "description": "Public research code for selected-input numerical checks. Laboratory version 4.104. eq1-eq8 are selected-input numerical checks. eq9-eq11111, 11^111 lattice states, 4 * 11**111 lattice-frontier names, 1L Earth-sphere special bridges, and HPC lattice samples are hypotheses (仮説) with physical_validity NOT_VERIFIED. Symbolic λ→0 limits check algebraic identities only. CODATA 2022 falsification bounds exclude λ above λ_max at a reference tolerance; values below λ_max are not physically proven. Local HPC checks do not mean execution on Fugaku or any external supercomputer. Physical meaning, independent replication, and peer review are unverified.",
+        "description": "Public research code for selected-input numerical checks. Laboratory version 4.105. eq1-eq8 are selected-input numerical checks. eq9-eq11111, 11^111 lattice states, 4 * 11**111 lattice-frontier names, 1L Earth-sphere special bridges, and HPC lattice samples are hypotheses (仮説) with physical_validity NOT_VERIFIED. Symbolic λ→0 limits check algebraic identities only. CODATA 2022 falsification bounds exclude λ above λ_max at a reference tolerance; values below λ_max are not physically proven. Local HPC checks do not mean execution on Fugaku or any external supercomputer. Physical meaning, independent replication, and peer review are unverified.",
         "sameAs": [
           "https://github.com/tetsushisakagami-svg/sakagami-circulation-equations",
           "https://circulation-equations.apps.grok.bot/"
@@ -72,7 +72,7 @@
         "name": "阪上循環方程式群 (Sakagami Circulation Equations) public research records",
         "url": "https://tetsushisakagami-svg.github.io/sakagami-circulation-equations/",
         "license": "https://opensource.org/licenses/MIT",
-        "version": "4.104",
+        "version": "4.105",
         "creator": {
           "@type": "Person",
           "name": "Tetsushi Sakagami",
@@ -173,7 +173,7 @@
 </head>
 <body>
   <header>
-    <p class="kicker">Verification Laboratory v4.104 · 研究・検証中 · MIT License</p>
+    <p class="kicker">Verification Laboratory v4.105 · 研究・検証中 · MIT License</p>
     <h1>阪上循環方程式群<br>Sakagami Circulation Equations</h1>
     <p class="lead">
       GitHub アカウント <code>tetsushisakagami-svg</code> が公開する数値検算・仮説整理の研究コードです。
@@ -186,6 +186,22 @@
       and peer review remain unverified.
     </p>
   </header>
+
+  <section aria-labelledby="core-eight">
+    <h2 id="core-eight">主要8式 / Core eight equations</h2>
+    <p>名称と式は <code>equations_111_catalog.json</code> から取っています。第1〜8式は選択した入力の数値検算対象です。物理的妥当性は <code>NOT_VERIFIED</code> です。</p>
+    <ul>
+      <li id="eq1">eq1 偏差0量子整合式 / Quantum zero-deviation alignment — 観測・数値検算対象</li>
+      <li id="eq2">eq2 ラグランジアン潜伏干渉式 / Lagrangian latent interference — 観測・数値検算対象</li>
+      <li id="eq3">eq3 群層流接続式 / Group laminar-flow connection — 観測・数値検算対象</li>
+      <li id="eq4">eq4 フィボナッチ行列式 / Fibonacci matrix determinant — 観測・数値検算対象</li>
+      <li id="eq5">eq5 位相安定式 / Phase stability — 観測・数値検算対象</li>
+      <li id="eq6">eq6 時間反転対称性 / Time-reversal symmetry — 観測・数値検算対象</li>
+      <li id="eq7">eq7 位相テンソルノルム / Phase tensor norm — 観測・数値検算対象</li>
+      <li id="eq8">eq8 全環循環統括式 / Holonomic recirculation integral — 観測・数値検算対象</li>
+    </ul>
+    <p><a href="equations_111.md">eq1–eq111</a> に、式ごとの安定したアンカーがあります。</p>
+  </section>
 
   <main>
     <section class="links" aria-labelledby="primary-links">
@@ -307,7 +323,7 @@
     </section>
 
     <section>
-      <h2>v3.100–v4.104 追加モジュール / Additional modules</h2>
+      <h2>v3.100–v4.105 追加モジュール / Additional modules</h2>
       <table>
         <thead>
           <tr>
